@@ -37,6 +37,8 @@ export const SETTING_GROUPS: { id: string; settings: SettingDefinition[] }[] = [
       { key: "reviews.max_per_hour", id: "reviewsPerHour", kind: "number", min: 1, max: 100 },
       { key: "comments.enabled", id: "commentsEnabled", kind: "toggle" },
       { key: "comments.max_per_hour", id: "commentsPerHour", kind: "number", min: 1, max: 100 },
+      // Q-74: Blog Writers publishing their own posts without review.
+      { key: "blog.writers_publish_enabled", id: "writersPublish", kind: "toggle" },
     ],
   },
   {

@@ -927,6 +927,10 @@
       "paymentsCheckouts": {
         "label": "Paiements par personne par heure",
         "help": "Nombre maximal de paiements qu'une personne peut commencer en une heure."
+      },
+      "writersPublish": {
+        "label": "Les rédacteurs de blogue publient leurs propres articles",
+        "help": "Activé, les rédacteurs de blogue publient, programment, dépublient et archivent leurs propres articles tout de suite, sans relecture. Désactivé, leurs nouveaux articles vous sont envoyés, ou à un coadministrateur du blogue, pour publication ; les articles déjà en ligne le restent."
       }
     },
     "history": {
@@ -1551,7 +1555,8 @@
     },
     "writerIntro": "Vous rédigez et modifiez vos propres brouillons. Le super administrateur ou un coadministrateur du blogue les relit et les publie. Une fois un article publié, vous ne pouvez plus le modifier.",
     "writerReview": "Quand votre brouillon est prêt, avec un résumé, un article, une catégorie et une photo de couverture, Biqbaq le relira et le publiera.",
-    "writerLocked": "Cet article est publié ou programmé, il ne peut donc plus être modifié. Contactez Biqbaq si quelque chose doit être corrigé."
+    "writerLocked": "Cet article est publié ou programmé, il ne peut donc plus être modifié. Contactez Biqbaq si quelque chose doit être corrigé.",
+    "writerIntroPublish": "Vous rédigez et publiez vos propres articles. Publiez quand votre article est prêt ; vous pouvez le modifier, le dépublier ou l'archiver à tout moment. Biqbaq peut toujours retirer un article qui enfreint ses règles."
   },
   "comments": {
     "title": "Commentaires",

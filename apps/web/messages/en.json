@@ -927,6 +927,10 @@
       "paymentsCheckouts": {
         "label": "Checkouts per person per hour",
         "help": "Most checkouts one person can start in an hour."
+      },
+      "writersPublish": {
+        "label": "Blog Writers publish their own posts",
+        "help": "On lets Blog Writers publish, schedule, unpublish and archive their own posts at once, without review. Off sends their new posts to you or a blog Co-admin to publish; posts already live stay live."
       }
     },
     "history": {
@@ -1551,7 +1555,8 @@
     },
     "writerIntro": "You write and edit your own drafts. Super Admin or a blog Co-admin reviews and publishes them. Once a post is published, you can no longer change it.",
     "writerReview": "When your draft is ready, with a summary, an article, a category and a cover photo, Biqbaq will review and publish it.",
-    "writerLocked": "This post is published or scheduled, so it can no longer be changed. Contact Biqbaq if something needs fixing."
+    "writerLocked": "This post is published or scheduled, so it can no longer be changed. Contact Biqbaq if something needs fixing.",
+    "writerIntroPublish": "You write and publish your own posts. Publish when your post is ready, and you can change, unpublish or archive it at any time. Biqbaq may still take down a post that breaks its rules."
   },
   "comments": {
     "title": "Comments",

@@ -3920,7 +3920,7 @@ test.describe("public marketplace", () => {
 
         // Q-72: a Co-admin given the blog permission decides Blog Writer applications, and the
         // writer then writes drafts that only blog managers publish.
-        test("a blog Co-admin approves a Blog Writer, who writes drafts but does not publish", async ({ page, browser, request }) => {
+        test("a blog Co-admin approves a Blog Writer, who writes and publishes their own posts", async ({ page, browser, request }) => {
           test.setTimeout(120000);
           const reviewer = await confirmedAccount(page, request);
           sql(`insert into public.user_roles (user_id, role_key) select id, 'co_admin' from auth.users where email = '${reviewer}'`);
@@ -3958,9 +3958,10 @@ test.describe("public marketplace", () => {
           await card.getByRole("button", { name: "Approve" }).click();
           await expect(page.getByText("The application was approved, and the role is now active.")).toBeVisible();
 
-          // The writer has their own drafts only: no publishing, categories or comments.
+          // With Super Admin's switch on by default (Q-74), the writer publishes their own posts,
+          // but has no categories or comments.
           await writer.page.goto("/admin/blog");
-          await expect(writer.page.getByText("You write and edit your own drafts.")).toBeVisible({ timeout: 15000 });
+          await expect(writer.page.getByText("You write and publish your own posts.")).toBeVisible({ timeout: 15000 });
           await expect(writer.page.getByRole("tab", { name: "Comments" })).toHaveCount(0);
           await expect(writer.page.getByText("No posts here yet.")).toBeVisible();
           await writer.page.getByRole("button", { name: "New post" }).click();
@@ -3968,8 +3969,10 @@ test.describe("public marketplace", () => {
           await expect(writer.page.getByRole("button", { name: "Add a category" })).toHaveCount(0);
           await writer.page.getByRole("button", { name: "Save draft" }).click();
           await expect(writer.page.getByText("Saved.")).toBeVisible({ timeout: 15000 });
-          await expect(writer.page.getByText("Biqbaq will review and publish it.")).toBeVisible();
-          await expect(writer.page.getByRole("button", { name: "Publish now" })).toHaveCount(0);
+          await expect(writer.page.getByText("Biqbaq will review and publish it.")).toHaveCount(0);
+          // The database takes the writer's publish request, and asks for what the post is missing.
+          await writer.page.getByRole("button", { name: "Publish now" }).click();
+          await expect(writer.page.getByText("To publish, add a summary, an article, a category and a cover photo.")).toBeVisible();
           await writer.page.getByRole("button", { name: "Back to all posts" }).click();
           await expect(writer.page.getByRole("article")).toHaveCount(1);
 

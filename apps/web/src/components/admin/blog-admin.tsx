@@ -17,6 +17,7 @@ import {
   categorySlug,
   createCategory,
   getPost,
+  getBlogCanPublish,
   getBlogRole,
   LIMITS,
   listCategories,
@@ -206,8 +207,10 @@ function Editor({ postId, role, onClose }: { postId: string | null; role: BlogRo
   const state = post ? postState(post.status, post.publish_at) : "draft";
   const archived = state === "archived";
   const writer = role === "writer";
-  // A Blog Writer changes only drafts; the database refuses the rest (Q-72).
-  const locked = archived || (writer && state !== "draft");
+  // A Blog Writer publishes their own posts while Super Admin's switch is on (Q-74); otherwise
+  // they change only drafts (Q-72). The database refuses the rest.
+  const canPublish = !writer || Boolean(post?.can_publish);
+  const locked = archived || (writer && !canPublish && state !== "draft");
   const canEmail = Boolean(post?.list_email) && !post?.emailed_at && state !== "published";
   const sendEmail = canEmail && emailList;
 
@@ -222,8 +225,8 @@ function Editor({ postId, role, onClose }: { postId: string | null; role: BlogRo
       </div>
       {failure && <Notice kind="error">{messageFor(failure)}</Notice>}
       {notice && <Notice kind="info">{notice}</Notice>}
-      {archived && !writer && <Notice kind="info">{t("archivedNote")}</Notice>}
-      {writer && locked && <Notice kind="info">{t("writerLocked")}</Notice>}
+      {archived && canPublish && <Notice kind="info">{t("archivedNote")}</Notice>}
+      {writer && locked && !archived && <Notice kind="info">{t("writerLocked")}</Notice>}
 
       <form onSubmit={save} noValidate aria-label={t("postForm")} className="grid gap-4">
         <fieldset disabled={locked || working} className="grid gap-4">
@@ -316,7 +319,7 @@ function Editor({ postId, role, onClose }: { postId: string | null; role: BlogRo
             </div>
           </div>
 
-          {writer ? (
+          {!canPublish ? (
             <Notice kind="info">{t("writerReview")}</Notice>
           ) : (
           <div className="grid gap-2">
@@ -349,10 +352,10 @@ function Editor({ postId, role, onClose }: { postId: string | null; role: BlogRo
           )}
         </div>
       )}
-      {writer && post && state === "published" && (
+      {writer && locked && post && state === "published" && (
         <Link href={`/blog/${post.slug}`} prefetch={false} className="w-fit text-sm font-semibold underline underline-offset-4">{t("viewPost")}</Link>
       )}
-      {id && post && archived && !writer && (
+      {id && post && archived && canPublish && (
         <button type="button" disabled={working} onClick={() => void run(() => setPostStatus(getSupabaseBrowserClient(), id, "draft"), t("unarchived"))} className={cn(secondaryButton, "w-fit")}>{t("unarchive")}</button>
       )}
     </section>
@@ -598,6 +601,15 @@ export function BlogAdminScreen() {
   const [open, setOpen] = useState<{ id: string | null } | null>(null);
   const [section, setSection] = useState<"posts" | "comments">("posts");
   const tBlog = useTranslations("blogAdmin");
+  const [writerPublishes, setWriterPublishes] = useState(false);
+  useEffect(() => {
+    if (allowed !== "writer") return;
+    let current = true;
+    void getBlogCanPublish(getSupabaseBrowserClient()).then((value) => current && setWriterPublishes(value));
+    return () => {
+      current = false;
+    };
+  }, [allowed]);
 
   if (user === undefined || (user && allowed === null)) return <Skeleton className="h-64 rounded-3xl" />;
   if (!user || !allowed) {
@@ -614,7 +626,7 @@ export function BlogAdminScreen() {
   if (allowed === "writer") {
     return (
       <div className="grid gap-4">
-        <Notice kind="info">{tBlog("writerIntro")}</Notice>
+        <Notice kind="info">{tBlog(writerPublishes ? "writerIntroPublish" : "writerIntro")}</Notice>
         <PostList onOpen={(id) => setOpen({ id })} />
         <WriterApi />
       </div>

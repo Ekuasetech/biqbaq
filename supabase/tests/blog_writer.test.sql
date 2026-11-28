@@ -24,6 +24,8 @@ insert into user_roles (user_id, role_key) values
   ('00000000-0000-4000-8000-0000000b7003', 'co_admin');
 insert into user_role_permissions (user_role_id, permission_key)
   select id, 'blog.manage' from user_roles where user_id = '00000000-0000-4000-8000-0000000b7002' and role_key = 'co_admin';
+-- The checks below are the review mode: Super Admin's switch for writers publishing (Q-74) off.
+update platform_settings set value = 'false' where key = 'blog.writers_publish_enabled';
 create temp table t (name text primary key, id uuid);
 grant select, insert, update on t to authenticated;
 
@@ -150,6 +152,40 @@ set local role authenticated;
 select ok((select count(*)::int from admin_list_role_applications() where applicant_email is not null) >= 4, 'Super Admin sees every application, with email addresses');
 select lives_ok($$ select approve_role_application((select id from t where name = 'seller')) $$, 'and approves a Marketer');
 select lives_ok($$ select approve_role_application((select id from t where name = 'own')) $$, 'and the Co-admin''s own Blog Writer application');
+reset role;
+
+-- Q-74: with Super Admin's switch on (its default), writers publish their own posts at once.
+update platform_settings set value = 'true' where key = 'blog.writers_publish_enabled';
+update user_roles set status = 'active', status_reason = null where user_id = '00000000-0000-4000-8000-0000000b7004' and role_key = 'blog_writer';
+update blog_posts set status = 'draft' where id = (select id from t where name = 'mine');
+select pg_temp.act_as('00000000-0000-4000-8000-0000000b7004');
+set local role authenticated;
+select ok(my_blog_can_publish(), 'the writer may publish');
+select is((get_blog_post_for_editing((select id from t where name = 'mine')) ->> 'can_publish')::boolean, true, 'and the editor knows');
+select lives_ok($$ select set_blog_post_status((select id from t where name = 'mine'), 'published') $$, 'the writer publishes their own post at once');
+select lives_ok($$ select save_blog_post((select id from t where name = 'mine'), 'Live and edited', 'Short', 'Words', 'marketing', '{}', 'Writer', '', '') $$, 'edits it while live');
+select lives_ok($$ select authorize_blog_cover((select id from t where name = 'mine')) $$, 'and changes its cover');
+select throws_ok($$ select set_blog_post_status((select id from t where name = 'mine'), 'published', null, true) $$, '42501', null, 'but cannot email Biqbaq''s list');
+select lives_ok($$ select set_blog_post_status((select id from t where name = 'mine'), 'draft') $$, 'unpublishes it');
+select lives_ok($$ select set_blog_post_status((select id from t where name = 'mine'), 'published', now() + interval '2 days') $$, 'schedules it');
+select lives_ok($$ select set_blog_post_status((select id from t where name = 'mine'), 'archived') $$, 'archives it');
+select lives_ok($$ select set_blog_post_status((select id from t where name = 'mine'), 'draft') $$, 'and restores it');
+select throws_ok($$ select set_blog_post_status((select id from t where name = 'staff'), 'archived') $$, 'P0002', 'POST_NOT_FOUND', 'cannot touch someone else''s post');
+select throws_ok($$ select create_blog_category('writer-cat', 'Writer', 'Writer') $$, '42501', null, 'still cannot add categories');
+select throws_ok($$ select * from admin_list_blog_comments() $$, '42501', null, 'or moderate comments');
+select lives_ok($$ select set_blog_post_status((select id from t where name = 'mine'), 'published') $$, 'publishes it again');
+reset role;
+select ok(exists (select 1 from audit_logs where action = 'blog.publish' and target_id = (select id::text from t where name = 'mine')
+  and actor_id = '00000000-0000-4000-8000-0000000b7004'), 'publishing is audited as the writer');
+
+-- Switched off: back to review. The live post stays live, locked for its writer.
+update platform_settings set value = 'false' where key = 'blog.writers_publish_enabled';
+select pg_temp.act_as('00000000-0000-4000-8000-0000000b7004');
+set local role authenticated;
+select ok(not my_blog_can_publish(), 'with the switch off, the writer may not publish');
+select is((select status from admin_list_blog_posts() where id = (select id from t where name = 'mine')), 'published', 'the live post stays live');
+select throws_ok($$ select set_blog_post_status((select id from t where name = 'mine'), 'draft') $$, '42501', null, 'and the writer cannot take it down');
+select throws_ok($$ select save_blog_post((select id from t where name = 'mine'), 'Change', 'Short', 'Words', 'marketing', '{}', 'Writer', '', '') $$, '55000', 'POST_LOCKED', 'or change it');
 reset role;
 
 select * from finish();

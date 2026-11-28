@@ -70,6 +70,8 @@ export interface EditablePost {
   emailed_at: string | null;
   email_recipients: number | null;
   email_skipped: "no_address" | "no_subscribers" | "email_off" | null;
+  /** Whether this person may publish, schedule, unpublish and archive this post (Q-74). */
+  can_publish: boolean;
   /** Only for Super Admin: who the email would reach. */
   list_email: { subscribers: number; has_address: boolean; per_day: number } | null;
 }
@@ -84,6 +86,12 @@ export interface BlogCategory {
 
 /** "manager": everything. "writer": a Blog Writer's own drafts (Q-72). Null: no access. */
 export type BlogRole = "manager" | "writer";
+
+/** Whether this person publishes posts: blog managers, and writers while Super Admin's switch is on (Q-74). */
+export async function getBlogCanPublish(supabase: SupabaseClient) {
+  const { data, error } = await supabase.rpc("my_blog_can_publish");
+  return !error && data === true;
+}
 
 export async function getBlogRole(supabase: SupabaseClient): Promise<BlogRole | null> {
   const { data, error } = await supabase.rpc("my_blog_role");
