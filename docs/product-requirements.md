@@ -688,6 +688,46 @@ Implement a provider-independent payment module.
 Stripe Connect, Paystack and Flutterwave may be evaluated, subject to country eligibility, provider terms, currencies and direct-settlement capabilities.
 The commission model remains undecided. Support configurable commission rules without assuming a fixed percentage or fee.
 
+13A. Buyer Reward Points (planned, not yet built)
+Status: requested by the owner on 2026-11-28 for a later phase. Not to be built until the open questions in docs/decisions/open-questions.md (Q-76) are answered. Nothing in this section is implemented.
+13A.1 Objective
+Reward buyers with points they can spend with verified sellers, to bring buyers to Biqbaq and send their purchases to verified sellers.
+13A.2 Point Value
+* 100 points are worth CAD 1 (1,000 points = CAD 10).
+* All points are in CAD, as Biqbaq is Canada-only for now.
+* A buyer can earn at most 3,000 points, on top of the 3,000 welcome points, so a balance never goes above 6,000 points, worth CAD 60 (owner, 2026-11-28).
+* The limit is on the balance, not for life: after spending points, a buyer can earn again, up to the same limit (owner, 2026-11-28).
+13A.3 Welcome Points
+* Each buyer receives 3,000 welcome points, worth CAD 30, when they sign up.
+* The welcome points are locked at first: the buyer cannot use them yet.
+* They unlock once the buyer's balance reaches 6,000 points. The extra 3,000 points come from buying from verified sellers (13A.4).
+* Once unlocked, the buyer may spend all of their points, welcome and earned (owner, 2026-11-28).
+13A.4 Earning Points
+* Buyers earn points by buying from verified sellers only.
+* No card is needed: a purchase arranged directly with a verified seller, without Biqbaq's online payment, also earns points.
+* The seller must be verified and must confirm the sale before any points are added to the buyer (owner, 2026-11-28).
+* A confirmed sale of CAD 50 or more earns CAD 1 of points (100 points); a sale under CAD 50 earns nothing (owner, 2026-11-28). Whether that is per sale, or per CAD 50 of a larger sale, is still to be confirmed (Q-76).
+13A.5 Using Points
+* Points can be used only with verified sellers.
+* No card is needed to use them.
+* A buyer's total points are used in two goes, not all in one purchase: at most half of the balance can be spent in a month (owner, 2026-11-28). For example, with 6,000 points (CAD 60), up to 3,000 points (CAD 30) one month, and the rest in a later month.
+* Points do not expire (owner, 2026-11-28).
+* Points are never refunded: points used on a purchase are not returned, even if the sale is refunded or cancelled (owner, 2026-11-28).
+13A.6 Seller Dashboard
+* Sellers have a section on their dashboard showing each time a buyer used points with their shop.
+13A.7 Super Admin Settlement
+* Super Admin credits the seller for the points a buyer used with them, by Interac e-Transfer, outside Biqbaq (owner, 2026-11-28). Biqbaq does not send the money.
+* Super Admin then records the payment on the dashboard, which debits those points from the seller.
+* The points are then shown as settled, not deleted, on the seller's dashboard and on the buyer's dashboard.
+* The points are a company bonus paid by Biqbaq (owner, 2026-11-28).
+13A.8 On/Off Switch
+* Super Admin can switch the whole points programme on and off from the Super Admin dashboard's Settings (owner, 2026-11-28).
+* What switching off does is still to be confirmed (Q-76). Suggested: no new welcome points, earning or spending while off; balances and history are kept, and points sellers already accepted can still be settled.
+13A.9 Rules That Still Apply
+* Backend enforcement: balances, unlocking, earning and use are enforced in the database, never only in the app.
+* Audit: every points change (award, unlock, use, credit, clearing) is recorded with who did it.
+* Unverified sellers cannot award or accept points. A seller whose verification is suspended or removed stops awarding and accepting points.
+
 14. Marketer Management and Referral Tracking
 14.1 Marketer Account Creation
 Only Super Admin can approve marketer participation.
