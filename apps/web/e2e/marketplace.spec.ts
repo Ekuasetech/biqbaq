@@ -766,6 +766,24 @@ test.describe("public marketplace", () => {
       ignoreExpectedFailures(page);
     });
 
+    // Q-75: the first sign-in, usually the confirmation link, opens Apply for a role once.
+    test("the first sign-in opens Apply for a role, with notifications below, and later ones go home", async ({ page, request }) => {
+      const email = newEmail("first");
+      await register(page, email);
+      await page.goto(await emailLink(request, email));
+      await expect(page).toHaveURL(/\/account\?welcome=1$/);
+      const applyCard = page.getByRole("region", { name: "Apply for a role" });
+      await expect(applyCard).toContainText("Welcome to Biqbaq!");
+      await expect(applyCard).toBeInViewport();
+      await expect(page.getByRole("region", { name: "Your notifications" })).toBeVisible();
+      const applyBox = await applyCard.boundingBox();
+      const notificationsBox = await page.getByRole("region", { name: "Your notifications" }).boundingBox();
+      expect(notificationsBox!.y).toBeGreaterThan(applyBox!.y + applyBox!.height - 1);
+      await signOut(page);
+      await signIn(page, email, password);
+      await expect(page).toHaveURL(/\/$/);
+    });
+
     test("forgot password: email, new password, and the old one stops working", async ({ page, request }) => {
       const email = newEmail("reset");
       await register(page, email);
@@ -4029,7 +4047,8 @@ test.describe("public marketplace", () => {
       await page.getByRole("button", { name: "Créer le compte" }).click();
       await expect(page.getByText("Nous avons envoyé un lien")).toBeVisible();
       await page.goto(await emailLink(request, email));
-      await expect(page).toHaveURL(/\/fr$/);
+      // The first sign-in opens Apply for a role (Q-75), still in French.
+      await expect(page).toHaveURL(/\/fr\/account\?welcome=1$/);
       await expect(page.getByRole("banner").getByRole("button", { name: "Se déconnecter" })).toBeVisible();
     });
   });

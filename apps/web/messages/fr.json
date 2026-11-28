@@ -420,7 +420,10 @@
     "referralsLink": "Parrainages",
     "adminReferralsLink": "Parrainages",
     "adminEmailListsLink": "Courriels aux clients",
-    "detailsTitle": "Les détails de votre compte"
+    "detailsTitle": "Les détails de votre compte",
+    "notificationsTitle": "Vos notifications",
+    "allNotifications": "Voir toutes les notifications",
+    "welcomeApply": "Bienvenue sur Biqbaq ! Vous voulez vendre, écrire ou aider ? Faites une demande de rôle ci-dessous, ou continuez vos achats en tant qu'acheteur."
   },
   "admin": {
     "section": "Administration",

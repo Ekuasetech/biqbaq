@@ -1,6 +1,7 @@
 "use client";
 
 import { forgetReferral, rememberedReferral, rememberReferralFrom } from "@/modules/referrals";
+import { firstSignInDestination } from "@/lib/first-sign-in";
 import { safeNext } from "@/lib/safe-next";
 import { Eye, EyeOff, Info, TriangleAlert } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -387,9 +388,11 @@ export function SignInForm() {
     () => false,
   );
   const { errors, status, formError, onSubmit } = useAuthForm(signInSchema, async (values) => {
-    const { error } = await getSupabaseBrowserClient().auth.signInWithPassword(values);
+    const supabase = getSupabaseBrowserClient();
+    const { error } = await supabase.auth.signInWithPassword(values);
     if (error) return errorKey(error);
-    router.push(safeNext(new URLSearchParams(window.location.search).get("next")));
+    // The router adds the language, so this asks with the plain path.
+    router.push(await firstSignInDestination(supabase, safeNext(new URLSearchParams(window.location.search).get("next"))));
     return undefined;
   });
 

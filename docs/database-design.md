@@ -92,6 +92,7 @@ Slugs must be unique, and real titles repeat (two 2021 Toyota Siennas), so a gen
 
 | Table | Key columns | Notes |
 | --- | --- | --- |
+| `profiles.first_signed_in_at` | timestamp | Set once, by `claim_first_sign_in()`, on someone's first sign-in, which opens Apply for a role (Q-75). Not editable by its owner |
 | `blog_writers` | `user_id` (key), `slug` (unique, never changes) | A Blog Writer's public API address (Q-73), made when the role first becomes active. Closed to clients; read through `public_blog_writers` and `public_writer_posts`, which list only active writers and their live posts, without the article |
 | `referral_codes` | `code` (unique, 3 to 20 capitals and digits), `owner_type` (marketer / seller), `owner_user_id`, `seller_id` | Made by triggers when a marketer role becomes active or a shop is created (Q-41). A code earns credit only while its marketer role or shop is active, worked out each time rather than stored |
 | `referral_attributions` | `referred_user_id` (**unique**), `referral_code_id`, `referrer_user_id`, `owner_type`, `seller_id`, `code` (as used), `registered_at`, `completed_at` (email confirmed: Q-07) | The unique constraint enforces one attribution per signup; `CHECK` blocks referrer = referred. Written only by a trigger or function |

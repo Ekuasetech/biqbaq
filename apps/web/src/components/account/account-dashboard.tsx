@@ -5,6 +5,7 @@ import { CircleAlert, Info } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { FavouritesCard } from "@/components/account/favourites-card";
+import { RecentNotificationsCard } from "@/components/account/recent-notifications-card";
 import { StaffCard } from "@/components/account/staff-card";
 import { RecentApplications } from "@/components/admin/recent-applications";
 import { Input } from "@/components/ui/input";
@@ -289,14 +290,22 @@ function ApplyCard({ roles, onSubmitted }: { roles: ApplicableRole[]; onSubmitte
   const [choice, setChoice] = useState<ApplicableRole | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const notice = useRef<HTMLDivElement>(null);
+  const card = useRef<HTMLElement>(null);
+  // A first sign-in arrives with ?welcome=1 (Q-75): this card is brought into view.
+  const [welcome] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("welcome") === "1");
 
   useEffect(() => {
     if (submitted) notice.current?.scrollIntoView({ block: "center" });
   }, [submitted]);
 
+  useEffect(() => {
+    if (welcome) card.current?.scrollIntoView({ block: "start" });
+  }, [welcome]);
+
   return (
-    <section className={cardClass} aria-labelledby="apply-title">
+    <section ref={card} id="apply" className={cn(cardClass, welcome && "scroll-mt-20 ring-2 ring-primary")} aria-labelledby="apply-title">
       <h2 id="apply-title" className={headingClass}>{t("applyTitle")}</h2>
+      {welcome && <p className="mt-2 font-semibold">{t("welcomeApply")}</p>}
       <p className="mt-1 text-sm text-muted-foreground">{t("applyIntro")}</p>
       {submitted && (
         <div ref={notice} className="mt-4 rounded-2xl bg-muted p-4 font-medium">
@@ -424,6 +433,7 @@ export function AccountDashboard() {
             <Notice kind="error">{t("accountNotActive")}</Notice>
           </section>
         )}
+        <RecentNotificationsCard />
         <StaffCard />
         <FavouritesCard />
         {isSuperAdmin ? <RecentApplications /> : <ApplicationsCard applications={data.applications} onChanged={reload} />}

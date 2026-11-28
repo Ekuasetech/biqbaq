@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { safeInternalPath } from "@/lib/safe-path";
+import { firstSignInDestination } from "@/lib/first-sign-in";
 import { siteOrigin } from "@/lib/site-origin";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import { parseReferral, REFERRAL_COOKIE } from "@/modules/referrals";
@@ -19,7 +20,8 @@ export async function GET(request: NextRequest) {
     const supabase = await getSupabaseServerClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
-      const response = NextResponse.redirect(new URL(next, origin));
+      // Someone's very first sign-in, usually the confirmation link, opens Apply for a role (Q-75).
+      const response = NextResponse.redirect(new URL(await firstSignInDestination(supabase, next), origin));
       if (viaGoogle) {
         // A new Google account claims the referral link this browser opened (BD-11). The
         // database only allows it for an account made minutes ago, once.

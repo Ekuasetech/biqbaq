@@ -420,7 +420,10 @@
     "referralsLink": "Referrals",
     "adminReferralsLink": "Referrals",
     "adminEmailListsLink": "Customer emails",
-    "detailsTitle": "Your account details"
+    "detailsTitle": "Your account details",
+    "notificationsTitle": "Your notifications",
+    "allNotifications": "See all notifications",
+    "welcomeApply": "Welcome to Biqbaq! Want to sell, write or help? Apply for a role below, or keep shopping as a Buyer."
   },
   "admin": {
     "section": "Administration",
