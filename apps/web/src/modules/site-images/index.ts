@@ -14,6 +14,7 @@ export const SITE_IMAGE_SLOTS = [
   "category_food",
   "category_beauty",
   "category_home",
+  "category_services",
   "category_cargo_cars",
   // The About us page's photo, changed on that page rather than on Site images.
   "about",
@@ -38,6 +39,7 @@ export const SITE_IMAGE_DEFAULTS: Record<SiteImageSlot, { src: string }> = {
   category_food: { src: "/categories/food.svg" },
   category_beauty: { src: "/categories/beauty.svg" },
   category_home: { src: "/categories/home.svg" },
+  category_services: { src: "/categories/services.svg" },
   category_cargo_cars: { src: "/categories/cargo-cars.svg" },
   about: { src: "/hero/toronto-professional.jpg" },
   email_welcome_hero: { src: "/email/welcome-hero.jpg" },

@@ -86,7 +86,8 @@
     "fashion": "Fashion",
     "food": "Food & groceries",
     "beauty": "Beauty",
-    "home": "Home"
+    "home": "Home",
+    "services": "Services"
   },
   "products": {
     "title": "Products",
@@ -2539,6 +2540,7 @@
       "category_food": "Shop by category: Food & groceries",
       "category_beauty": "Shop by category: Beauty",
       "category_home": "Shop by category: Home",
+      "category_services": "Shop by category: Services",
       "category_cargo_cars": "Shop by category: Cargo cars",
       "about": "About us photo",
       "email_welcome_hero": "Welcome email: top photo",

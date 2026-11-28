@@ -25,6 +25,8 @@ describe("site image slots and files", () => {
     expect(siteImageSlotSchema.safeParse("category_cargo_cars").success).toBe(true);
     expect(categorySlot("cargo-cars")).toBe("category_cargo_cars");
     expect(categorySlot("food")).toBe("category_food");
+    expect(categorySlot("services")).toBe("category_services");
+    expect(siteImageSlotSchema.safeParse("category_services").success).toBe(true);
     expect(siteImageSlotSchema.safeParse("footer").success).toBe(false);
   });
 

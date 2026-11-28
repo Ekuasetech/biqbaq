@@ -9,6 +9,8 @@ export const CATEGORY_SLUGS = [
   "food",
   "beauty",
   "home",
+  // Services are listed like products (owner's request, 2026-11-28).
+  "services",
 ] as const;
 export type CategorySlug = (typeof CATEGORY_SLUGS)[number];
 

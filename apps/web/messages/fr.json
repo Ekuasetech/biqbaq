@@ -86,7 +86,8 @@
     "fashion": "Mode",
     "food": "Alimentation et épicerie",
     "beauty": "Beauté",
-    "home": "Maison"
+    "home": "Maison",
+    "services": "Services"
   },
   "products": {
     "title": "Produits",
@@ -2539,6 +2540,7 @@
       "category_food": "Magasiner par catégorie : Alimentation",
       "category_beauty": "Magasiner par catégorie : Beauté",
       "category_home": "Magasiner par catégorie : Maison",
+      "category_services": "Magasiner par catégorie : Services",
       "category_cargo_cars": "Magasiner par catégorie : Voitures cargo",
       "about": "Photo de la page À propos",
       "email_welcome_hero": "Courriel de bienvenue : photo du haut",

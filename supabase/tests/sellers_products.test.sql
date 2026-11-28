@@ -344,7 +344,7 @@ select is((select created_by from products where name = 'Made For Them'), '00000
 select set_config('request.jwt.claims', '', true);
 set local role anon;
 select ok((select count(*) from public_products) > 0, 'visitors can read published products');
-select ok((select count(*) from categories) = 4, 'visitors can read categories');
+select ok((select count(*) from categories) = 5, 'visitors can read categories, Services included');
 select throws_ok($$ select * from products $$, '42501', null, 'visitors cannot read the products table');
 select throws_ok($$ select * from media_assets $$, '42501', null, 'visitors cannot read the images table directly');
 select throws_ok($$ select my_publishing_allowance() $$, '42501', null, 'visitors have no allowance to read');

@@ -127,7 +127,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       {/* Categories */}
       <section className="pt-12" aria-labelledby="categories-title">
         <SectionHeading id="categories-title" title={t("home.categoriesTitle")} action={<ViewAll label={t("home.allCategories")} />} />
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {shopCards.map(({ key, label, href }, index) => (
             <li key={key} {...reveal("rise", index * 80)}>
               <Link

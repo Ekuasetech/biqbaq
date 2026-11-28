@@ -71,6 +71,8 @@ test.describe("public marketplace", () => {
     await page.goto("/");
     const section = page.getByRole("region", { name: "Shop by category" });
     await expect(section.getByRole("link", { name: "Electronics" })).toHaveCount(0);
+    // Services sit beside the product categories (owner's request, 2026-11-28).
+    await expect(section.getByRole("link", { name: "Services", exact: true })).toHaveAttribute("href", "/products?category=services");
     await section.getByRole("link", { name: "Cargo Cars" }).click();
     await expect(page).toHaveURL(/\/cargo-cars$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Cargo Cars");
@@ -2523,8 +2525,8 @@ test.describe("public marketplace", () => {
               await expect(slot).toContainText("Showing the site's original photo.", { timeout: 15000 });
               await expect(slot.getByRole("button", { name: "Back to the original" })).toHaveCount(0);
               await expect(page.getByRole("region", { name: "Top section, photo 1" })).toContainText("Find groceries and other products in your city");
-              // The five Shop by category cards have their own photos too.
-              for (const name of ["Fashion", "Food & groceries", "Beauty", "Home", "Cargo cars"]) {
+              // The six Shop by category cards have their own photos too.
+              for (const name of ["Fashion", "Food & groceries", "Beauty", "Home", "Services", "Cargo cars"]) {
                 await expect(page.getByRole("region", { name: `Shop by category: ${name}` })).toContainText("A square photo works best.");
               }
 
