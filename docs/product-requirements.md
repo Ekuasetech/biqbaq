@@ -701,6 +701,7 @@ Reward buyers with points they can spend with verified sellers, to bring buyers 
 * Each buyer receives 3,000 welcome points, worth CAD 30, when they sign up.
 * The welcome points are locked at first: the buyer cannot use them yet.
 * They unlock once the buyer's balance reaches 6,000 points. The extra 3,000 points come from buying from verified sellers (13A.4).
+* Before any purchase earns points, the buyer must first make 3 qualifying purchases, each above CAD 50, from 3 different verified sellers, each confirmed by the seller. These 3 earn no points; purchases after them start counting towards the 3,000 earned points (owner, 2026-11-28).
 * Once unlocked, the buyer may spend all of their points, welcome and earned (owner, 2026-11-28).
 13A.4 Earning Points
 * Buyers earn points by buying from verified sellers only.
