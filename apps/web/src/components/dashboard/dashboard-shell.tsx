@@ -55,6 +55,12 @@ export interface DashboardData {
     super_admin: boolean;
     moderation: boolean;
     blog: boolean;
+    /** "writer" for a Blog Writer, who has only their own drafts (Q-72). */
+    blog_role?: "manager" | "writer" | null;
+    /** Which applications this person decides: all (Super Admin) or Blog Writer ones (a blog Co-admin). */
+    applications?: "all" | "blog_writer" | null;
+    /** Blog Writer applications waiting for a blog Co-admin. */
+    pending_blog_applications?: number | null;
     ads: boolean;
     /** Can work on sellers' products as an Admin or Co-admin (roadmap item 8). */
     on_behalf: boolean;
@@ -163,6 +169,10 @@ function useNavigation(data: DashboardData | null, pathname: string) {
       { href: "/admin/verification", label: t("verification"), icon: ShieldCheck, badge: data?.admin?.pending_verifications },
       { href: "/admin/people", label: t("people"), icon: Users },
     );
+  } else if (a?.applications === "blog_writer") {
+    people.push({ href: "/admin/role-applications", label: t("applications"), icon: ClipboardCheck, badge: a.pending_blog_applications ?? undefined });
+  }
+  if (a?.super_admin) {
     communication.push(
       { href: "/admin/email-lists", label: t("customerEmails"), icon: Mail },
       { href: "/admin/email-templates", label: t("emailTemplates"), icon: MailOpen },

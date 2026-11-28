@@ -8,7 +8,8 @@ export interface AdminApplication {
   id: string;
   applicant_id: string;
   applicant_name: string | null;
-  applicant_email: string;
+  /** Only Super Admin sees it. A blog Co-admin deciding Blog Writer applications gets null. */
+  applicant_email: string | null;
   role_key: RoleApplication["role_key"];
   status: RoleApplication["status"];
   details: Record<string, unknown>;
@@ -27,8 +28,8 @@ export interface AdminApplicationFilters {
   page?: number;
 }
 
-// Every function here is also checked by the database. A non-Super Admin who calls
-// them is refused, whatever this code or the page does.
+// Every function here is also checked by the database: only Super Admin, and for Blog Writer
+// applications Co-admins given blog.manage, are allowed, whatever this code or the page does.
 
 export async function listAdminApplications(supabase: SupabaseClient, filters: AdminApplicationFilters) {
   return supabase.rpc("admin_list_role_applications", {

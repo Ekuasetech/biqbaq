@@ -17,7 +17,7 @@ import {
   categorySlug,
   createCategory,
   getPost,
-  hasBlogAccess,
+  getBlogRole,
   LIMITS,
   listCategories,
   listPosts,
@@ -29,9 +29,11 @@ import {
   type AdminPostRow,
   type BlogCategory,
   type EditablePost,
+  type BlogRole,
 } from "@/modules/blog/admin";
 import { ReasonAction } from "@/components/admin/moderation";
 import { RichTextEditor } from "@/components/admin/rich-text-editor";
+import { WriterApi } from "@/components/admin/writer-api";
 import { listCommentsForModeration, setCommentHidden, type CommentForModeration } from "@/modules/blog/comments";
 import { docFromText, tryCleanDoc, type Doc } from "@/modules/blog/rich-text";
 import { MediaError, removeBlogCover, uploadBlogCover } from "@/modules/media-management/client";
@@ -55,7 +57,7 @@ function Field({ id, label, hint, children }: { id: string; label: string; hint?
 /** The local date and time, as a datetime-local input wants it. */
 const toLocalInput = (date: Date) => new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 
-function Editor({ postId, onClose }: { postId: string | null; onClose: () => void }) {
+function Editor({ postId, role, onClose }: { postId: string | null; role: BlogRole; onClose: () => void }) {
   const t = useTranslations("blogAdmin");
   const [id, setId] = useState(postId);
   const [post, setPost] = useState<EditablePost | null>(null);
@@ -203,6 +205,9 @@ function Editor({ postId, onClose }: { postId: string | null; onClose: () => voi
   if (!loaded) return <Skeleton className="h-96 rounded-3xl" />;
   const state = post ? postState(post.status, post.publish_at) : "draft";
   const archived = state === "archived";
+  const writer = role === "writer";
+  // A Blog Writer changes only drafts; the database refuses the rest (Q-72).
+  const locked = archived || (writer && state !== "draft");
   const canEmail = Boolean(post?.list_email) && !post?.emailed_at && state !== "published";
   const sendEmail = canEmail && emailList;
 
@@ -217,10 +222,11 @@ function Editor({ postId, onClose }: { postId: string | null; onClose: () => voi
       </div>
       {failure && <Notice kind="error">{messageFor(failure)}</Notice>}
       {notice && <Notice kind="info">{notice}</Notice>}
-      {archived && <Notice kind="info">{t("archivedNote")}</Notice>}
+      {archived && !writer && <Notice kind="info">{t("archivedNote")}</Notice>}
+      {writer && locked && <Notice kind="info">{t("writerLocked")}</Notice>}
 
       <form onSubmit={save} noValidate aria-label={t("postForm")} className="grid gap-4">
-        <fieldset disabled={archived || working} className="grid gap-4">
+        <fieldset disabled={locked || working} className="grid gap-4">
           <Field id="post-title" label={t("fields.title")}>
             <Input id="post-title" value={form.title} maxLength={LIMITS.title} onChange={set("title")} className="h-11 text-base md:text-sm" />
           </Field>
@@ -235,7 +241,7 @@ function Editor({ postId, onClose }: { postId: string | null; onClose: () => voi
               label={t("fields.body")}
               initial={content}
               postId={id}
-              disabled={archived}
+              disabled={locked}
               onChange={setContent}
               onError={(code) => setFailure(code)}
             />
@@ -251,7 +257,7 @@ function Editor({ postId, onClose }: { postId: string | null; onClose: () => voi
               <Input id="post-author" value={form.author} maxLength={LIMITS.author} onChange={set("author")} className="h-11 text-base md:text-sm" />
             </Field>
           </div>
-          {newCategory ? (
+          {writer ? null : newCategory ? (
             <div className="grid gap-3 rounded-2xl bg-muted/50 p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
               <Field id="category-en" label={t("fields.categoryEn")}>
                 <Input id="category-en" value={newCategory.en} maxLength={60} onChange={(event) => setNewCategory({ ...newCategory, en: event.target.value })} className="h-11 text-base md:text-sm" />
@@ -287,7 +293,7 @@ function Editor({ postId, onClose }: { postId: string | null; onClose: () => voi
         </fieldset>
       </form>
 
-      {id && post && !archived && (
+      {id && post && !locked && (
         <div className="grid gap-4 border-t border-border pt-4">
           <div className="grid gap-2">
             <h3 className="text-sm font-semibold">{t("cover")}</h3>
@@ -310,6 +316,9 @@ function Editor({ postId, onClose }: { postId: string | null; onClose: () => voi
             </div>
           </div>
 
+          {writer ? (
+            <Notice kind="info">{t("writerReview")}</Notice>
+          ) : (
           <div className="grid gap-2">
             <h3 className="text-sm font-semibold">{t("publishing")}</h3>
             <p className="text-xs text-muted-foreground">{t("hints.publish")}</p>
@@ -337,9 +346,13 @@ function Editor({ postId, onClose }: { postId: string | null; onClose: () => voi
             </div>
             {state === "published" && <Link href={`/blog/${post.slug}`} prefetch={false} className="w-fit text-sm font-semibold underline underline-offset-4">{t("viewPost")}</Link>}
           </div>
+          )}
         </div>
       )}
-      {id && post && archived && (
+      {writer && post && state === "published" && (
+        <Link href={`/blog/${post.slug}`} prefetch={false} className="w-fit text-sm font-semibold underline underline-offset-4">{t("viewPost")}</Link>
+      )}
+      {id && post && archived && !writer && (
         <button type="button" disabled={working} onClick={() => void run(() => setPostStatus(getSupabaseBrowserClient(), id, "draft"), t("unarchived"))} className={cn(secondaryButton, "w-fit")}>{t("unarchive")}</button>
       )}
     </section>
@@ -555,17 +568,18 @@ function CommentsPanel() {
   );
 }
 
+/** The blog role, false once known to have none, or null while checking. */
 function useBlogAccess(userId: string | undefined) {
-  const [allowed, setAllowed] = useState<boolean | null>(null);
+  const [role, setRole] = useState<BlogRole | false | null>(null);
   useEffect(() => {
     if (!userId) return;
-    const timer = setTimeout(async () => setAllowed(await hasBlogAccess(getSupabaseBrowserClient())), 0);
+    const timer = setTimeout(async () => setRole((await getBlogRole(getSupabaseBrowserClient())) ?? false), 0);
     return () => clearTimeout(timer);
   }, [userId]);
-  return allowed;
+  return role;
 }
 
-/** Only appears for Super Admin and Co-admins given the blog permission. */
+/** Only appears for Super Admin, Co-admins given the blog permission, and Blog Writers. */
 export function BlogLink({ className, children }: { className?: string; children: ReactNode }) {
   const user = useSessionUser();
   const allowed = useBlogAccess(user?.id);
@@ -595,7 +609,17 @@ export function BlogAdminScreen() {
       </div>
     );
   }
-  if (open) return <Editor key={open.id ?? "new"} postId={open.id} onClose={() => setOpen(null)} />;
+  if (open) return <Editor key={open.id ?? "new"} postId={open.id} role={allowed} onClose={() => setOpen(null)} />;
+  // A Blog Writer has only their own posts: no comments to moderate (Q-72).
+  if (allowed === "writer") {
+    return (
+      <div className="grid gap-4">
+        <Notice kind="info">{tBlog("writerIntro")}</Notice>
+        <PostList onOpen={(id) => setOpen({ id })} />
+        <WriterApi />
+      </div>
+    );
+  }
   return (
     <div className="grid gap-4">
       <div role="tablist" aria-label={tBlog("sections")} className="flex gap-1 border-b border-border">

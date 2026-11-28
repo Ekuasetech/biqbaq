@@ -336,7 +336,8 @@
       "marketer": "Marketer",
       "admin": "Admin",
       "co_admin": "Co-admin",
-      "super_admin": "Super Admin"
+      "super_admin": "Super Admin",
+      "blog_writer": "Blog Writer"
     },
     "roleStatus": {
       "active": "Active",
@@ -364,7 +365,8 @@
       "seller": "List your products and services on Biqbaq. Sellers must be based in Canada.",
       "seller_staff": "Help run a seller's account. The seller must also add you.",
       "marketer": "Refer people to Biqbaq and track your sign-ups.",
-      "admin": "Help run the platform day to day."
+      "admin": "Help run the platform day to day.",
+      "blog_writer": "Write articles for the Biqbaq blog. Biqbaq reviews each post before it's published."
     },
     "fields": {
       "businessName": "Seller or business name",
@@ -377,7 +379,9 @@
       "sellerName": "Which seller will you work with?",
       "staffHint": "The seller must also add you before you can access their account.",
       "invitation": "Invitation or reference (optional)",
-      "reason": "Why are you applying?"
+      "reason": "Why are you applying?",
+      "sampleLink": "Link to something you've written (optional)",
+      "sampleLinkHint": "A blog post, article or portfolio, starting with https://."
     },
     "submitApplication": "Submit application",
     "cancel": "Cancel",
@@ -395,7 +399,8 @@
       "notAllowed": "You aren't allowed to do this right now.",
       "notFound": "This application can no longer be changed. Refresh the page to see the latest.",
       "loadFailed": "We couldn't load your account. Please refresh the page.",
-      "generic": "Something went wrong. Please try again."
+      "generic": "Something went wrong. Please try again.",
+      "invalidLink": "Enter a web address starting with https://."
     },
     "adminLink": "Review role applications",
     "shopLink": "Manage my shop",
@@ -474,7 +479,10 @@
     },
     "noModerationAccess": "This area is for people with a moderation permission.",
     "noBlogAccess": "This area is for Super Admin and Co-admins given the blog permission.",
-    "noAdsAccess": "This area is for Super Admin and Co-admins given the ads permission."
+    "noAdsAccess": "This area is for Super Admin and Co-admins given the ads permission.",
+    "noApplicationsAccess": "This area is for Super Admin, and for Co-admins given the blog permission, who decide Blog Writer applications.",
+    "blogWriterScope": "You can decide Blog Writer applications. Super Admin decides the others.",
+    "blogWriterNote": "Approving lets this person write blog drafts. They can't publish: Super Admin or a Co-admin with the blog permission reviews and publishes their posts."
   },
   "shop": {
     "title": "My shop",
@@ -1462,7 +1470,8 @@
       "contentInvalid": "Something in the article can't be saved. Remove anything pasted from elsewhere and try again.",
       "imageNotUploaded": "Photos must be added with the photo button, not pasted from other sites.",
       "imageLimit": "This article has as many photos as it can hold.",
-      "linkInvalid": "Enter a web address starting with https://, or an email address."
+      "linkInvalid": "Enter a web address starting with https://, or an email address.",
+      "locked": "This post is published, so it can no longer be changed."
     },
     "photoErrors": {
       "FORMAT": "Choose a JPG, PNG or WebP photo.",
@@ -1539,7 +1548,10 @@
         "no_subscribers": "Not emailed: nobody on Biqbaq's list had confirmed yet.",
         "email_off": "Not emailed: emails were switched off when it went live."
       }
-    }
+    },
+    "writerIntro": "You write and edit your own drafts. Super Admin or a blog Co-admin reviews and publishes them. Once a post is published, you can no longer change it.",
+    "writerReview": "When your draft is ready, with a summary, an article, a category and a cover photo, Biqbaq will review and publish it.",
+    "writerLocked": "This post is published or scheduled, so it can no longer be changed. Contact Biqbaq if something needs fixing."
   },
   "comments": {
     "title": "Comments",
@@ -2918,5 +2930,23 @@
     "by": "By {name}",
     "stars": "{count, plural, one {# star} other {# stars}} out of 5",
     "invited": "Invited by the shop"
+  },
+  "writerApi": {
+    "title": "Show your posts on your own website",
+    "intro": "If you have your own website, give this address to whoever builds it. It lets your website list your published posts from Biqbaq, each linking to the full post on Biqbaq. Biqbaq doesn't build or host your website.",
+    "address": "Your posts address",
+    "copy": "Copy address",
+    "copyLabel": "Copy your posts address",
+    "open": "Open it",
+    "openLabel": "Open your posts address",
+    "copied": "Copied.",
+    "copyFailed": "Your browser didn't allow copying. Select the address and copy it yourself.",
+    "forDeveloper": "Notes for your website developer",
+    "developer": {
+      "what": "It returns your published posts as JSON, newest first: title, summary, cover photo, byline, category, tags, reading time and dates. Drafts and scheduled posts are never included, and neither is the full article.",
+      "options": "Add ?category= with a category's slug, ?page= and ?pageSize= (up to 100), or ?locale=fr for French category names and links.",
+      "links": "Each post has a url. When a visitor clicks a post on your website, send them to that Biqbaq page to read it.",
+      "limits": "No key is needed, and it can be called from a visitor's browser. Each visitor can make up to the hourly limit Biqbaq sets, and answers are cached for a minute. The address stops working if your Blog Writer role is suspended or removed."
+    }
   }
 }

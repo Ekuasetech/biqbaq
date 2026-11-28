@@ -18,8 +18,8 @@ interface Copy {
 }
 
 const ROLE_NAMES: Record<EmailLocale, Record<string, string>> = {
-  en: { seller: "Seller", seller_staff: "Seller Staff", marketer: "Marketer", admin: "Admin", co_admin: "Co-admin", super_admin: "Super Admin" },
-  fr: { seller: "Vendeur", seller_staff: "Personnel du vendeur", marketer: "Marketeur", admin: "Administrateur", co_admin: "Co-administrateur", super_admin: "Super administrateur" },
+  en: { seller: "Seller", seller_staff: "Seller Staff", marketer: "Marketer", admin: "Admin", co_admin: "Co-admin", super_admin: "Super Admin", blog_writer: "Blog Writer" },
+  fr: { seller: "Vendeur", seller_staff: "Personnel du vendeur", marketer: "Marketeur", admin: "Administrateur", co_admin: "Co-administrateur", super_admin: "Super administrateur", blog_writer: "Rédacteur de blogue" },
 };
 
 type Build = (role: string) => Copy;

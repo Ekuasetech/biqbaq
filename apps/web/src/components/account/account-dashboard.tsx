@@ -261,9 +261,14 @@ function ApplicationForm({ role, onDone, onCancel }: { role: ApplicableRole; onD
           </Field>
         </>
       )}
-      {(role === "marketer" || role === "admin") && (
+      {(role === "marketer" || role === "admin" || role === "blog_writer") && (
         <Field name="reason" label={t("fields.reason")} error={errors.reason}>
           <Textarea {...field("reason")} rows={4} maxLength={1000} className="text-base md:text-sm" />
+        </Field>
+      )}
+      {role === "blog_writer" && (
+        <Field name="sample_link" label={t("fields.sampleLink")} hint={t("fields.sampleLinkHint")} error={errors.sample_link}>
+          <Input {...field("sample_link")} type="url" inputMode="url" maxLength={500} placeholder="https://" className={inputClass} />
         </Field>
       )}
       {failed && <Notice kind="error">{t(`errors.${failed}`)}</Notice>}

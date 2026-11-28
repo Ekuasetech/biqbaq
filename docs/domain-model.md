@@ -44,6 +44,7 @@ Order -> Product(s), Seller, Buyer -> PaymentTransactions
 | Seller | Application + Super Admin approval | Role defaults, scoped to their own seller |
 | Seller Staff | Seller invites, person accepts, seller approves (Q-32) | Membership permissions only |
 | Marketer | Application + approval, or manual creation by Super Admin | Role defaults, own statistics only |
+| Blog Writer | Application + approval by Super Admin or a Co-admin given `blog.manage` (Q-72) | None: writes and edits only their own blog drafts, and cannot publish |
 | Admin | Application or nomination + approval | **None by default**: explicit grants only |
 | Co-admin | See Q-01 | **None by default**: explicit grants only |
 | Super Admin | Controlled bootstrap (Q-02), never by application | All permissions |

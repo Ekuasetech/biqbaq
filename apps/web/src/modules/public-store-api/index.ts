@@ -12,6 +12,7 @@ import {
   type PublicReviewRow,
   type ReviewsQuery,
 } from "./contract";
+import { toApiWriterPost, type ApiWriterPost, type PublicWriterPostRow, type WriterPostsQuery } from "./writers";
 
 export interface Storefront {
   seller: { name: string; slug: string; city: string; verified: boolean };
@@ -120,5 +121,45 @@ export async function getShopReviews(sellerSlug: string, query: ReviewsQuery, si
     seller: { name: seller.name, slug: seller.slug, city: seller.city, verified: seller.verified },
     summary: reviewSummary((summary.data ?? []) as { review_count: number; rating_total: number }[]),
     reviews: ((page.data ?? []) as PublicReviewRow[]).map((row) => toApiReview(row, siteUrl, query.locale)),
+  };
+}
+
+export interface WriterFeed {
+  writer: { name: string | null; slug: string };
+  posts: ApiWriterPost[];
+  total: number;
+}
+
+const WRITER_POST_COLUMNS =
+  "id, slug, title, excerpt, cover_url, author_name, published_at, updated_at, category_slug, category_name_en, category_name_fr, read_minutes, tags";
+
+/**
+ * A Blog Writer's live posts, newest first (Q-73), from the public views only, so it never
+ * shows more than the blog does and never the article itself. Cached with the blog, so
+ * publishing clears it. Null means no active writer has this address.
+ */
+export async function getWriterPosts(writerSlug: string, query: WriterPostsQuery, siteUrl: string): Promise<WriterFeed | null> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CATALOG_CACHE_TAG);
+
+  const supabase = getSupabasePublicClient();
+  const { data: writer, error: writerError } = await supabase.from("public_blog_writers").select("slug, name").eq("slug", writerSlug).maybeSingle();
+  if (writerError) throw new Error(`Writer lookup failed: ${writerError.code}`);
+  if (!writer) return null;
+
+  let posts = supabase.from("public_writer_posts").select(WRITER_POST_COLUMNS, { count: "exact" }).eq("writer_slug", writerSlug);
+  if (query.category) posts = posts.eq("category_slug", query.category);
+  const from = (query.page - 1) * query.pageSize;
+  const { data, count, error } = await posts
+    .order("published_at", { ascending: false })
+    .order("id")
+    .range(from, from + query.pageSize - 1);
+  if (error && error.code !== "PGRST103") throw new Error(`Writer posts lookup failed: ${error.code}`);
+
+  return {
+    writer: { name: writer.name, slug: writer.slug },
+    posts: ((data ?? []) as PublicWriterPostRow[]).map((row) => toApiWriterPost(row, siteUrl, query.locale)),
+    total: count ?? 0,
   };
 }

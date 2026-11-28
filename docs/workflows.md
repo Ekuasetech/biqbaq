@@ -20,6 +20,7 @@ Status: **proposed, awaiting review**. Implements PRD §4 and §5. Each RPC runs
 | Seller Staff | No new applications (Q-32). One already made activates the role only, with **no seller access** until a seller approves them |
 | Admin | Activate role. Apply the permission list given by the Super Admin (may be empty, which grants nothing) |
 | Marketer | Activate role. Create the referral code; the URL is derived from it |
+| Blog Writer | Activate role, with no permissions. Super Admin or a Co-admin given `blog.manage` decides (Q-72); the writer then writes only their own drafts, which a blog manager publishes |
 
 **Seller Staff (Q-32):** the seller decides, with no step for Super Admin.
 

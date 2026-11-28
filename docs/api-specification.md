@@ -103,6 +103,48 @@ Response `200`:
 - **Included:** published reviews on the shop's live products and published shop reviews from invited buyers, together newest first, read from the `public_api_reviews` and `public_api_review_stats` views (which combine `public_shop_reviews` and `public_seller_reviews`). A shop review has `type: "shop"`, `invited: true` and `product: null`; the name is the one the buyer typed. The reviewer's name is shown as Biqbaq shows it (owner's choice), or `null` when they have none. `averageRating` is to one decimal place, `null` with no reviews.
 - **Excluded:** hidden reviews, reviews on drafts or removed products, suspended shops, and everything while Super Admin has reviews switched off (§7.3).
 
+## Public writer API (Q-73): a Blog Writer's posts
+
+### `GET /api/v1/writers/{writerSlug}/posts`
+
+A Blog Writer's published posts, for their own website (owner's request, 2026-11-28). Same rules as the seller API: no key, open CORS, the same cache headers and `ETag`, the same hourly limit per IP (one allowance shared with the seller endpoints), `400`, `404`, `405` and `304` as above. Writers find the address on their Blog page.
+
+| Query | Values | Notes |
+| --- | --- | --- |
+| `page`, `pageSize` | integers | `pageSize` up to 100 |
+| `category` | blog category slug | |
+| `locale` | `en` (default), `fr` | Category names and the `url` follow it |
+
+Response `200`:
+
+```json
+{
+  "writer": { "name": "Ada Obi", "slug": "ada-obi" },
+  "data": [
+    {
+      "id": "6f1c7a2e-0000-4000-8000-000000000001",
+      "title": "Pricing for small shops",
+      "slug": "pricing-for-small-shops",
+      "summary": "How to set prices.",
+      "cover": { "url": "https://res.cloudinary.com/..." },
+      "byline": "Ada Obi",
+      "category": { "slug": "marketing", "name": "Marketing" },
+      "tags": [{ "slug": "pricing", "name": "Pricing" }],
+      "readMinutes": 4,
+      "publishedAt": "2026-11-28T10:00:00Z",
+      "updatedAt": "2026-11-28T11:00:00Z",
+      "url": "https://www.biqbaq.com/blog/pricing-for-small-shops"
+    }
+  ],
+  "meta": { "page": 1, "pageSize": 20, "total": 1, "totalPages": 1 }
+}
+```
+
+- **Address:** `writerSlug` is made from the writer's name when their role first becomes active, and never changes, even if they rename their account or are suspended and restored.
+- **Excluded:** drafts, scheduled and archived posts, posts by Super Admin or Co-admins, and the article itself: readers follow `url` to read it on Biqbaq.
+- `404` (`WRITER_NOT_FOUND`) when no active Blog Writer has the address, including a suspended or removed one.
+- **Output:** built from an explicit schema, from the `public_blog_writers` and `public_writer_posts` views.
+
 ## Trusted operations
 
 Authenticated. Authorization is enforced on the server. Everything else goes via RLS reads and RPCs, listed in [workflows.md](workflows.md).

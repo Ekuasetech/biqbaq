@@ -336,7 +336,8 @@
       "marketer": "Spécialiste du marketing",
       "admin": "Administrateur",
       "co_admin": "Coadministrateur",
-      "super_admin": "Super administrateur"
+      "super_admin": "Super administrateur",
+      "blog_writer": "Rédacteur de blogue"
     },
     "roleStatus": {
       "active": "Actif",
@@ -364,7 +365,8 @@
       "seller": "Publiez vos produits et services sur Biqbaq. Les vendeurs doivent être établis au Canada.",
       "seller_staff": "Aidez à gérer le compte d'un vendeur. Le vendeur doit aussi vous ajouter.",
       "marketer": "Recommandez Biqbaq et suivez vos inscriptions.",
-      "admin": "Aidez à gérer la plateforme au quotidien."
+      "admin": "Aidez à gérer la plateforme au quotidien.",
+      "blog_writer": "Rédigez des articles pour le blogue de Biqbaq. Biqbaq relit chaque article avant sa publication."
     },
     "fields": {
       "businessName": "Nom du vendeur ou de l'entreprise",
@@ -377,7 +379,9 @@
       "sellerName": "Avec quel vendeur travaillerez-vous?",
       "staffHint": "Le vendeur doit aussi vous ajouter avant que vous puissiez accéder à son compte.",
       "invitation": "Invitation ou référence (facultatif)",
-      "reason": "Pourquoi faites-vous cette demande?"
+      "reason": "Pourquoi faites-vous cette demande?",
+      "sampleLink": "Lien vers un de vos textes (facultatif)",
+      "sampleLinkHint": "Un billet de blogue, un article ou un portfolio, commençant par https://."
     },
     "submitApplication": "Soumettre la demande",
     "cancel": "Annuler",
@@ -395,7 +399,8 @@
       "notAllowed": "Vous n'êtes pas autorisé à faire cela pour le moment.",
       "notFound": "Cette demande ne peut plus être modifiée. Actualisez la page pour voir la dernière version.",
       "loadFailed": "Impossible de charger votre compte. Veuillez actualiser la page.",
-      "generic": "Une erreur s'est produite. Veuillez réessayer."
+      "generic": "Une erreur s'est produite. Veuillez réessayer.",
+      "invalidLink": "Entrez une adresse Web commençant par https://."
     },
     "adminLink": "Examiner les demandes de rôle",
     "shopLink": "Gérer ma boutique",
@@ -474,7 +479,10 @@
     },
     "noModerationAccess": "Cet espace est réservé aux personnes ayant une permission de modération.",
     "noBlogAccess": "Cet espace est réservé au Super Admin et aux co-administrateurs ayant la permission du blogue.",
-    "noAdsAccess": "Cet espace est réservé au Super Admin et aux co-administrateurs ayant la permission des publicités."
+    "noAdsAccess": "Cet espace est réservé au Super Admin et aux co-administrateurs ayant la permission des publicités.",
+    "noApplicationsAccess": "Cet espace est réservé au super administrateur et aux coadministrateurs ayant la permission du blogue, qui décident des candidatures de rédacteur de blogue.",
+    "blogWriterScope": "Vous pouvez décider des candidatures de rédacteur de blogue. Le super administrateur décide des autres.",
+    "blogWriterNote": "L'approbation permet à cette personne de rédiger des brouillons. Elle ne peut pas publier : le super administrateur ou un coadministrateur ayant la permission du blogue relit et publie ses articles."
   },
   "shop": {
     "title": "Ma boutique",
@@ -1462,7 +1470,8 @@
       "contentInvalid": "Un élément de l'article ne peut pas être enregistré. Retirez ce qui a été collé d'ailleurs et réessayez.",
       "imageNotUploaded": "Les photos doivent être ajoutées avec le bouton photo, pas collées d'autres sites.",
       "imageLimit": "Cet article contient déjà le nombre maximal de photos.",
-      "linkInvalid": "Entrez une adresse web commençant par https://, ou une adresse courriel."
+      "linkInvalid": "Entrez une adresse web commençant par https://, ou une adresse courriel.",
+      "locked": "Cet article est publié, il ne peut donc plus être modifié."
     },
     "photoErrors": {
       "FORMAT": "Choisissez une photo JPG, PNG ou WebP.",
@@ -1539,7 +1548,10 @@
         "no_subscribers": "Non envoyé : personne sur la liste de Biqbaq n'avait encore confirmé.",
         "email_off": "Non envoyé : les courriels étaient désactivés à la mise en ligne."
       }
-    }
+    },
+    "writerIntro": "Vous rédigez et modifiez vos propres brouillons. Le super administrateur ou un coadministrateur du blogue les relit et les publie. Une fois un article publié, vous ne pouvez plus le modifier.",
+    "writerReview": "Quand votre brouillon est prêt, avec un résumé, un article, une catégorie et une photo de couverture, Biqbaq le relira et le publiera.",
+    "writerLocked": "Cet article est publié ou programmé, il ne peut donc plus être modifié. Contactez Biqbaq si quelque chose doit être corrigé."
   },
   "comments": {
     "title": "Commentaires",
@@ -2918,5 +2930,23 @@
     "by": "Par {name}",
     "stars": "{count, plural, one {# étoile} other {# étoiles}} sur 5",
     "invited": "Invité par la boutique"
+  },
+  "writerApi": {
+    "title": "Affichez vos articles sur votre propre site Web",
+    "intro": "Si vous avez votre propre site Web, donnez cette adresse à la personne qui le crée. Elle permet à votre site d'afficher vos articles publiés sur Biqbaq, chacun avec un lien vers l'article complet sur Biqbaq. Biqbaq ne crée ni n'héberge votre site Web.",
+    "address": "L'adresse de vos articles",
+    "copy": "Copier l'adresse",
+    "copyLabel": "Copier l'adresse de vos articles",
+    "open": "L'ouvrir",
+    "openLabel": "Ouvrir l'adresse de vos articles",
+    "copied": "Copiée.",
+    "copyFailed": "Votre navigateur n'a pas permis la copie. Sélectionnez l'adresse et copiez-la vous-même.",
+    "forDeveloper": "Notes pour la personne qui crée votre site",
+    "developer": {
+      "what": "Elle renvoie vos articles publiés en JSON, du plus récent au plus ancien : titre, résumé, photo de couverture, signature, catégorie, mots-clés, temps de lecture et dates. Les brouillons et les articles programmés n'y sont jamais, ni le texte complet de l'article.",
+      "options": "Ajoutez ?category= avec le code d'une catégorie, ?page= et ?pageSize= (jusqu'à 100), ou ?locale=fr pour les noms de catégorie et les liens en français.",
+      "links": "Chaque article a une url. Quand un visiteur clique sur un article sur votre site, envoyez-le vers cette page de Biqbaq pour le lire.",
+      "limits": "Aucune clé n'est nécessaire, et l'adresse peut être appelée depuis le navigateur d'un visiteur. Chaque visiteur peut faire jusqu'à la limite horaire fixée par Biqbaq, et les réponses sont gardées en cache une minute. L'adresse cesse de fonctionner si votre rôle de rédacteur de blogue est suspendu ou retiré."
+    }
   }
 }

@@ -82,9 +82,12 @@ export interface BlogCategory {
 
 // Every function here is also checked by the database, whatever this code or the page does.
 
-export async function hasBlogAccess(supabase: SupabaseClient) {
-  const { data, error } = await supabase.rpc("my_blog_access");
-  return !error && data === true;
+/** "manager": everything. "writer": a Blog Writer's own drafts (Q-72). Null: no access. */
+export type BlogRole = "manager" | "writer";
+
+export async function getBlogRole(supabase: SupabaseClient): Promise<BlogRole | null> {
+  const { data, error } = await supabase.rpc("my_blog_role");
+  return !error && (data === "manager" || data === "writer") ? data : null;
 }
 export const listPosts = (supabase: SupabaseClient, filter: string, search: string, page: number, pageSize: number) =>
   supabase.rpc("admin_list_blog_posts", { p_status: filter === "all" ? null : filter, p_search: search || null, p_limit: pageSize, p_offset: (page - 1) * pageSize });
@@ -121,6 +124,7 @@ export function blogErrorKey(error: { code?: string; message?: string }): string
     IMAGE_NOT_UPLOADED: "imageNotUploaded",
     IMAGE_LIMIT_REACHED: "imageLimit",
     NOT_AUTHORIZED: "notAllowed",
+    POST_LOCKED: "locked",
   };
   if (error.message && known[error.message]) return known[error.message];
   if (error.code === "42501") return "notAllowed";

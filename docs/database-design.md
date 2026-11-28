@@ -11,7 +11,7 @@ Conventions: `uuid` primary keys, `timestamptz` `created_at` / `updated_at`, `sn
 | Table | Key columns | Notes |
 | --- | --- | --- |
 | `profiles` | `id` -> auth.users, `display_name`, `locale`, `theme`, `status` | Created by a trigger at signup. **No role column** |
-| `roles` | `key`, `is_assignable_by_application` | seed: buyer, seller, seller_staff, marketer, admin, co_admin, super_admin |
+| `roles` | `key`, `is_assignable_by_application` | seed: buyer, seller, seller_staff, marketer, admin, co_admin, super_admin, blog_writer (Q-72) |
 | `permissions` | `key`, `description`, `is_delegable` | e.g. `products.publish_on_behalf` |
 | `role_permissions` | `role_key`, `permission_key` | Defaults. Empty for admin and co_admin |
 | `user_roles` | `user_id`, `role_key`, `status`, `granted_by`, `application_id`, `status_reason` | Unique (`user_id`, `role_key`) |
@@ -92,6 +92,7 @@ Slugs must be unique, and real titles repeat (two 2021 Toyota Siennas), so a gen
 
 | Table | Key columns | Notes |
 | --- | --- | --- |
+| `blog_writers` | `user_id` (key), `slug` (unique, never changes) | A Blog Writer's public API address (Q-73), made when the role first becomes active. Closed to clients; read through `public_blog_writers` and `public_writer_posts`, which list only active writers and their live posts, without the article |
 | `referral_codes` | `code` (unique, 3 to 20 capitals and digits), `owner_type` (marketer / seller), `owner_user_id`, `seller_id` | Made by triggers when a marketer role becomes active or a shop is created (Q-41). A code earns credit only while its marketer role or shop is active, worked out each time rather than stored |
 | `referral_attributions` | `referred_user_id` (**unique**), `referral_code_id`, `referrer_user_id`, `owner_type`, `seller_id`, `code` (as used), `registered_at`, `completed_at` (email confirmed: Q-07) | The unique constraint enforces one attribution per signup; `CHECK` blocks referrer = referred. Written only by a trigger or function |
 

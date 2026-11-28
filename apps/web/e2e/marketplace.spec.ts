@@ -896,7 +896,7 @@ test.describe("public marketplace", () => {
         await confirmedAccount(page, request);
         await page.goto("/account");
         await expect(apply(page).getByRole("button", { name: "Apply as Seller", exact: false })).toHaveCount(1);
-        await expect(apply(page).getByRole("button", { name: /Apply as/ })).toHaveCount(3);
+        await expect(apply(page).getByRole("button", { name: /Apply as/ })).toHaveCount(4);
         await expect(apply(page)).not.toContainText("Super Admin");
         await expect(apply(page)).not.toContainText("Co-admin");
       });
@@ -916,13 +916,13 @@ test.describe("public marketplace", () => {
         // Applying grants nothing, and the role can't be applied for twice.
         await expect(page.getByRole("region", { name: "Your roles" })).not.toContainText("Seller");
         await expect(apply(page).getByRole("button", { name: /Apply as Seller\b/ })).toHaveCount(0);
-        await expect(apply(page).getByRole("button", { name: /Apply as/ })).toHaveCount(2);
+        await expect(apply(page).getByRole("button", { name: /Apply as/ })).toHaveCount(3);
 
         await page.reload();
         await expect(applications(page)).toContainText("Waiting for review");
         await applications(page).getByRole("button", { name: "Withdraw Seller application" }).click();
         await expect(applications(page)).toContainText("Withdrawn");
-        await expect(apply(page).getByRole("button", { name: /Apply as/ })).toHaveCount(3);
+        await expect(apply(page).getByRole("button", { name: /Apply as/ })).toHaveCount(4);
 
         await apply(page).getByRole("button", { name: "Apply as Seller", exact: false }).first().click();
         await fillSeller(page);
@@ -933,7 +933,7 @@ test.describe("public marketplace", () => {
       test("Marketer and Admin applications work too, and nobody applies to be staff", async ({ page, request }) => {
         await confirmedAccount(page, request);
         await page.goto("/account");
-        for (const role of ["Marketer", "Admin"]) {
+        for (const role of ["Marketer", "Admin", "Blog Writer"]) {
           await apply(page).getByRole("button", { name: `Apply as ${role}` }).click();
           await page.getByLabel("Why are you applying?").fill("I would like to help");
           await page.getByRole("button", { name: "Submit application" }).click();
@@ -3731,7 +3731,7 @@ test.describe("public marketplace", () => {
           await expect(page.getByRole("heading", { name: "You don't have access" })).toBeVisible();
           await confirmedAccount(page, request);
           await page.goto(screen);
-          await expect(page.getByText("This area is for Super Admin only.")).toBeVisible();
+          await expect(page.getByText("This area is for Super Admin, and for Co-admins given the blog permission")).toBeVisible();
           await expect(page.getByRole("article")).toHaveCount(0);
           await page.goto("/account");
           await expect(page.getByRole("region", { name: "Your roles" })).toBeVisible({ timeout: 15000 });
@@ -3868,7 +3868,7 @@ test.describe("public marketplace", () => {
           expect(granted).toBe("reports.view");
           // Being an Admin does not open this screen.
           await applicant.page.goto(screen);
-          await expect(applicant.page.getByText("This area is for Super Admin only.")).toBeVisible();
+          await expect(applicant.page.getByText("This area is for Super Admin, and for Co-admins given the blog permission")).toBeVisible();
           await applicant.context.close();
         });
 
@@ -3916,6 +3916,87 @@ test.describe("public marketplace", () => {
           await expect(card).toContainText("onerror");
           expect(await page.evaluate(() => (window as unknown as { injected?: boolean }).injected)).toBeUndefined();
           await applicant.context.close();
+        });
+
+        // Q-72: a Co-admin given the blog permission decides Blog Writer applications, and the
+        // writer then writes drafts that only blog managers publish.
+        test("a blog Co-admin approves a Blog Writer, who writes drafts but does not publish", async ({ page, browser, request }) => {
+          test.setTimeout(120000);
+          const reviewer = await confirmedAccount(page, request);
+          sql(`insert into public.user_roles (user_id, role_key) select id, 'co_admin' from auth.users where email = '${reviewer}'`);
+          sql(`insert into public.user_role_permissions (user_role_id, permission_key) select r.id, 'blog.manage' from public.user_roles r join auth.users u on u.id = r.user_id where u.email = '${reviewer}' and r.role_key = 'co_admin'`);
+          const writer = await newApplicant(browser, request);
+          // A name of its own, because a blog Co-admin searches by name, not email.
+          const name = `Writer ${Date.now()}${Math.floor(Math.random() * 1e6)}`;
+          sql(`update public.profiles set display_name = '${name}' where id = (select id from auth.users where email = '${writer.email}')`);
+
+          await apply(writer.page).getByRole("button", { name: "Apply as Blog Writer" }).click();
+          await writer.page.getByLabel("Why are you applying?").fill("I write about small business");
+          const sample = writer.page.getByLabel("Link to something you've written (optional)");
+          await sample.fill("my blog");
+          await writer.page.getByRole("button", { name: "Submit application" }).click();
+          await expect(writer.page.getByText("Enter a web address starting with https://.")).toBeVisible();
+          await sample.fill("https://example.com/my-article");
+          await writer.page.getByRole("button", { name: "Submit application" }).click();
+          await expect(applications(writer.page)).toContainText("Waiting for review");
+          await writer.page.goto("/admin/blog");
+          await expect(writer.page.getByText("You don't have access")).toBeVisible({ timeout: 15000 });
+
+          // The reviewer reaches it from the sidebar, and sees only Blog Writer applications, without emails.
+          await page.goto("/account");
+          await page.getByRole("navigation", { name: "Dashboard" }).getByRole("link", { name: /^Role applications/ }).click({ timeout: 15000 });
+          await expect(page).toHaveURL(/\/admin\/role-applications$/);
+          await expect(page.getByText("You can decide Blog Writer applications.")).toBeVisible({ timeout: 15000 });
+          await expect(page.getByLabel("Role").locator("option")).toHaveText(["All roles", "Blog Writer"]);
+          await page.getByLabel("Search", { exact: true }).fill(name);
+          await page.getByRole("button", { name: "Search", exact: true }).click();
+          await expect(page.getByText("1 application")).toBeVisible({ timeout: 15000 });
+          const card = page.getByRole("article").filter({ hasText: name });
+          await expect(card).not.toContainText(writer.email);
+          await card.getByRole("button", { name: "View details" }).click();
+          await expect(card).toContainText("https://example.com/my-article");
+          await card.getByRole("button", { name: "Approve" }).click();
+          await expect(page.getByText("The application was approved, and the role is now active.")).toBeVisible();
+
+          // The writer has their own drafts only: no publishing, categories or comments.
+          await writer.page.goto("/admin/blog");
+          await expect(writer.page.getByText("You write and edit your own drafts.")).toBeVisible({ timeout: 15000 });
+          await expect(writer.page.getByRole("tab", { name: "Comments" })).toHaveCount(0);
+          await expect(writer.page.getByText("No posts here yet.")).toBeVisible();
+          await writer.page.getByRole("button", { name: "New post" }).click();
+          await writer.page.getByLabel("Title", { exact: true }).fill(`Draft by ${name}`);
+          await expect(writer.page.getByRole("button", { name: "Add a category" })).toHaveCount(0);
+          await writer.page.getByRole("button", { name: "Save draft" }).click();
+          await expect(writer.page.getByText("Saved.")).toBeVisible({ timeout: 15000 });
+          await expect(writer.page.getByText("Biqbaq will review and publish it.")).toBeVisible();
+          await expect(writer.page.getByRole("button", { name: "Publish now" })).toHaveCount(0);
+          await writer.page.getByRole("button", { name: "Back to all posts" }).click();
+          await expect(writer.page.getByRole("article")).toHaveCount(1);
+
+          // Their public API link (Q-73): shown on their Blog page, and only published posts come out.
+          const slug = sql(`select slug from public.blog_writers w join auth.users u on u.id = w.user_id where u.email = '${writer.email}'`);
+          await expect(writer.page.getByLabel("Your posts address", { exact: true })).toHaveValue(new RegExp(`/api/v1/writers/${slug}/posts$`));
+          const before = await request.get(`/api/v1/writers/${slug}/posts`);
+          expect(before.status()).toBe(200);
+          expect(before.headers()["access-control-allow-origin"]).toBe("*");
+          expect((await before.json()).data).toEqual([]);
+          sql(`update public.blog_posts set status = 'published', publish_at = now(), first_published_at = now(), excerpt = 'A short summary', body = 'The whole secret article', cover_url = 'https://res.cloudinary.com/demo/image/upload/sample.jpg' where title = 'Draft by ${name}'`);
+          const after = await (await request.get(`/api/v1/writers/${slug}/posts?pageSize=10`)).json();
+          expect(after.writer.slug).toBe(slug);
+          expect(after.data).toHaveLength(1);
+          expect(after.data[0].summary).toBe("A short summary");
+          expect(after.data[0].url).toMatch(/\/blog\/draft-by-writer-/);
+          expect(JSON.stringify(after)).not.toContain("secret article");
+          expect((await request.get("/api/v1/writers/nobody-here/posts")).status()).toBe(404);
+          sql(`update public.blog_posts set status = 'draft' where title = 'Draft by ${name}'`);
+
+          // The reviewer sees the draft, ready to publish.
+          await page.goto("/admin/blog");
+          await page.getByLabel("Search titles and text").fill(name);
+          await page.getByRole("button", { name: "Search", exact: true }).click();
+          await expect(page.getByRole("article", { name: `Draft by ${name}` })).toBeVisible({ timeout: 15000 });
+          sql(`delete from public.blog_posts where title = 'Draft by ${name}'`);
+          await writer.context.close();
         });
 
         test("works in French", async ({ page, request }) => {

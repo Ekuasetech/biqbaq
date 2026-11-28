@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { Link } from "@/i18n/navigation";
+import { useDashboard } from "@/components/dashboard/dashboard-shell";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { useSessionUser } from "@/lib/supabase/use-session-user";
 import { cn } from "@/lib/utils";
@@ -45,12 +46,13 @@ const DETAIL_LABELS: Record<string, string> = {
   seller_name: "fields.sellerName",
   invitation_reference: "fields.invitation",
   reason: "fields.reason",
+  sample_link: "fields.sampleLink",
 };
 
 // The database stores details alphabetically, so this restores the form's order.
 const DETAIL_ORDER = [
   "business_name", "seller_name", "contact_information", "city", "country", "category",
-  "description", "invitation_reference", "reason",
+  "description", "invitation_reference", "reason", "sample_link",
 ];
 const detailOrder = (key: string) => {
   const index = DETAIL_ORDER.indexOf(key);
@@ -191,6 +193,7 @@ function DecisionPanel({
     <div className="grid gap-4 rounded-2xl bg-muted/50 p-4">
       {/* Nobody can apply for this now (Q-32), but an application made earlier can still be decided. */}
       {(application.role_key as string) === "seller_staff" && <Notice kind="info">{t("staffNote")}</Notice>}
+      {application.role_key === "blog_writer" && <Notice kind="info">{t("blogWriterNote")}</Notice>}
       {isAdmin && (
         <fieldset className="grid gap-2">
           <legend className="text-sm font-semibold">{t("permissionsTitle")}</legend>
@@ -273,7 +276,7 @@ export function ApplicationCard({
   const tAccount = useTranslations("account");
   const date = useDateFormat();
   const [open, setOpen] = useState(false);
-  const name = application.applicant_name ?? application.applicant_email;
+  const name = application.applicant_name ?? application.applicant_email ?? tAccount("roles.blog_writer");
 
   return (
     <li>
@@ -281,7 +284,7 @@ export function ApplicationCard({
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <h2 className="font-semibold break-words">{name}</h2>
-            <p className="text-sm break-words text-muted-foreground">{application.applicant_email}</p>
+            {application.applicant_email && <p className="text-sm break-words text-muted-foreground">{application.applicant_email}</p>}
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm font-semibold">{tAccount(`roles.${application.role_key}`)}</span>
@@ -327,7 +330,7 @@ export function ApplicationCard({
   );
 }
 
-function ApplicationsList() {
+function ApplicationsList({ scope }: { scope: "all" | "blog_writer" }) {
   const t = useTranslations("admin");
   const tAccount = useTranslations("account");
   const [status, setStatus] = useState<string>("pending");
@@ -366,6 +369,7 @@ function ApplicationsList() {
 
   return (
     <div className="grid gap-5">
+      {scope === "blog_writer" && <Notice kind="info">{t("blogWriterScope")}</Notice>}
       <div className="grid gap-4 rounded-3xl bg-card p-4 shadow-sm sm:p-5">
         <div role="group" aria-label={t("statusFilter")} className="flex flex-wrap gap-2">
           {[...APPLICATION_STATUSES, "all"].map((value) => (
@@ -422,7 +426,7 @@ function ApplicationsList() {
               className="h-10 rounded-lg border border-input bg-card px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <option value="">{t("allRoles")}</option>
-              {APPLICABLE_ROLES.map((key) => (
+              {APPLICABLE_ROLES.filter((key) => scope === "all" || key === scope).map((key) => (
                 <option key={key} value={key}>{tAccount(`roles.${key}`)}</option>
               ))}
             </select>
@@ -508,10 +512,25 @@ export function SuperAdminOnly({ children }: { children: ReactNode }) {
   return children;
 }
 
+/**
+ * Super Admin decides every application; a Co-admin given the blog permission decides Blog
+ * Writer ones (Q-72). This only decides what the screen shows: the database enforces it.
+ */
 export function RoleApplicationsScreen() {
-  return (
-    <SuperAdminOnly>
-      <ApplicationsList />
-    </SuperAdminOnly>
-  );
+  const t = useTranslations("admin");
+  const { user, data } = useDashboard();
+  const scope = data?.access.applications;
+  if (user === undefined || (user && !data)) return <Skeleton className="h-64 rounded-3xl" />;
+  if (!user || !scope) {
+    return (
+      <div className={cn(cardClass, "mx-auto max-w-lg text-center")}>
+        <h2 className="font-heading text-xl font-extrabold">{t("noAccessTitle")}</h2>
+        <p className="mt-2 text-sm text-muted-foreground">{user ? t("noApplicationsAccess") : t("signInBody")}</p>
+        <Link href={user ? "/account" : "/sign-in"} className={cn(primaryButton, "mt-5")}>
+          {user ? t("backToAccount") : t("signIn")}
+        </Link>
+      </div>
+    );
+  }
+  return <ApplicationsList scope={scope} />;
 }

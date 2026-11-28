@@ -53,7 +53,7 @@ select results_eq(
   $$ values ('buyer') $$,
   'a person sees only their own roles'
 );
-select ok((select count(*) from roles) = 7, 'signed-in people can read the list of roles');
+select ok((select count(*) from roles) = 8, 'signed-in people can read the list of roles');
 
 -- Direct writes are refused, so the checked functions cannot be skipped.
 select throws_ok($$ insert into user_roles (user_id, role_key) values (auth.uid(), 'super_admin') $$, '42501', null, 'nobody can give themselves a role directly');

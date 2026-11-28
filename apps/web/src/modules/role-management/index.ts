@@ -3,7 +3,7 @@ import { z } from "zod";
 import { CATEGORY_SLUGS } from "@/modules/product-catalog/types";
 
 // Seller Staff is not here: a seller invites and approves their own staff (Q-32).
-export const APPLICABLE_ROLES = ["seller", "marketer", "admin"] as const;
+export const APPLICABLE_ROLES = ["seller", "marketer", "admin", "blog_writer"] as const;
 export type ApplicableRole = (typeof APPLICABLE_ROLES)[number];
 
 export type RoleKey = ApplicableRole | "buyer" | "co_admin" | "super_admin";
@@ -38,6 +38,11 @@ export const applicationSchemas = {
   }),
   marketer: z.object({ reason: required(1000) }),
   admin: z.object({ reason: required(1000) }),
+  // An optional link to something they have written (Q-72). The database checks it too.
+  blog_writer: z.object({
+    reason: required(1000),
+    sample_link: z.string().trim().max(500, "tooLong").regex(/^https?:\/\/\S+$/i, "invalidLink").optional(),
+  }),
 } satisfies Record<ApplicableRole, z.ZodType>;
 
 /** The roles someone may still apply for, given what they hold and have open. */

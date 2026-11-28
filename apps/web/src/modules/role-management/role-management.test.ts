@@ -23,17 +23,17 @@ const application = (role_key: RoleApplication["role_key"], status: RoleApplicat
 
 describe("rolesOpenForApplication", () => {
   it("offers every applicable role to a new Buyer, and never Buyer, Co-admin or Super Admin", () => {
-    expect(rolesOpenForApplication([role("buyer")], [])).toEqual(["seller", "marketer", "admin"]);
+    expect(rolesOpenForApplication([role("buyer")], [])).toEqual(["seller", "marketer", "admin", "blog_writer"]);
   });
 
   it("hides roles already held or suspended, but allows revoked ones again", () => {
     const roles = [role("seller"), role("marketer", "suspended"), role("admin", "revoked")];
-    expect(rolesOpenForApplication(roles, [])).toEqual(["admin"]);
+    expect(rolesOpenForApplication(roles, [])).toEqual(["admin", "blog_writer"]);
   });
 
   it("hides roles with an open application, but allows applying again after a decision", () => {
     const applications = [application("seller", "pending"), application("marketer", "rejected"), application("admin", "withdrawn")];
-    expect(rolesOpenForApplication([], applications)).toEqual(["marketer", "admin"]);
+    expect(rolesOpenForApplication([], applications)).toEqual(["marketer", "admin", "blog_writer"]);
   });
 });
 
@@ -66,6 +66,14 @@ describe("applicationSchemas", () => {
   it("requires a reason for Admin and Marketer", () => {
     expect(applicationSchemas.admin.safeParse({ reason: "" }).success).toBe(false);
     expect(applicationSchemas.marketer.safeParse({ reason: "I can help" }).success).toBe(true);
+  });
+
+  it("asks a Blog Writer for a reason, and takes an optional web link to their writing", () => {
+    expect(applicationSchemas.blog_writer.safeParse({ reason: "" }).success).toBe(false);
+    expect(applicationSchemas.blog_writer.safeParse({ reason: "I write" }).success).toBe(true);
+    expect(applicationSchemas.blog_writer.safeParse({ reason: "I write", sample_link: "https://example.com/post" }).success).toBe(true);
+    expect(applicationSchemas.blog_writer.safeParse({ reason: "I write", sample_link: "javascript:alert(1)" }).error?.issues[0]?.message).toBe("invalidLink");
+    expect(applicationSchemas.blog_writer.safeParse({ reason: "I write", sample_link: "my blog" }).success).toBe(false);
   });
 });
 

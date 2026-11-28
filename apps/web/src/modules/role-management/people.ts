@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 export const PEOPLE_PAGE_SIZE = 10;
 export const REASON_MAX_LENGTH = 500;
 export const ASSIGNABLE_ROLES = ["admin", "co_admin", "marketer", "super_admin"] as const;
-export const ROLE_FILTERS = ["all", "super_admin", "admin", "co_admin", "seller", "seller_staff", "marketer"] as const;
+export const ROLE_FILTERS = ["all", "super_admin", "admin", "co_admin", "seller", "seller_staff", "marketer", "blog_writer"] as const;
 export type RoleStatus = "active" | "suspended" | "revoked";
 
 export interface PersonRole {

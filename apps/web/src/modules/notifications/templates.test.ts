@@ -83,6 +83,7 @@ describe("renderEmail", () => {
       expect(text).not.toContain(`the ${role} role`);
     }
     expect(renderEmail("role_assigned", { role: "co_admin" }, person, SITE)?.text).toContain("Co-admin");
+    expect(renderEmail("application_approved", { role: "blog_writer" }, person, SITE)?.text).toContain("the Blog Writer role");
   });
 
   it("names the shop in staff emails, and keeps it out of the subject and markup", () => {
