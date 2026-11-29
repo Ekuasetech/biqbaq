@@ -4022,122 +4022,206 @@ test.describe("public marketplace", () => {
           await writer.context.close();
         });
 
-        // Q-77, Q-78: Super Admin sets up reward points; the front page offers them, and the
-        // next new buyer receives locked welcome points.
-        test("Super Admin sets up reward points, and a new buyer gets locked welcome points", async ({ page, browser, request }) => {
-          test.setTimeout(150000);
-          const owner = await confirmedAccount(page, request);
-          makeSuperAdmin(owner);
-          const id = `${Date.now()}`;
-          const group = page.getByRole("region", { name: "Reward points", exact: true });
-          async function change(name: string, apply: (form: import("@playwright/test").Locator) => Promise<void>) {
-            const row = group.getByRole("listitem", { name, exact: true });
-            await row.getByRole("button", { name: "Change" }).click();
-            const form = row.getByRole("form");
-            await apply(form);
-            await form.getByLabel("Why are you changing this?").fill(`Rewards test ${id}`);
-            await form.getByRole("button", { name: "Save change" }).click();
-            await expect(form).toHaveCount(0, { timeout: 15000 });
-          }
-          // Starts from off, and puts back whatever the local copy had afterwards.
-          const before = sql("select string_agg(key || '=' || value::text, ';' order by key) from public.platform_settings where key in ('rewards.enabled', 'rewards.max_buyers')");
-          sql("update public.platform_settings set value = 'false' where key = 'rewards.enabled'; update public.platform_settings set value = '0' where key = 'rewards.max_buyers';");
-          try {
-            await page.goto("/admin/settings");
-            await expect(group).toBeVisible({ timeout: 15000 });
-            // The figures appear only once the programme is on.
-            await expect(group.getByRole("listitem", { name: "Welcome points", exact: true })).toHaveCount(0);
-            await change("Reward points programme", (form) => form.getByLabel("Turn this on").check());
-            await expect(group.getByRole("listitem", { name: "Welcome points", exact: true })).toBeVisible();
-            await expect(group.getByRole("listitem", { name: "Points per CA$1", exact: true })).toBeVisible();
-            await expect(group.getByRole("listitem", { name: "Repeat points", exact: true }).getByTestId("value-rewardsRepeat")).toHaveText("On");
-            await expect(group).toContainText("No buyers get welcome points until you set how many buyers can.");
-            const places = Number(sql("select count(*) from public.reward_members")) + 1000;
-            await change("Buyers who get welcome points", (form) => form.getByLabel("New value").fill(String(places)));
-            await expect(group).toContainText("welcome places taken");
+        // The reward points tests change the same global settings, so they run one at a time.
+        test.describe("reward points", () => {
+          test.describe.configure({ mode: "serial" });
 
-            // The front page now offers the points, with the settings' figures.
-            // The page refreshes on saving a setting; under load it can take a moment.
-            const offer = page.getByRole("region", { name: /welcome points/ });
-            await expect(async () => {
-              await page.goto("/");
-              await expect(offer).toContainText("Worth CA$30", { timeout: 5000 });
-            }).toPass({ timeout: 60000 });
-            await expect(offer).not.toContainText("qualifying purchases");
-            await expect(offer).toContainText(`Conditions apply. Only for the first ${places.toLocaleString("en-CA")} sign-ups.`);
+          // Q-77, Q-78: Super Admin sets up reward points; the front page offers them, and the
+          // next new buyer receives locked welcome points.
+          test("Super Admin sets up reward points, and a new buyer gets locked welcome points", async ({ page, browser, request }) => {
+            test.setTimeout(150000);
+            const owner = await confirmedAccount(page, request);
+            makeSuperAdmin(owner);
+            const id = `${Date.now()}`;
+            const group = page.getByRole("region", { name: "Reward points", exact: true });
+            async function change(name: string, apply: (form: import("@playwright/test").Locator) => Promise<void>) {
+              const row = group.getByRole("listitem", { name, exact: true });
+              await row.getByRole("button", { name: "Change" }).click();
+              const form = row.getByRole("form");
+              await apply(form);
+              await form.getByLabel("Why are you changing this?").fill(`Rewards test ${id}`);
+              await form.getByRole("button", { name: "Save change" }).click();
+              await expect(form).toHaveCount(0, { timeout: 15000 });
+            }
+            // Starts from off, and puts back whatever the local copy had afterwards.
+            const before = sql("select string_agg(key || '=' || value::text, ';' order by key) from public.platform_settings where key in ('rewards.enabled', 'rewards.max_buyers')");
+            sql("update public.platform_settings set value = 'false' where key = 'rewards.enabled'; update public.platform_settings set value = '0' where key = 'rewards.max_buyers';");
+            try {
+              await page.goto("/admin/settings");
+              await expect(group).toBeVisible({ timeout: 15000 });
+              // The figures appear only once the programme is on.
+              await expect(group.getByRole("listitem", { name: "Welcome points", exact: true })).toHaveCount(0);
+              await change("Reward points programme", (form) => form.getByLabel("Turn this on").check());
+              await expect(group.getByRole("listitem", { name: "Welcome points", exact: true })).toBeVisible();
+              await expect(group.getByRole("listitem", { name: "Points per CA$1", exact: true })).toBeVisible();
+              await expect(group.getByRole("listitem", { name: "Repeat points", exact: true }).getByTestId("value-rewardsRepeat")).toHaveText("On");
+              await expect(group).toContainText("No buyers get welcome points until you set how many buyers can.");
+              const places = Number(sql("select count(*) from public.reward_members")) + 1000;
+              await change("Buyers who get welcome points", (form) => form.getByLabel("New value").fill(String(places)));
+              await expect(group).toContainText("welcome places taken");
 
-            // A new buyer confirms their email, and has 3,000 locked welcome points.
-            const buyer = await newApplicant(browser, request);
-            const card = buyer.page.getByRole("region", { name: "Your reward points" });
-            await expect(card).toContainText("3,000 points", { timeout: 15000 });
-            await expect(card).toContainText("worth CA$30.00");
-            await expect(card).toContainText("Your 3,000 welcome points are locked. Earn 3,000 more points");
-            await expect(card).toContainText("Welcome points unlock after 3 qualifying purchases over CA$50 from different verified grocery sellers, and once you have earned 3,000 more points from purchases the sellers confirm. Points can only be spent on groceries with verified grocery sellers, up to half your balance a month. Points don't expire.");
-            await buyer.context.close();
-          } finally {
-            for (const pair of before.split(";")) {
-              const [key, value] = pair.split("=");
-              if (key && /^[a-z0-9_.]+$/.test(key) && /^(true|false|\d+)$/.test(value ?? "")) {
-                sql(`update public.platform_settings set value = '${value}' where key = '${key}'`);
+              // The front page now offers the points, with the settings' figures.
+              // The page refreshes on saving a setting; under load it can take a moment.
+              const offer = page.getByRole("region", { name: /welcome points/ });
+              await expect(async () => {
+                await page.goto("/");
+                await expect(offer).toContainText("Worth CA$30", { timeout: 5000 });
+              }).toPass({ timeout: 60000 });
+              await expect(offer).not.toContainText("qualifying purchases");
+              await expect(offer).toContainText(`Conditions apply. Only for the first ${places.toLocaleString("en-CA")} sign-ups.`);
+
+              // A new buyer confirms their email, and has 3,000 locked welcome points.
+              const buyer = await newApplicant(browser, request);
+              const card = buyer.page.getByRole("region", { name: "Your reward points" });
+              await expect(card).toContainText("3,000 points", { timeout: 15000 });
+              await expect(card).toContainText("worth CA$30.00");
+              await expect(card).toContainText("Your 3,000 welcome points are locked. Earn 3,000 more points");
+              await expect(card).toContainText("Welcome points unlock after 3 qualifying purchases over CA$50 from different verified grocery sellers, and once you have earned 3,000 more points from purchases the sellers confirm. Points can only be spent on groceries with verified grocery sellers, up to half your balance a month. Points don't expire.");
+              await buyer.context.close();
+            } finally {
+              for (const pair of before.split(";")) {
+                const [key, value] = pair.split("=");
+                if (key && /^[a-z0-9_.]+$/.test(key) && /^(true|false|\d+)$/.test(value ?? "")) {
+                  sql(`update public.platform_settings set value = '${value}' where key = '${key}'`);
+                }
               }
             }
-          }
-        });
+          });
 
-        // Q-79: a buyer claims points for a purchase, and the verified shop confirms it.
-        test("a buyer claims reward points, and the verified shop confirms the purchase", async ({ browser, request }) => {
-          test.setTimeout(150000);
-          const keys = "('rewards.enabled', 'rewards.max_buyers')";
-          const before = sql(`select string_agg(key || '=' || value::text, ';' order by key) from public.platform_settings where key in ${keys}`);
-          sql("update public.platform_settings set value = 'true' where key = 'rewards.enabled'; update public.platform_settings set value = '1000000' where key = 'rewards.max_buyers';");
-          try {
-            // A verified shop.
-            const seller = await newApplicant(browser, request);
-            const shopName = `Points Shop ${Date.now()}${Math.floor(Math.random() * 1e6)}`;
-            const slug = shopName.toLowerCase().replaceAll(" ", "-");
-            sql(`insert into public.user_roles (user_id, role_key) select id, 'seller' from auth.users where email = '${seller.email}' on conflict do nothing; insert into public.sellers (owner_user_id, slug, name, city, verification_status, category) select id, '${slug}', '${shopName}', 'Toronto', 'manually_verified', 'food' from auth.users where email = '${seller.email}';`);
+          // Q-79: a buyer claims points for a purchase, and the verified shop confirms it.
+          test("a buyer claims reward points, and the verified shop confirms the purchase", async ({ browser, request }) => {
+            test.setTimeout(150000);
+            const keys = "('rewards.enabled', 'rewards.max_buyers')";
+            const before = sql(`select string_agg(key || '=' || value::text, ';' order by key) from public.platform_settings where key in ${keys}`);
+            sql("update public.platform_settings set value = 'true' where key = 'rewards.enabled'; update public.platform_settings set value = '1000000' where key = 'rewards.max_buyers';");
+            try {
+              // A verified shop.
+              const seller = await newApplicant(browser, request);
+              const shopName = `Points Shop ${Date.now()}${Math.floor(Math.random() * 1e6)}`;
+              const slug = shopName.toLowerCase().replaceAll(" ", "-");
+              sql(`insert into public.user_roles (user_id, role_key) select id, 'seller' from auth.users where email = '${seller.email}' on conflict do nothing; insert into public.sellers (owner_user_id, slug, name, city, verification_status, category) select id, '${slug}', '${shopName}', 'Toronto', 'manually_verified', 'food' from auth.users where email = '${seller.email}';`);
 
-            // A buyer with welcome points, who joined days ago (so the sale is not flagged).
-            const buyer = await newApplicant(browser, request);
-            sql(`update public.profiles set created_at = now() - interval '3 days' where id = (select id from auth.users where email = '${buyer.email}')`);
-            await buyer.page.goto("/account/rewards");
-            await expect(buyer.page.getByRole("heading", { name: "Reward points", level: 1 })).toBeVisible({ timeout: 15000 });
-            await expect(buyer.page.getByText("Qualifying purchases: 0 of 3.")).toBeVisible({ timeout: 15000 });
-            const form = buyer.page.getByRole("region", { name: "Claim points for a purchase" });
-            await form.getByRole("button", { name: "Claim points" }).click();
-            await expect(form.getByText("Choose the verified grocery shop you bought from.")).toBeVisible();
-            await form.getByPlaceholder("Type the shop's name").fill(shopName);
-            await form.getByRole("list", { name: "Matching verified grocery shops" }).getByRole("button", { name: new RegExp(shopName) }).click();
-            await form.getByLabel("Amount paid (CA$)").fill("20");
-            await form.getByRole("button", { name: "Claim points" }).click();
-            await expect(form.getByText("Enter the amount you paid, at least CA$50.")).toBeVisible();
-            await form.getByLabel("Amount paid (CA$)").fill("62.50");
-            await form.getByRole("button", { name: "Claim points" }).click();
-            await expect(form.getByText("Your claim has been sent to the shop to confirm.")).toBeVisible({ timeout: 15000 });
-            const history = buyer.page.getByRole("region", { name: "Your claims" });
-            await expect(history.getByRole("article", { name: `Claim for ${shopName}` })).toContainText("Waiting for the shop");
+              // A buyer with welcome points, who joined days ago (so the sale is not flagged).
+              const buyer = await newApplicant(browser, request);
+              sql(`update public.profiles set created_at = now() - interval '3 days' where id = (select id from auth.users where email = '${buyer.email}')`);
+              await buyer.page.goto("/account/rewards");
+              await expect(buyer.page.getByRole("heading", { name: "Reward points", level: 1 })).toBeVisible({ timeout: 15000 });
+              await expect(buyer.page.getByText("Qualifying purchases: 0 of 3.")).toBeVisible({ timeout: 15000 });
+              const form = buyer.page.getByRole("region", { name: "Claim points for a purchase" });
+              await form.getByRole("button", { name: "Claim points" }).click();
+              await expect(form.getByText("Choose the verified grocery shop you bought from.")).toBeVisible();
+              await form.getByPlaceholder("Type the shop's name").fill(shopName);
+              await form.getByRole("list", { name: "Matching verified grocery shops" }).getByRole("button", { name: new RegExp(shopName) }).click();
+              await form.getByLabel("Amount paid (CA$)").fill("20");
+              await form.getByRole("button", { name: "Claim points" }).click();
+              await expect(form.getByText("Enter the amount you paid, at least CA$50.")).toBeVisible();
+              await form.getByLabel("Amount paid (CA$)").fill("62.50");
+              await form.getByRole("button", { name: "Claim points" }).click();
+              await expect(form.getByText("Your claim has been sent to the shop to confirm.")).toBeVisible({ timeout: 15000 });
+              const history = buyer.page.getByRole("region", { name: "Your claims" });
+              await expect(history.getByRole("article", { name: `Claim for ${shopName}` })).toContainText("Waiting for the shop");
 
-            // The shop confirms it on Points claims.
-            await seller.page.goto("/account/shop/points");
-            const claim = seller.page.getByRole("article", { name: /^Claim from / });
-            await expect(claim).toContainText("CA$62.50", { timeout: 15000 });
-            await claim.getByRole("button", { name: "Confirm purchase" }).click();
-            await expect(seller.page.getByText("Confirmed. The buyer has been told.")).toBeVisible({ timeout: 15000 });
+              // The shop confirms it on Points claims.
+              await seller.page.goto("/account/shop/points");
+              const claim = seller.page.getByRole("article", { name: /^Claim from / });
+              await expect(claim).toContainText("CA$62.50", { timeout: 15000 });
+              await claim.getByRole("button", { name: "Confirm purchase" }).click();
+              await expect(seller.page.getByText("Confirmed. The buyer has been told.")).toBeVisible({ timeout: 15000 });
 
-            // The buyer sees it counted as their first qualifying purchase.
-            await buyer.page.reload();
-            await expect(history.getByRole("article", { name: `Claim for ${shopName}` })).toContainText("A qualifying purchase", { timeout: 15000 });
-            await expect(buyer.page.getByText("Qualifying purchases: 1 of 3.")).toBeVisible();
-            await buyer.context.close();
-            await seller.context.close();
-          } finally {
-            for (const pair of before.split(";")) {
-              const [key, value] = pair.split("=");
-              if (key && /^[a-z0-9_.]+$/.test(key) && /^(true|false|\d+)$/.test(value ?? "")) {
-                sql(`update public.platform_settings set value = '${value}' where key = '${key}'`);
+              // The buyer sees it counted as their first qualifying purchase.
+              await buyer.page.reload();
+              await expect(history.getByRole("article", { name: `Claim for ${shopName}` })).toContainText("A qualifying purchase", { timeout: 15000 });
+              await expect(buyer.page.getByText("Qualifying purchases: 1 of 3.")).toBeVisible();
+              await buyer.context.close();
+              await seller.context.close();
+            } finally {
+              for (const pair of before.split(";")) {
+                const [key, value] = pair.split("=");
+                if (key && /^[a-z0-9_.]+$/.test(key) && /^(true|false|\d+)$/.test(value ?? "")) {
+                  sql(`update public.platform_settings set value = '${value}' where key = '${key}'`);
+                }
               }
             }
-          }
+          });
+
+          // Q-80: once unlocked, a buyer uses points at a grocery shop, which confirms the discount.
+          test("a buyer uses unlocked points at a grocery shop, which confirms the discount, and Super Admin pays the shop", async ({ browser, request }) => {
+            test.setTimeout(150000);
+            const keys = "('rewards.enabled', 'rewards.max_buyers')";
+            const before = sql(`select string_agg(key || '=' || value::text, ';' order by key) from public.platform_settings where key in ${keys}`);
+            sql("update public.platform_settings set value = 'true' where key = 'rewards.enabled'; update public.platform_settings set value = '1000000' where key = 'rewards.max_buyers';");
+            try {
+              const seller = await newApplicant(browser, request);
+              const shopName = `Spend Grocer ${Date.now()}${Math.floor(Math.random() * 1e6)}`;
+              const slug = shopName.toLowerCase().replaceAll(" ", "-");
+              sql(`insert into public.user_roles (user_id, role_key) select id, 'seller' from auth.users where email = '${seller.email}' on conflict do nothing; insert into public.sellers (owner_user_id, slug, name, city, verification_status, category) select id, '${slug}', '${shopName}', 'Toronto', 'manually_verified', 'food' from auth.users where email = '${seller.email}';`);
+              const buyer = await newApplicant(browser, request);
+              // The buyer has earned the 3,000 that unlock their welcome points.
+              sql(`insert into public.reward_ledger (user_id, kind, points, available_at) select id, 'earn', 3000, now() - interval '1 day' from auth.users where email = '${buyer.email}'`);
+
+              await buyer.page.goto("/account/rewards");
+              const form = buyer.page.getByRole("region", { name: "Use your points" });
+              await expect(form).toContainText("up to 3,000 points (CA$30.00) this month", { timeout: 15000 });
+              await form.getByPlaceholder("Type the shop's name").fill(shopName);
+              await form.getByRole("list", { name: "Matching verified grocery shops" }).getByRole("button", { name: new RegExp(shopName) }).click();
+              await form.getByLabel("Points to use").fill("4000");
+              await form.getByRole("button", { name: "Use points" }).click();
+              await expect(form.getByText("You can use up to 3,000 points this month.")).toBeVisible();
+              await form.getByLabel("Points to use").fill("2000");
+              await expect(form.getByText("Worth CA$20.00 off.")).toBeVisible();
+              await form.getByRole("button", { name: "Use points" }).click();
+              await expect(form.getByText("Your request has been sent to the shop.")).toBeVisible({ timeout: 15000 });
+              const uses = buyer.page.getByRole("region", { name: "Points you've used" });
+              await expect(uses.getByRole("article", { name: `Points used at ${shopName}` })).toContainText("Waiting for the shop");
+
+              // The shop confirms the discount on Points claims > Points used.
+              await seller.page.goto("/account/shop/points");
+              await seller.page.getByRole("tab", { name: "Points used" }).click();
+              const use = seller.page.getByRole("article", { name: /^Points used by / });
+              await expect(use).toContainText("2,000 points · CA$20.00", { timeout: 15000 });
+              await use.getByRole("button", { name: "Confirm CA$20.00 off" }).click();
+              await expect(seller.page.getByText("Confirmed. Biqbaq will pay you for these points.")).toBeVisible({ timeout: 15000 });
+              await seller.page.getByRole("tab", { name: "Used", exact: true }).click();
+              await expect(seller.page.getByRole("article", { name: /^Points used by / })).toContainText("Used: Biqbaq owes you CA$20.00");
+
+              // The buyer's balance drops to 4,000 and the use shows as used.
+              await buyer.page.reload();
+              await expect(uses.getByRole("article", { name: `Points used at ${shopName}` })).toContainText("Used", { timeout: 15000 });
+              await expect(buyer.page.getByRole("region", { name: "Your reward points" })).toContainText("4,000 points");
+
+              // Stage 4 (Q-81): Super Admin pays the shop by e-Transfer and marks it paid.
+              const admin = await newApplicant(browser, request);
+              makeSuperAdmin(admin.email);
+              await admin.page.goto("/admin/rewards");
+              const owed = admin.page.getByRole("article", { name: `Owed to ${shopName}` });
+              await expect(owed).toContainText("CA$20.00", { timeout: 15000 });
+              await owed.getByRole("button", { name: "Check the uses" }).click();
+              await expect(owed.getByRole("list", { name: `Uses at ${shopName}` })).toContainText("2,000 points · CA$20.00");
+              await owed.getByLabel("e-Transfer reference (optional)").fill("ETR-TEST-1");
+              await owed.getByRole("button", { name: "Mark CA$20.00 as paid" }).click();
+              await expect(admin.page.getByText("Recorded. The shop has been told it was paid.")).toBeVisible({ timeout: 15000 });
+              await expect(owed).toHaveCount(0);
+              await expect(admin.page.getByRole("region", { name: "Recent payments" })).toContainText(shopName);
+
+              // Both sides now see it as settled.
+              await seller.page.reload();
+              await seller.page.getByRole("tab", { name: "Points used" }).click();
+              await seller.page.getByRole("tab", { name: "Used", exact: true }).click();
+              await expect(seller.page.getByRole("article", { name: /^Points used by / })).toContainText("Settled on", { timeout: 15000 });
+              await buyer.page.reload();
+              await expect(uses.getByRole("article", { name: `Points used at ${shopName}` })).toContainText("Used · settled", { timeout: 15000 });
+              await admin.context.close();
+              await buyer.context.close();
+              await seller.context.close();
+            } finally {
+              for (const pair of before.split(";")) {
+                const [key, value] = pair.split("=");
+                if (key && /^[a-z0-9_.]+$/.test(key) && /^(true|false|\d+)$/.test(value ?? "")) {
+                  sql(`update public.platform_settings set value = '${value}' where key = '${key}'`);
+                }
+              }
+            }
+          });
         });
 
         test("works in French", async ({ page, request }) => {

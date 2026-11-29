@@ -1119,7 +1119,12 @@
       "rewards_decline": "A refusé une demande de points",
       "rewards_flag": "Une demande de points a été signalée pour vérification",
       "rewards_approve": "A approuvé une demande de points signalée",
-      "rewards_reject": "A refusé une demande de points signalée"
+      "rewards_reject": "A refusé une demande de points signalée",
+      "rewards_spend_request": "A demandé à utiliser des points",
+      "rewards_spend_cancel": "A annulé une demande de points",
+      "rewards_spend_confirm": "A confirmé des points utilisés en boutique",
+      "rewards_spend_decline": "A refusé une demande de points",
+      "rewards_settle": "A enregistré un paiement de points à une boutique"
     }
   },
   "moderation": {
@@ -1988,7 +1993,11 @@
       "reward_claim_received": "Un acheteur a demandé des points pour un achat chez {shop}.",
       "reward_claim_confirmed": "{shop} a confirmé votre achat.",
       "reward_claim_declined": "{shop} a refusé votre demande de points.",
-      "reward_claim_rejected": "Biqbaq n'a pas approuvé votre demande de points pour {shop}."
+      "reward_claim_rejected": "Biqbaq n'a pas approuvé votre demande de points pour {shop}.",
+      "reward_spend_requested": "Un acheteur veut utiliser des points de récompense chez {shop}.",
+      "reward_spend_confirmed": "{shop} a déduit vos points de votre achat.",
+      "reward_spend_declined": "{shop} a refusé vos points : ils sont de retour dans votre solde.",
+      "reward_uses_settled": "Biqbaq vous a payé les points utilisés chez {shop}."
     }
   },
   "referrals": {
@@ -2801,7 +2810,11 @@
       "reward_claim_received": "Demande de points reçue (boutique)",
       "reward_claim_confirmed": "Demande de points confirmée",
       "reward_claim_declined": "Demande de points refusée",
-      "reward_claim_rejected": "Demande de points non approuvée"
+      "reward_claim_rejected": "Demande de points non approuvée",
+      "reward_spend_requested": "Utilisation de points demandée (boutique)",
+      "reward_spend_confirmed": "Points utilisés",
+      "reward_spend_declined": "Utilisation de points refusée",
+      "reward_uses_settled": "Points payés à la boutique"
     },
     "edited": "Modifié",
     "language": "Langue",
@@ -3069,7 +3082,12 @@
       "decided": "Cette demande a déjà reçu une réponse. Voici la dernière version.",
       "notAllowed": "Vous n'avez pas la permission de faire ceci.",
       "generic": "Cela n'a pas fonctionné. Veuillez réessayer.",
-      "notGrocery": "Les points s'appliquent seulement à l'épicerie, et cette boutique ne vend pas d'alimentation et d'épicerie."
+      "notGrocery": "Les points s'appliquent seulement à l'épicerie, et cette boutique ne vend pas d'alimentation et d'épicerie.",
+      "locked": "Vos points de bienvenue sont encore bloqués : les points ne peuvent pas encore être utilisés.",
+      "points": "Entrez le nombre de points à utiliser, en nombre entier.",
+      "monthly": "Vous pouvez utiliser jusqu'à {left} points ce mois-ci.",
+      "nothingToSettle": "Ces utilisations ont déjà été payées. Voici la dernière version.",
+      "tooLong": "La référence est trop longue : 200 caractères au maximum."
     },
     "history": {
       "title": "Vos demandes",
@@ -3104,6 +3122,37 @@
         "not_grocery": "Aucun point : les points s'appliquent seulement à l'épicerie."
       },
       "pagination": "Pages des demandes",
+      "previous": "Précédent",
+      "next": "Suivant",
+      "page": "Page {page} sur {pages}"
+    },
+    "spend": {
+      "title": "Utiliser vos points",
+      "intro": "Dépensez vos points en épicerie dans une épicerie vérifiée. Vous pouvez utiliser jusqu'à {left} points ({value}) ce mois-ci : la moitié du maximum chaque mois. La boutique confirme les avoir déduits de votre achat.",
+      "shop": "Épicerie vérifiée",
+      "points": "Points à utiliser",
+      "pointsHint": "Jusqu'à {left} ce mois-ci.",
+      "worth": "{value} de réduction.",
+      "submit": "Utiliser les points",
+      "sending": "Envoi…",
+      "sent": "Votre demande a été envoyée à la boutique. Les points sont mis de côté jusqu'à sa réponse.",
+      "noneLeft": "Vous avez utilisé les points de ce mois-ci, ou n'en avez pas encore à dépenser. Vous pourrez en dépenser d'autres le mois prochain."
+    },
+    "uses": {
+      "title": "Points utilisés",
+      "loadFailed": "Vos utilisations de points n'ont pas pu être chargées. Veuillez actualiser la page.",
+      "useAt": "Points utilisés chez {shop}",
+      "amount": "{points} points, d'une valeur de {value}",
+      "status": {
+        "pending": "En attente de la boutique",
+        "confirmed": "Utilisés",
+        "declined": "Refusés",
+        "cancelled": "Annulés"
+      },
+      "settled": "Utilisés · réglés",
+      "why": "Motif : {reason}",
+      "cancel": "Annuler cette demande",
+      "pagination": "Pages des utilisations",
       "previous": "Précédent",
       "next": "Suivant",
       "page": "Page {page} sur {pages}"
@@ -3145,7 +3194,49 @@
     "pagination": "Pages des demandes",
     "previous": "Précédent",
     "next": "Suivant",
-    "page": "Page {page} sur {pages}"
+    "page": "Page {page} sur {pages}",
+    "panelsLabel": "Points",
+    "panels": {
+      "claims": "Achats à confirmer",
+      "uses": "Points utilisés"
+    },
+    "uses": {
+      "intro": "Les acheteurs peuvent utiliser leurs points de récompense en épicerie dans votre boutique. Confirmez une fois le montant indiqué déduit de leur achat ; Biqbaq vous paie ensuite ce montant par virement Interac et le marque comme réglé.",
+      "filterLabel": "Afficher les utilisations",
+      "filters": {
+        "pending": "En attente",
+        "confirmed": "Utilisés",
+        "all": "Toutes"
+      },
+      "aBuyer": "Un acheteur",
+      "useBy": "Points utilisés par {buyer}",
+      "amount": "{points} points · {value}",
+      "status": {
+        "pending": "En attente de votre réponse",
+        "declined": "Refusée",
+        "cancelled": "Annulée par l'acheteur"
+      },
+      "awaitingPayment": "Utilisés : Biqbaq vous doit {value}",
+      "settled": "Réglé le {date}",
+      "why": "Motif : {reason}",
+      "confirm": "Confirmer {value} de réduction",
+      "decline": "Refuser",
+      "reasonLabel": "Pourquoi refusez-vous ?",
+      "reasonHint": "L'acheteur le verra et récupérera ses points.",
+      "confirmDecline": "Refuser la demande",
+      "cancel": "Annuler",
+      "decided": {
+        "confirmed": "Confirmé. Biqbaq vous paiera ces points.",
+        "declined": "Refusé. L'acheteur a récupéré ses points."
+      },
+      "emptyPending": "Aucune demande ne vous attend.",
+      "empty": "Aucun point utilisé ici pour le moment.",
+      "loadFailed": "Les utilisations de points n'ont pas pu être chargées. Veuillez actualiser la page.",
+      "pagination": "Pages des utilisations",
+      "previous": "Précédent",
+      "next": "Suivant",
+      "page": "Page {page} sur {pages}"
+    }
   },
   "rewardsReview": {
     "title": "Points de récompense",
@@ -3169,6 +3260,31 @@
     "pagination": "Pages des demandes",
     "previous": "Précédent",
     "next": "Suivant",
-    "page": "Page {page} sur {pages}"
+    "page": "Page {page} sur {pages}",
+    "panelsLabel": "Points de récompense",
+    "panels": {
+      "payouts": "Paiements aux boutiques",
+      "flagged": "Achats à vérifier"
+    },
+    "payouts": {
+      "title": "Paiements aux boutiques",
+      "intro": "Ce que Biqbaq doit à chaque épicerie pour les points que les acheteurs y ont utilisés. Payez la boutique par virement Interac, puis marquez les utilisations comme payées ici : la boutique et les acheteurs les voient alors comme réglées.",
+      "owedTotal": "Dû : {total} à {shops, plural, one {# boutique} other {# boutiques}}.",
+      "owedTo": "Dû à {shop}",
+      "summary": "{uses, plural, one {# utilisation} other {# utilisations}}, {points} points, depuis le {since}",
+      "check": "Vérifier les utilisations",
+      "usesLabel": "Utilisations chez {shop}",
+      "use": "{points} points · {value}",
+      "reference": "Référence du virement (facultatif)",
+      "referenceHint": "Pour vos dossiers, comme le numéro de confirmation. Seul le super administrateur la voit.",
+      "markPaid": "Marquer {total} comme payé",
+      "paid": "Enregistré. La boutique a été informée du paiement.",
+      "empty": "Aucune boutique n'est créancière.",
+      "loadFailed": "Les paiements n'ont pas pu être chargés. Veuillez actualiser la page.",
+      "historyTitle": "Paiements récents",
+      "historyEmpty": "Aucun paiement enregistré pour le moment.",
+      "payment": "{uses, plural, one {# utilisation} other {# utilisations}} · {date} · par {by}",
+      "ref": "Réf. {reference}"
+    }
   }
 }

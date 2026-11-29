@@ -1119,7 +1119,12 @@
       "rewards_decline": "Declined a reward points claim",
       "rewards_flag": "A points claim was flagged for review",
       "rewards_approve": "Approved a flagged points claim",
-      "rewards_reject": "Rejected a flagged points claim"
+      "rewards_reject": "Rejected a flagged points claim",
+      "rewards_spend_request": "Asked to use reward points",
+      "rewards_spend_cancel": "Cancelled a points request",
+      "rewards_spend_confirm": "Confirmed points used at a shop",
+      "rewards_spend_decline": "Declined a points request",
+      "rewards_settle": "Recorded a payment to a shop for points used"
     }
   },
   "moderation": {
@@ -1988,7 +1993,11 @@
       "reward_claim_received": "A buyer claimed reward points for a purchase from {shop}.",
       "reward_claim_confirmed": "{shop} confirmed your purchase.",
       "reward_claim_declined": "{shop} declined your points claim.",
-      "reward_claim_rejected": "Biqbaq didn't approve your points claim for {shop}."
+      "reward_claim_rejected": "Biqbaq didn't approve your points claim for {shop}.",
+      "reward_spend_requested": "A buyer wants to use reward points at {shop}.",
+      "reward_spend_confirmed": "{shop} took your points off your purchase.",
+      "reward_spend_declined": "{shop} declined your points, so they're back in your balance.",
+      "reward_uses_settled": "Biqbaq paid you for reward points used at {shop}."
     }
   },
   "referrals": {
@@ -2801,7 +2810,11 @@
       "reward_claim_received": "Points claim received (shop)",
       "reward_claim_confirmed": "Points claim confirmed",
       "reward_claim_declined": "Points claim declined",
-      "reward_claim_rejected": "Points claim not approved"
+      "reward_claim_rejected": "Points claim not approved",
+      "reward_spend_requested": "Points use requested (shop)",
+      "reward_spend_confirmed": "Points used",
+      "reward_spend_declined": "Points use declined",
+      "reward_uses_settled": "Points paid to shop"
     },
     "edited": "Edited",
     "language": "Language",
@@ -3069,7 +3082,12 @@
       "decided": "This claim has already been answered. Showing the latest.",
       "notAllowed": "You don't have permission to do this.",
       "generic": "That didn't work. Please try again.",
-      "notGrocery": "Points apply to groceries only, and that shop doesn't sell Food & groceries."
+      "notGrocery": "Points apply to groceries only, and that shop doesn't sell Food & groceries.",
+      "locked": "Your welcome points are still locked, so points can't be used yet.",
+      "points": "Enter how many points to use, as a whole number.",
+      "monthly": "You can use up to {left} points this month.",
+      "nothingToSettle": "These uses have already been paid. Showing the latest.",
+      "tooLong": "The reference is too long: use up to 200 characters."
     },
     "history": {
       "title": "Your claims",
@@ -3104,6 +3122,37 @@
         "not_grocery": "No points: points apply to groceries only."
       },
       "pagination": "Pages of claims",
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {page} of {pages}"
+    },
+    "spend": {
+      "title": "Use your points",
+      "intro": "Spend points on groceries at a verified grocery shop. You can use up to {left} points ({value}) this month: half of the maximum each month. The shop confirms it took them off your purchase.",
+      "shop": "Verified grocery shop",
+      "points": "Points to use",
+      "pointsHint": "Up to {left} this month.",
+      "worth": "Worth {value} off.",
+      "submit": "Use points",
+      "sending": "Sending…",
+      "sent": "Your request has been sent to the shop. The points are set aside until the shop answers.",
+      "noneLeft": "You've used this month's points, or have none to spend yet. You can spend more next month."
+    },
+    "uses": {
+      "title": "Points you've used",
+      "loadFailed": "Your point uses couldn't be loaded. Please refresh the page.",
+      "useAt": "Points used at {shop}",
+      "amount": "{points} points, worth {value}",
+      "status": {
+        "pending": "Waiting for the shop",
+        "confirmed": "Used",
+        "declined": "Declined",
+        "cancelled": "Cancelled"
+      },
+      "settled": "Used · settled",
+      "why": "Reason: {reason}",
+      "cancel": "Cancel this request",
+      "pagination": "Pages of point uses",
       "previous": "Previous",
       "next": "Next",
       "page": "Page {page} of {pages}"
@@ -3145,7 +3194,49 @@
     "pagination": "Pages of claims",
     "previous": "Previous",
     "next": "Next",
-    "page": "Page {page} of {pages}"
+    "page": "Page {page} of {pages}",
+    "panelsLabel": "Points",
+    "panels": {
+      "claims": "Purchases to confirm",
+      "uses": "Points used"
+    },
+    "uses": {
+      "intro": "Buyers can use reward points on groceries at your shop. Confirm once you've taken the amount shown off their purchase; Biqbaq then pays you that amount by e-Transfer and marks it settled.",
+      "filterLabel": "Show point uses",
+      "filters": {
+        "pending": "Waiting",
+        "confirmed": "Used",
+        "all": "All"
+      },
+      "aBuyer": "A buyer",
+      "useBy": "Points used by {buyer}",
+      "amount": "{points} points · {value}",
+      "status": {
+        "pending": "Waiting for you",
+        "declined": "Declined",
+        "cancelled": "Cancelled by the buyer"
+      },
+      "awaitingPayment": "Used: Biqbaq owes you {value}",
+      "settled": "Settled on {date}",
+      "why": "Reason: {reason}",
+      "confirm": "Confirm {value} off",
+      "decline": "Decline",
+      "reasonLabel": "Why are you declining?",
+      "reasonHint": "The buyer sees this, and gets their points back.",
+      "confirmDecline": "Decline request",
+      "cancel": "Cancel",
+      "decided": {
+        "confirmed": "Confirmed. Biqbaq will pay you for these points.",
+        "declined": "Declined. The buyer has their points back."
+      },
+      "emptyPending": "No requests are waiting for you.",
+      "empty": "No points used here yet.",
+      "loadFailed": "Point uses couldn't be loaded. Please refresh the page.",
+      "pagination": "Pages of point uses",
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {page} of {pages}"
+    }
   },
   "rewardsReview": {
     "title": "Reward points",
@@ -3169,6 +3260,31 @@
     "pagination": "Pages of claims",
     "previous": "Previous",
     "next": "Next",
-    "page": "Page {page} of {pages}"
+    "page": "Page {page} of {pages}",
+    "panelsLabel": "Reward points",
+    "panels": {
+      "payouts": "Payments to shops",
+      "flagged": "Purchases to check"
+    },
+    "payouts": {
+      "title": "Payments to shops",
+      "intro": "What Biqbaq owes each grocery shop for points buyers used there. Pay the shop by Interac e-Transfer, then mark the uses paid here: the shop and the buyers then see them as settled.",
+      "owedTotal": "Owed: {total} to {shops, plural, one {# shop} other {# shops}}.",
+      "owedTo": "Owed to {shop}",
+      "summary": "{uses, plural, one {# use} other {# uses}}, {points} points, since {since}",
+      "check": "Check the uses",
+      "usesLabel": "Uses at {shop}",
+      "use": "{points} points · {value}",
+      "reference": "e-Transfer reference (optional)",
+      "referenceHint": "For your records, such as the confirmation number. Only Super Admin sees it.",
+      "markPaid": "Mark {total} as paid",
+      "paid": "Recorded. The shop has been told it was paid.",
+      "empty": "No shop is owed anything.",
+      "loadFailed": "Payments couldn't be loaded. Please refresh the page.",
+      "historyTitle": "Recent payments",
+      "historyEmpty": "No payments recorded yet.",
+      "payment": "{uses, plural, one {# use} other {# uses}} · {date} · by {by}",
+      "ref": "Ref. {reference}"
+    }
   }
 }

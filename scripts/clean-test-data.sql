@@ -29,6 +29,9 @@ delete from public.sellers where id in (select id from ts);
 delete from public.user_role_permissions where user_role_id in (select id from public.user_roles where user_id in (select id from t));
 -- Reward points (PRD §13A): claims to or from the test accounts and shops, then their points.
 delete from public.reward_ledger where user_id in (select id from t) or claim_id in (select id from public.reward_claims where buyer_id in (select id from t) or seller_id in (select id from ts));
+delete from public.reward_settlements where seller_id in (select id from ts);
+delete from public.reward_ledger where spend_id in (select id from public.reward_spends where buyer_id in (select id from t) or seller_id in (select id from ts));
+delete from public.reward_spends where buyer_id in (select id from t) or seller_id in (select id from ts);
 delete from public.reward_claims where buyer_id in (select id from t) or seller_id in (select id from ts);
 delete from public.reward_members where user_id in (select id from t);
 delete from public.user_roles where user_id in (select id from t);
@@ -71,4 +74,11 @@ delete from public.background_jobs where type = 'push' and user_id in (select id
 -- popup cleanup
 delete from public.background_jobs where payload ->> 'to' ~ '^popup-[0-9]+-[0-9]+@example\.com$';
 delete from public.list_subscribers where email ~ '^popup-[0-9]+-[0-9]+@example\.com$';
+-- Reward points left behind by any account removed above (deleting in this mode skips the
+-- automatic deletions), so the database test copy can rebuild its links.
+delete from public.reward_ledger where user_id not in (select id from public.profiles);
+delete from public.reward_spends where buyer_id not in (select id from public.profiles) or seller_id not in (select id from public.sellers);
+delete from public.reward_claims where buyer_id not in (select id from public.profiles) or seller_id not in (select id from public.sellers);
+delete from public.reward_settlements where seller_id not in (select id from public.sellers);
+delete from public.reward_members where user_id not in (select id from public.profiles);
 commit;

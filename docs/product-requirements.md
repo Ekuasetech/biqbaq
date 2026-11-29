@@ -688,8 +688,8 @@ Implement a provider-independent payment module.
 Stripe Connect, Paystack and Flutterwave may be evaluated, subject to country eligibility, provider terms, currencies and direct-settlement capabilities.
 The commission model remains undecided. Support configurable commission rules without assuming a fixed percentage or fee.
 
-13A. Buyer Reward Points (being built in stages)
-Status: requested by the owner on 2026-11-28. Stage 1 is built (Q-78): Super Admin's settings and welcome points. Stage 2 is built (Q-79): earning from purchases that verified shops confirm. Spending, the seller's section for used points and settlement follow in stages 3 and 4. Open questions are in docs/decisions/open-questions.md (Q-76).
+13A. Buyer Reward Points (built)
+Status: requested by the owner on 2026-11-28. Stage 1 is built (Q-78): Super Admin's settings and welcome points. Stage 2 is built (Q-79): earning from purchases that verified shops confirm. Stage 3 is built (Q-80): spending at verified grocery shops, with the shop's record of points used. Stage 4 is built (Q-81): Super Admin's payments to shops, shown as settled on both dashboards. Open questions are in docs/decisions/open-questions.md (Q-76).
 13A.1 Objective
 Reward buyers with points they can spend with verified sellers, to bring buyers to Biqbaq and send their purchases to verified sellers.
 13A.2 Point Value
@@ -714,7 +714,7 @@ Reward buyers with points they can spend with verified sellers, to bring buyers 
 13A.5 Using Points
 * Points can be used only with verified sellers, and only on groceries: at verified shops whose main category is Food & groceries (owner, 2026-11-28).
 * No card is needed to use them.
-* A buyer's total points are used in two goes, not all in one purchase: at most half of the balance can be spent in a month (owner, 2026-11-28). For example, with 6,000 points (CAD 60), up to 3,000 points (CAD 30) one month, and the rest in a later month.
+* A buyer's total points are used in two goes, not all in one purchase: at most half of the maximum balance can be spent in a calendar month (owner, 2026-11-28; Q-80). For example, with 6,000 points (CAD 60), up to 3,000 points (CAD 30) one month, and the rest in a later month.
 * Points do not expire (owner, 2026-11-28).
 * Points are never refunded: points used on a purchase are not returned, even if the sale is refunded or cancelled (owner, 2026-11-28).
 13A.6 Seller Dashboard

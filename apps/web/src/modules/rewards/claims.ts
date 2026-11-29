@@ -51,6 +51,65 @@ export interface FlaggedClaim {
   total: number;
 }
 
+export type SpendStatus = "pending" | "confirmed" | "declined" | "cancelled";
+
+/** A buyer's use of points at a grocery shop (stage 3, Q-80). */
+export interface MySpend {
+  id: string;
+  shop_name: string;
+  points: number;
+  value_minor: number;
+  status: SpendStatus;
+  reason: string | null;
+  settled: boolean;
+  created_at: string;
+  total: number;
+}
+
+export interface ShopSpend {
+  id: string;
+  buyer_name: string | null;
+  points: number;
+  value_minor: number;
+  status: SpendStatus;
+  reason: string | null;
+  settled_at: string | null;
+  created_at: string;
+  total: number;
+}
+
+/** What one shop is owed for points buyers used there (stage 4, Q-81). */
+export interface Payout {
+  seller_id: string;
+  shop_name: string;
+  shop_slug: string;
+  uses: number;
+  points: number;
+  total_minor: number;
+  oldest: string;
+}
+
+export interface PayoutUse {
+  id: string;
+  buyer_name: string | null;
+  buyer_email: string;
+  points: number;
+  value_minor: number;
+  decided_at: string;
+}
+
+export interface Settlement {
+  id: string;
+  shop_name: string;
+  uses: number;
+  points: number;
+  total_minor: number;
+  reference: string | null;
+  settled_by_name: string | null;
+  created_at: string;
+  total: number;
+}
+
 export const CLAIMS_PAGE_SIZE = 20;
 
 /** "52.50" or "52,50" → 5250 cents; null when it is not an amount. */
@@ -78,6 +137,23 @@ export const listFlaggedClaims = (supabase: SupabaseClient, page: number) =>
 export const reviewClaim = (supabase: SupabaseClient, claimId: string, approve: boolean, reason?: string) =>
   supabase.rpc("admin_review_reward_claim", { p_claim: claimId, p_approve: approve, p_reason: reason ?? null });
 
+export const spendPoints = (supabase: SupabaseClient, sellerId: string, points: number) =>
+  supabase.rpc("spend_reward_points", { p_seller: sellerId, p_points: points });
+export const cancelSpend = (supabase: SupabaseClient, spendId: string) => supabase.rpc("cancel_reward_spend", { p_spend: spendId });
+export const listMySpends = (supabase: SupabaseClient, page: number) =>
+  supabase.rpc("my_reward_spends", { p_limit: CLAIMS_PAGE_SIZE, p_offset: (page - 1) * CLAIMS_PAGE_SIZE });
+export const listShopSpends = (supabase: SupabaseClient, sellerId: string, status: string | null, page: number) =>
+  supabase.rpc("shop_reward_spends", { p_seller: sellerId, p_status: status, p_limit: CLAIMS_PAGE_SIZE, p_offset: (page - 1) * CLAIMS_PAGE_SIZE });
+export const decideSpend = (supabase: SupabaseClient, spendId: string, confirm: boolean, reason?: string) =>
+  supabase.rpc("decide_reward_spend", { p_spend: spendId, p_confirm: confirm, p_reason: reason ?? null });
+
+export const listPayouts = (supabase: SupabaseClient) => supabase.rpc("admin_reward_payouts");
+export const listPayoutUses = (supabase: SupabaseClient, sellerId: string) => supabase.rpc("admin_shop_reward_uses", { p_seller: sellerId });
+export const settleUses = (supabase: SupabaseClient, sellerId: string, spendIds: string[], reference: string) =>
+  supabase.rpc("admin_settle_reward_uses", { p_seller: sellerId, p_spend_ids: spendIds, p_reference: reference.trim() || null });
+export const listSettlements = (supabase: SupabaseClient, page: number) =>
+  supabase.rpc("admin_reward_settlements", { p_limit: CLAIMS_PAGE_SIZE, p_offset: (page - 1) * CLAIMS_PAGE_SIZE });
+
 /** Turns a refusal into a key for the rewards.errors messages, without the database's wording. */
 export function claimErrorKey(error: { code?: string; message?: string }): string {
   const known: Record<string, string> = {
@@ -91,6 +167,12 @@ export function claimErrorKey(error: { code?: string; message?: string }): strin
     REASON_REQUIRED: "reasonRequired",
     CLAIM_ALREADY_DECIDED: "decided",
     CLAIM_NOT_FLAGGED: "decided",
+    SPEND_NOT_PENDING: "decided",
+    POINTS_LOCKED: "locked",
+    POINTS_INVALID: "points",
+    OVER_MONTHLY_LIMIT: "monthly",
+    NOTHING_TO_SETTLE: "nothingToSettle",
+    TOO_LONG: "tooLong",
   };
   if (error.message && known[error.message]) return known[error.message];
   if (error.code === "42501") return "notAllowed";

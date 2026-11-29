@@ -405,6 +405,66 @@ const TEMPLATES: Record<string, Record<EmailLocale, Build>> = {
       path: "/account/rewards",
     }),
   },
+  // Points used at a grocery shop (Q-80). "x" is the shop's name.
+  reward_spend_requested: {
+    en: (x) => ({
+      subject: "A buyer wants to use reward points",
+      body: `A buyer wants to use reward points at ${x}. Confirm it once you've taken that amount off their purchase, or decline it with a reason. Biqbaq pays you for the points used.`,
+      action: "See points used",
+      path: "/account/shop/points",
+    }),
+    fr: (x) => ({
+      subject: "Un acheteur veut utiliser des points de récompense",
+      body: `Un acheteur veut utiliser des points de récompense chez ${x}. Confirmez une fois ce montant déduit de son achat, ou refusez en donnant un motif. Biqbaq vous paie les points utilisés.`,
+      action: "Voir les points utilisés",
+      path: "/account/shop/points",
+    }),
+  },
+  reward_spend_confirmed: {
+    en: (x) => ({
+      subject: "Your points were used",
+      body: `${x} confirmed it took your points off your purchase.`,
+      action: "See your points",
+      path: "/account/rewards",
+    }),
+    fr: (x) => ({
+      subject: "Vos points ont été utilisés",
+      body: `${x} a confirmé avoir déduit vos points de votre achat.`,
+      action: "Voir vos points",
+      path: "/account/rewards",
+    }),
+  },
+  reward_spend_declined: {
+    en: (x) => ({
+      subject: "Your points weren't used",
+      body: `${x} declined your request to use points, so they're back in your balance.`,
+      reason: "Reason",
+      action: "See your points",
+      path: "/account/rewards",
+    }),
+    fr: (x) => ({
+      subject: "Vos points n'ont pas été utilisés",
+      body: `${x} a refusé votre demande d'utiliser des points : ils sont de retour dans votre solde.`,
+      reason: "Motif",
+      action: "Voir vos points",
+      path: "/account/rewards",
+    }),
+  },
+  // Biqbaq paid a shop for points used there (Q-81).
+  reward_uses_settled: {
+    en: (x) => ({
+      subject: "Biqbaq paid you for reward points",
+      body: `Biqbaq has sent you payment for reward points buyers used at ${x}. Those uses now show as settled on your Points used page.`,
+      action: "See points used",
+      path: "/account/shop/points",
+    }),
+    fr: (x) => ({
+      subject: "Biqbaq vous a payé des points de récompense",
+      body: `Biqbaq vous a envoyé le paiement des points de récompense utilisés par des acheteurs chez ${x}. Ces utilisations apparaissent maintenant comme réglées sur votre page Points utilisés.`,
+      action: "Voir les points utilisés",
+      path: "/account/shop/points",
+    }),
+  },
   order_disputed: {
     en: (x) => ({
       subject: "A payment was disputed",
@@ -660,6 +720,10 @@ const PLACEHOLDER: Record<string, "role" | "shop" | "product"> = {
   reward_claim_confirmed: "shop",
   reward_claim_declined: "shop",
   reward_claim_rejected: "shop",
+  reward_spend_requested: "shop",
+  reward_spend_confirmed: "shop",
+  reward_spend_declined: "shop",
+  reward_uses_settled: "shop",
 };
 
 export const NOTIFICATION_TEMPLATES = Object.keys(TEMPLATES);

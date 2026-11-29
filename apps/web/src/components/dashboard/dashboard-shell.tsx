@@ -205,7 +205,8 @@ function useNavigation(data: DashboardData | null, pathname: string) {
   if (a?.super_admin) content.push({ href: "/admin/testimonials", label: t("testimonials"), icon: Quote });
   if (a?.super_admin) content.push({ href: "/admin/about", label: t("about"), icon: Info });
   // Reward points claims flagged for review (Q-79).
-  if (a?.super_admin && a.rewards_enabled) content.push({ href: "/admin/rewards", label: t("rewardsReview"), icon: Gift, badge: data?.admin?.flagged_reward_claims });
+  // Reward points: flagged purchases and paying shops (Q-79, Q-81). Kept while off, as shops may still be owed.
+  if (a?.super_admin) content.push({ href: "/admin/rewards", label: t("rewardsReview"), icon: Gift, badge: data?.admin?.flagged_reward_claims });
   const groups: NavGroup[] = (
     [
       { key: "people", items: people },

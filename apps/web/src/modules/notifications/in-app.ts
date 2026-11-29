@@ -63,6 +63,10 @@ export const NOTIFICATION_PATHS: Record<string, string> = {
   reward_claim_confirmed: "/account/rewards",
   reward_claim_declined: "/account/rewards",
   reward_claim_rejected: "/account/rewards",
+  reward_spend_requested: "/account/shop/points",
+  reward_spend_confirmed: "/account/rewards",
+  reward_spend_declined: "/account/rewards",
+  reward_uses_settled: "/account/shop/points",
 };
 
 export const notificationPath = (type: string) => NOTIFICATION_PATHS[type] ?? "/account";
