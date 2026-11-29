@@ -688,8 +688,8 @@ Implement a provider-independent payment module.
 Stripe Connect, Paystack and Flutterwave may be evaluated, subject to country eligibility, provider terms, currencies and direct-settlement capabilities.
 The commission model remains undecided. Support configurable commission rules without assuming a fixed percentage or fee.
 
-13A. Buyer Reward Points (planned, not yet built)
-Status: requested by the owner on 2026-11-28 for a later phase. Not to be built until the open questions in docs/decisions/open-questions.md (Q-76) are answered. Nothing in this section is implemented.
+13A. Buyer Reward Points (being built in stages)
+Status: requested by the owner on 2026-11-28. Stage 1 is built (Q-78): Super Admin's settings and welcome points. Earning, spending, the seller's section and settlement follow in stages 2 to 4. Open questions are in docs/decisions/open-questions.md (Q-76).
 13A.1 Objective
 Reward buyers with points they can spend with verified sellers, to bring buyers to Biqbaq and send their purchases to verified sellers.
 13A.2 Point Value
@@ -697,6 +697,7 @@ Reward buyers with points they can spend with verified sellers, to bring buyers 
 * All points are in CAD, as Biqbaq is Canada-only for now.
 * A buyer can earn at most 3,000 points, on top of the 3,000 welcome points, so a balance never goes above 6,000 points, worth CAD 60 (owner, 2026-11-28).
 * The limit is on the balance, not for life: after spending points, a buyer can earn again, up to the same limit (owner, 2026-11-28).
+* Super Admin has a "Repeat points" switch on Settings, on by default. Off: once a buyer has used up their points, meaning their balance has reached 0 by spending, further purchases earn no points (owner, 2026-11-28). It takes effect with earning (stage 2).
 13A.3 Welcome Points
 * Each buyer receives 3,000 welcome points, worth CAD 30, when they sign up.
 * The welcome points are locked at first: the buyer cannot use them yet.
@@ -721,10 +722,15 @@ Reward buyers with points they can spend with verified sellers, to bring buyers 
 * Super Admin then records the payment on the dashboard, which debits those points from the seller.
 * The points are then shown as settled, not deleted, on the seller's dashboard and on the buyer's dashboard.
 * The points are a company bonus paid by Biqbaq (owner, 2026-11-28).
-13A.8 On/Off Switch
+13A.8 On/Off Switch and Settings
 * Super Admin can switch the whole points programme on and off from the Super Admin dashboard's Settings (owner, 2026-11-28).
+* While it is on, Super Admin also sets there: the welcome points, the maximum balance, how many buyers get welcome points, and how many points equal CAD 1 (Q-78). Every change needs a reason and is audited.
+* Only the first N new buyers get welcome points, N being that setting; it starts at 0, so none are given until Super Admin chooses. People who had an account before the programme started get none.
+* Welcome points are given when a new account's email is confirmed (or a Google account is made). Turning the programme off stops new welcome points; points already given are kept.
 * What switching off does is still to be confirmed (Q-76). Suggested: no new welcome points, earning or spending while off; balances and history are kept, and points sellers already accepted can still be settled.
-13A.9 Rules That Still Apply
+13A.9 Front Page Section
+* An animated section after the hero invites visitors to sign up for 3,000 welcome points (Q-77). It shows while the points switch is on, and its small print states the conditions above. The owner chose to show it from 2026-11-28, before the points programme is built.
+13A.10 Rules That Still Apply
 * Backend enforcement: balances, unlocking, earning and use are enforced in the database, never only in the app.
 * Audit: every points change (award, unlock, use, credit, clearing) is recorded with who did it.
 * Unverified sellers cannot award or accept points. A seller whose verification is suspended or removed stops awarding and accepting points.

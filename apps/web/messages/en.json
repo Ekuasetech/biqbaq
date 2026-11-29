@@ -792,6 +792,10 @@
       "payments": {
         "title": "Online payments",
         "help": "Buy now for buyers. Biqbaq's service fee and each shop's payments are set on the Payments screen."
+      },
+      "rewards": {
+        "title": "Reward points",
+        "help": "Welcome points for new buyers (PRD §13A). Switch it on to set the figures. Turning it off stops new welcome points; points already given are kept."
       }
     },
     "items": {
@@ -934,6 +938,30 @@
       "writersPublish": {
         "label": "Blog Writers publish their own posts",
         "help": "On lets Blog Writers publish, schedule, unpublish and archive their own posts at once, without review. Off sends their new posts to you or a blog Co-admin to publish; posts already live stay live."
+      },
+      "rewardsEnabled": {
+        "label": "Reward points programme",
+        "help": "On gives new buyers welcome points, while places are left, and shows the rewards section on the front page."
+      },
+      "rewardsWelcome": {
+        "label": "Welcome points",
+        "help": "Points each new buyer receives when they confirm their email. Locked until they earn the rest of the maximum balance."
+      },
+      "rewardsMax": {
+        "label": "Maximum points",
+        "help": "The most points a buyer can hold. The welcome points unlock once a buyer has earned the difference."
+      },
+      "rewardsBuyers": {
+        "label": "Buyers who get welcome points",
+        "help": "First come, first served: only this many new buyers receive welcome points. 0 gives none and hides the front page section."
+      },
+      "rewardsPerCad": {
+        "label": "Points per CA$1",
+        "help": "How many points are worth one Canadian dollar. 100 means 1,000 points are worth CA$10."
+      },
+      "rewardsRepeat": {
+        "label": "Repeat points",
+        "help": "On lets a buyer earn points again after using up their points. Off means that once a buyer's balance reaches 0 by spending, further purchases earn none. Applies once earning from purchases starts (stage 2)."
       }
     },
     "history": {
@@ -951,6 +979,10 @@
       "notAllowed": "You don't have permission to change this.",
       "generic": "That didn't work. Please try again.",
       "loadFailed": "The settings couldn't be loaded. Please refresh the page."
+    },
+    "rewardsPlaces": {
+      "taken": "{taken} of {limit} welcome places taken, {left} left.",
+      "none": "No buyers get welcome points until you set how many buyers can."
     }
   },
   "auditLog": {
@@ -1068,7 +1100,8 @@
       "email_text_save": "Changed an email's wording",
       "shop_review_hide": "Hid a shop review",
       "shop_review_restore": "Showed a shop review again",
-      "blog_email": "Emailed a blog post to Biqbaq's list"
+      "blog_email": "Emailed a blog post to Biqbaq's list",
+      "rewards_welcome": "Gave a new buyer welcome points"
     }
   },
   "moderation": {
@@ -2956,5 +2989,25 @@
       "links": "Each post has a url. When a visitor clicks a post on your website, send them to that Biqbaq page to read it.",
       "limits": "No key is needed, and it can be called from a visitor's browser. Each visitor can make up to the hourly limit Biqbaq sets, and answers are cached for a minute. The address stops working if your Blog Writer role is suspended or removed."
     }
+  },
+  "rewardsBanner": {
+    "eyebrow": "Biqbaq Rewards",
+    "title": "Sign up and get <points></points> welcome points",
+    "worth": "Worth {value}",
+    "body": "Spend them with verified sellers on Biqbaq. No card needed, and your points grow every time you buy from verified sellers.",
+    "cta": "Sign up free",
+    "browse": "Browse products",
+    "terms": "Welcome points unlock after {count} qualifying purchases over {minimum} from different verified sellers, and once you have earned {toUnlock} more points from purchases the sellers confirm. Points can only be spent with verified sellers, up to half your balance a month. Points don't expire.",
+    "conditions": "Conditions apply. Only for the first {number} sign-ups."
+  },
+  "rewards": {
+    "title": "Your reward points",
+    "paused": "Biqbaq has paused reward points for now. Your points are kept.",
+    "balance": "{points} points",
+    "worth": "worth {value}",
+    "locked": "Your {welcome} welcome points are locked. Earn {toUnlock} more points from purchases verified sellers confirm to unlock them.",
+    "unlocked": "Your {welcome} welcome points are unlocked. Spend them with verified sellers.",
+    "progressLabel": "Progress towards unlocking your welcome points",
+    "progress": "{earned} of {needed} points earned"
   }
 }

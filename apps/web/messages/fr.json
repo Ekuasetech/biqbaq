@@ -792,6 +792,10 @@
       "payments": {
         "title": "Paiements en ligne",
         "help": "Achat immédiat pour les acheteurs. Les frais de service de Biqbaq et les paiements de chaque boutique se règlent sur l'écran Paiements."
+      },
+      "rewards": {
+        "title": "Points de récompense",
+        "help": "Des points de bienvenue pour les nouveaux acheteurs (PRD §13A). Activez le programme pour régler les chiffres. Le désactiver arrête les nouveaux points de bienvenue ; les points déjà donnés sont conservés."
       }
     },
     "items": {
@@ -934,6 +938,30 @@
       "writersPublish": {
         "label": "Les rédacteurs de blogue publient leurs propres articles",
         "help": "Activé, les rédacteurs de blogue publient, programment, dépublient et archivent leurs propres articles tout de suite, sans relecture. Désactivé, leurs nouveaux articles vous sont envoyés, ou à un coadministrateur du blogue, pour publication ; les articles déjà en ligne le restent."
+      },
+      "rewardsEnabled": {
+        "label": "Programme de points de récompense",
+        "help": "Activé, les nouveaux acheteurs reçoivent des points de bienvenue, tant qu'il reste des places, et la section des récompenses s'affiche sur la page d'accueil."
+      },
+      "rewardsWelcome": {
+        "label": "Points de bienvenue",
+        "help": "Points que chaque nouvel acheteur reçoit quand il confirme son courriel. Bloqués jusqu'à ce qu'il gagne le reste du solde maximal."
+      },
+      "rewardsMax": {
+        "label": "Points maximum",
+        "help": "Le plus de points qu'un acheteur peut avoir. Les points de bienvenue se débloquent quand l'acheteur a gagné la différence."
+      },
+      "rewardsBuyers": {
+        "label": "Acheteurs qui reçoivent des points de bienvenue",
+        "help": "Premier arrivé, premier servi : seul ce nombre de nouveaux acheteurs reçoit des points de bienvenue. 0 n'en donne aucun et cache la section de la page d'accueil."
+      },
+      "rewardsPerCad": {
+        "label": "Points par 1 $ CA",
+        "help": "Combien de points valent un dollar canadien. 100 signifie que 1 000 points valent 10 $ CA."
+      },
+      "rewardsRepeat": {
+        "label": "Points répétés",
+        "help": "Activé, un acheteur peut regagner des points après avoir utilisé tous ses points. Désactivé, une fois que le solde d'un acheteur atteint 0 en dépensant, ses achats suivants n'en rapportent plus. S'applique dès que les achats rapportent des points (étape 2)."
       }
     },
     "history": {
@@ -951,6 +979,10 @@
       "notAllowed": "Vous n'avez pas la permission de modifier ceci.",
       "generic": "Cela n'a pas fonctionné. Veuillez réessayer.",
       "loadFailed": "Les paramètres n'ont pas pu être chargés. Veuillez actualiser la page."
+    },
+    "rewardsPlaces": {
+      "taken": "{taken} places de bienvenue prises sur {limit}, il en reste {left}.",
+      "none": "Aucun acheteur ne reçoit de points de bienvenue tant que vous n'avez pas fixé combien d'acheteurs peuvent en recevoir."
     }
   },
   "auditLog": {
@@ -1068,7 +1100,8 @@
       "email_text_save": "A modifié le texte d'un courriel",
       "shop_review_hide": "A masqué un avis de boutique",
       "shop_review_restore": "A réaffiché un avis de boutique",
-      "blog_email": "A envoyé un article du blog à la liste de Biqbaq"
+      "blog_email": "A envoyé un article du blog à la liste de Biqbaq",
+      "rewards_welcome": "A donné des points de bienvenue à un nouvel acheteur"
     }
   },
   "moderation": {
@@ -2956,5 +2989,25 @@
       "links": "Chaque article a une url. Quand un visiteur clique sur un article sur votre site, envoyez-le vers cette page de Biqbaq pour le lire.",
       "limits": "Aucune clé n'est nécessaire, et l'adresse peut être appelée depuis le navigateur d'un visiteur. Chaque visiteur peut faire jusqu'à la limite horaire fixée par Biqbaq, et les réponses sont gardées en cache une minute. L'adresse cesse de fonctionner si votre rôle de rédacteur de blogue est suspendu ou retiré."
     }
+  },
+  "rewardsBanner": {
+    "eyebrow": "Récompenses Biqbaq",
+    "title": "Inscrivez-vous et recevez <points></points> points de bienvenue",
+    "worth": "Une valeur de {value}",
+    "body": "Dépensez-les auprès des vendeurs vérifiés sur Biqbaq. Aucune carte requise, et vos points augmentent chaque fois que vous achetez auprès de vendeurs vérifiés.",
+    "cta": "Inscription gratuite",
+    "browse": "Voir les produits",
+    "terms": "Les points de bienvenue se débloquent après {count} achats admissibles de plus de {minimum} auprès de vendeurs vérifiés différents, et une fois que vous avez gagné {toUnlock} points de plus grâce aux achats confirmés par les vendeurs. Les points ne peuvent être dépensés qu'auprès de vendeurs vérifiés, jusqu'à la moitié de votre solde par mois. Les points n'expirent pas.",
+    "conditions": "Des conditions s'appliquent. Seulement pour les {number} premières inscriptions."
+  },
+  "rewards": {
+    "title": "Vos points de récompense",
+    "paused": "Biqbaq a mis les points de récompense en pause pour le moment. Vos points sont conservés.",
+    "balance": "{points} points",
+    "worth": "d'une valeur de {value}",
+    "locked": "Vos {welcome} points de bienvenue sont bloqués. Gagnez {toUnlock} points de plus grâce aux achats confirmés par des vendeurs vérifiés pour les débloquer.",
+    "unlocked": "Vos {welcome} points de bienvenue sont débloqués. Dépensez-les auprès de vendeurs vérifiés.",
+    "progressLabel": "Progression vers le déblocage de vos points de bienvenue",
+    "progress": "{earned} points gagnés sur {needed}"
   }
 }

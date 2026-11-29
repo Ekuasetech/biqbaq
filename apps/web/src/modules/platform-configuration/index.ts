@@ -9,6 +9,8 @@ export interface SettingDefinition {
   kind: SettingKind;
   min?: number;
   max?: number;
+  /** Shown only while this toggle is on, such as the reward points figures (Q-78). */
+  shownWhen?: string;
 }
 
 export const FORMATS = ["jpg", "png", "webp"] as const;
@@ -79,6 +81,18 @@ export const SETTING_GROUPS: { id: string; settings: SettingDefinition[] }[] = [
       { key: "payments.enabled", id: "paymentsEnabled", kind: "toggle" },
       { key: "payments.max_quantity", id: "paymentsMaxQuantity", kind: "number", min: 1, max: 1000 },
       { key: "payments.max_checkouts_per_hour", id: "paymentsCheckouts", kind: "number", min: 1, max: 1000 },
+    ],
+  },
+  {
+    // Buyer reward points (PRD §13A, Q-78): the figures appear once the programme is on.
+    id: "rewards",
+    settings: [
+      { key: "rewards.enabled", id: "rewardsEnabled", kind: "toggle" },
+      { key: "rewards.welcome_points", id: "rewardsWelcome", kind: "number", min: 0, max: 100000, shownWhen: "rewards.enabled" },
+      { key: "rewards.max_points", id: "rewardsMax", kind: "number", min: 0, max: 1000000, shownWhen: "rewards.enabled" },
+      { key: "rewards.max_buyers", id: "rewardsBuyers", kind: "number", min: 0, max: 1000000, shownWhen: "rewards.enabled" },
+      { key: "rewards.points_per_cad", id: "rewardsPerCad", kind: "number", min: 1, max: 10000, shownWhen: "rewards.enabled" },
+      { key: "rewards.repeat_enabled", id: "rewardsRepeat", kind: "toggle", shownWhen: "rewards.enabled" },
     ],
   },
   {

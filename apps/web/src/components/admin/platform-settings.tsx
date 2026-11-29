@@ -144,6 +144,27 @@ function SettingRow({ setting, value, onSaved }: { setting: SettingDefinition; v
   );
 }
 
+/** How many of the welcome point places are taken (Q-78). */
+function RewardsPlaces({ limit }: { limit: number }) {
+  const t = useTranslations("settings.rewardsPlaces");
+  const [summary, setSummary] = useState<{ members: number; welcome_points_given: number } | null>(null);
+  useEffect(() => {
+    let current = true;
+    void getSupabaseBrowserClient()
+      .rpc("admin_rewards_summary")
+      .then(({ data }) => current && data && setSummary(data as { members: number; welcome_points_given: number }));
+    return () => {
+      current = false;
+    };
+  }, [limit]);
+  if (!summary) return null;
+  return (
+    <p className="mt-4 rounded-xl bg-muted/60 p-3 text-sm">
+      {limit === 0 ? t("none") : t("taken", { taken: summary.members, limit, left: Math.max(limit - summary.members, 0) })}
+    </p>
+  );
+}
+
 function Settings() {
   const t = useTranslations("settings");
   const format = useFormatter();
@@ -179,10 +200,15 @@ function Settings() {
           <h2 id={`settings-${group.id}`} className={headingClass}>{t(`groups.${group.id}.title`)}</h2>
           <p className="mt-1 mb-4 text-sm text-muted-foreground">{t(`groups.${group.id}.help`)}</p>
           <ul>
-            {group.settings.filter((setting) => values.has(setting.key)).map((setting) => (
-              <SettingRow key={setting.key} setting={setting} value={values.get(setting.key)} onSaved={load} />
-            ))}
+            {group.settings
+              .filter((setting) => values.has(setting.key) && (!setting.shownWhen || values.get(setting.shownWhen) === true))
+              .map((setting) => (
+                <SettingRow key={setting.key} setting={setting} value={values.get(setting.key)} onSaved={load} />
+              ))}
           </ul>
+          {group.id === "rewards" && values.get("rewards.enabled") === true && (
+            <RewardsPlaces limit={Number(values.get("rewards.max_buyers") ?? 0)} />
+          )}
         </section>
       ))}
       <section aria-labelledby="settings-history" className={cardClass}>

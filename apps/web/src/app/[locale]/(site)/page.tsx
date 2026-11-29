@@ -6,6 +6,7 @@ import { AdsSection, AdsSkeleton } from "@/components/advertising/ads-section";
 import { BlogSection } from "@/components/blog/blog-section";
 import { HeroHeadline, HeroSlideshow, HeroSlidesProvider } from "@/components/layout/hero-slideshow";
 import { GetTheApp } from "@/components/layout/get-the-app";
+import { RewardsBanner } from "@/components/layout/rewards-banner";
 import { PageTransition } from "@/components/layout/page-transition";
 import { reveal, RevealWords } from "@/components/layout/reveal";
 import { ProductGrid } from "@/components/product/product-card";
@@ -17,6 +18,7 @@ import { listCargoVehicles } from "@/modules/vehicle-marketplace";
 import { categorySlot } from "@/modules/site-images";
 import { getSiteImages } from "@/modules/site-images/server";
 import { getTestimonials } from "@/modules/testimonials/server";
+import { getRewardsOffer } from "@/modules/rewards/server";
 import { TestimonialsMarquee } from "@/components/layout/testimonials-marquee";
 
 const categoryHref = (category: string) => ({ pathname: "/products", query: { category } });
@@ -54,6 +56,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   // Super Admin's photos for the hero and Get started, or the site's own (Site images page).
   const siteImages = await getSiteImages(locale);
   const testimonials = await getTestimonials();
+  const rewardsOffer = await getRewardsOffer();
   // The "In the spotlight" section was removed at the owner's request (2026-11-08).
   const grid = products.slice(0, 6);
 
@@ -121,8 +124,8 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         </HeroSlidesProvider>
       </section>
 
-      {/* Get the Biqbaq app on a phone (owner's request, 2026-11-12; Q-61). */}
-      <GetTheApp />
+      {/* Sign up for welcome points (Q-77), only while Super Admin has reward points on. */}
+      {rewardsOffer && <RewardsBanner offer={rewardsOffer} />}
 
       {/* Categories */}
       <section className="pt-12" aria-labelledby="categories-title">
@@ -176,6 +179,10 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           <p className="text-muted-foreground">{t("home.noProductsYet")}</p>
         )}
       </section>
+
+      {/* Get the Biqbaq app on a phone (owner's request, 2026-11-12; Q-61), moved just before
+          Cargo cars going to Nigeria (owner's request, 2026-11-28). */}
+      <GetTheApp />
 
       {/* Cargo cars going to Nigeria */}
       <section className="pt-14" aria-labelledby="cargo-title">

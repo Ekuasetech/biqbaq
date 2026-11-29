@@ -4020,6 +4020,68 @@ test.describe("public marketplace", () => {
           await writer.context.close();
         });
 
+        // Q-77, Q-78: Super Admin sets up reward points; the front page offers them, and the
+        // next new buyer receives locked welcome points.
+        test("Super Admin sets up reward points, and a new buyer gets locked welcome points", async ({ page, browser, request }) => {
+          test.setTimeout(150000);
+          const owner = await confirmedAccount(page, request);
+          makeSuperAdmin(owner);
+          const id = `${Date.now()}`;
+          const group = page.getByRole("region", { name: "Reward points", exact: true });
+          async function change(name: string, apply: (form: import("@playwright/test").Locator) => Promise<void>) {
+            const row = group.getByRole("listitem", { name, exact: true });
+            await row.getByRole("button", { name: "Change" }).click();
+            const form = row.getByRole("form");
+            await apply(form);
+            await form.getByLabel("Why are you changing this?").fill(`Rewards test ${id}`);
+            await form.getByRole("button", { name: "Save change" }).click();
+            await expect(form).toHaveCount(0, { timeout: 15000 });
+          }
+          // Starts from off, and puts back whatever the local copy had afterwards.
+          const before = sql("select string_agg(key || '=' || value::text, ';' order by key) from public.platform_settings where key in ('rewards.enabled', 'rewards.max_buyers')");
+          sql("update public.platform_settings set value = 'false' where key = 'rewards.enabled'; update public.platform_settings set value = '0' where key = 'rewards.max_buyers';");
+          try {
+            await page.goto("/admin/settings");
+            await expect(group).toBeVisible({ timeout: 15000 });
+            // The figures appear only once the programme is on.
+            await expect(group.getByRole("listitem", { name: "Welcome points", exact: true })).toHaveCount(0);
+            await change("Reward points programme", (form) => form.getByLabel("Turn this on").check());
+            await expect(group.getByRole("listitem", { name: "Welcome points", exact: true })).toBeVisible();
+            await expect(group.getByRole("listitem", { name: "Points per CA$1", exact: true })).toBeVisible();
+            await expect(group.getByRole("listitem", { name: "Repeat points", exact: true }).getByTestId("value-rewardsRepeat")).toHaveText("On");
+            await expect(group).toContainText("No buyers get welcome points until you set how many buyers can.");
+            const places = Number(sql("select count(*) from public.reward_members")) + 1000;
+            await change("Buyers who get welcome points", (form) => form.getByLabel("New value").fill(String(places)));
+            await expect(group).toContainText("welcome places taken");
+
+            // The front page now offers the points, with the settings' figures.
+            // The page refreshes on saving a setting; under load it can take a moment.
+            const offer = page.getByRole("region", { name: /welcome points/ });
+            await expect(async () => {
+              await page.goto("/");
+              await expect(offer).toContainText("Worth CA$30", { timeout: 5000 });
+            }).toPass({ timeout: 60000 });
+            await expect(offer).not.toContainText("qualifying purchases");
+            await expect(offer).toContainText(`Conditions apply. Only for the first ${places.toLocaleString("en-CA")} sign-ups.`);
+
+            // A new buyer confirms their email, and has 3,000 locked welcome points.
+            const buyer = await newApplicant(browser, request);
+            const card = buyer.page.getByRole("region", { name: "Your reward points" });
+            await expect(card).toContainText("3,000 points", { timeout: 15000 });
+            await expect(card).toContainText("worth CA$30.00");
+            await expect(card).toContainText("Your 3,000 welcome points are locked. Earn 3,000 more points");
+            await expect(card).toContainText("Welcome points unlock after 3 qualifying purchases over CA$50 from different verified sellers, and once you have earned 3,000 more points from purchases the sellers confirm. Points can only be spent with verified sellers, up to half your balance a month. Points don't expire.");
+            await buyer.context.close();
+          } finally {
+            for (const pair of before.split(";")) {
+              const [key, value] = pair.split("=");
+              if (key && /^[a-z0-9_.]+$/.test(key) && /^(true|false|\d+)$/.test(value ?? "")) {
+                sql(`update public.platform_settings set value = '${value}' where key = '${key}'`);
+              }
+            }
+          }
+        });
+
         test("works in French", async ({ page, request }) => {
           const owner = await confirmedAccount(page, request);
           makeSuperAdmin(owner);
@@ -4603,13 +4665,15 @@ test.describe("the installable web app (Q-61)", () => {
     await context.close();
   });
 
-  test("the front page's app section comes after the hero, with steps for each phone", async ({ page }) => {
+  test("the front page's app section comes just before the cargo cars, with steps for each phone", async ({ page }) => {
     await page.goto("/");
     const section = page.getByRole("region", { name: "Get Biqbaq on your phone" });
     await expect(section).toBeVisible();
-    // Straight after the hero.
+    // Just before Cargo cars going to Nigeria (owner's request, 2026-11-28).
     const headings = await page.getByRole("heading", { level: 2 }).allTextContents();
-    expect(headings[0]).toContain("Get Biqbaq on your phone");
+    const app = headings.findIndex((text) => text.includes("Get Biqbaq on your phone"));
+    expect(app).toBeGreaterThan(-1);
+    expect(headings[app + 1]).toContain("Cargo cars going to Nigeria");
     // On a computer: both phones, a QR code to open Biqbaq on one, and the robot's credit.
     await expect(section.getByRole("article", { name: "Android" })).toContainText("Tap Install");
     await expect(section.getByRole("article", { name: "iPhone & iPad" })).toContainText("Add to Home Screen");

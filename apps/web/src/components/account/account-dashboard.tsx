@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { FavouritesCard } from "@/components/account/favourites-card";
 import { RecentNotificationsCard } from "@/components/account/recent-notifications-card";
+import { RewardsCard } from "@/components/account/rewards-card";
 import { StaffCard } from "@/components/account/staff-card";
 import { RecentApplications } from "@/components/admin/recent-applications";
 import { Input } from "@/components/ui/input";
@@ -424,6 +425,7 @@ export function AccountDashboard() {
       <div className="grid gap-4">
         <ProfileCard user={user} data={data} onSaved={reload} />
         <RolesCard roles={data.roles} />
+        <RewardsCard />
       </div>
       <div className="grid gap-4">
         {data.accountStatus === "active" ? (

@@ -52,6 +52,7 @@ export const AUDIT_ACTIONS = [
   "blog.unpublish",
   "blog.archive",
   "blog.email",
+  "rewards.welcome",
   "blog.category_create",
   "comment.hide",
   "comment.restore",

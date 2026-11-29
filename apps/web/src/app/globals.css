@@ -384,3 +384,90 @@ dialog.subscribe-popup[open]::backdrop {
   .app-phone, .app-glow, .app-tile, .app-icon, .app-slot, .app-tap, .app-label, .app-step, .app-install::after { animation: none; }
   .app-slot, .app-tap { opacity: 0; }
 }
+
+/* The front page's rewards section (owner's request, 2026-11-28, Q-77): a slowly turning
+   aurora, gold coins floating up behind the words, coins dropping into a wallet on a loop,
+   the welcome points counting up, and a shine passing over the sign-up button. Nothing moves for visitors who ask for reduced motion. */
+@keyframes rewards-aurora-turn {
+  to { transform: rotate(1turn); }
+}
+@keyframes rewards-coin-float {
+  0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+  12% { opacity: 0.55; }
+  85% { opacity: 0.55; }
+  100% { transform: translateY(-520px) rotate(320deg); opacity: 0; }
+}
+@keyframes rewards-drop {
+  0% { transform: translateY(-40px) scale(0.8) rotate(-20deg); opacity: 0; }
+  20% { opacity: 1; }
+  55% { transform: translateY(70px) scale(1) rotate(10deg); opacity: 1; }
+  65%, 100% { transform: translateY(96px) scale(0.6) rotate(0deg); opacity: 0; }
+}
+@keyframes rewards-wallet-bob {
+  0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+  50% { transform: translateY(-10px) rotate(1.5deg); }
+}
+@keyframes rewards-halo-pulse {
+  0%, 100% { transform: scale(0.85); opacity: 0.35; }
+  50% { transform: scale(1.05); opacity: 0.6; }
+}
+@keyframes rewards-sparkle {
+  0%, 100% { transform: scale(0); opacity: 0; }
+  50% { transform: scale(1.6); opacity: 1; }
+}
+@keyframes rewards-gift-wiggle {
+  0%, 80%, 100% { transform: rotate(0deg); }
+  85% { transform: rotate(-12deg); }
+  90% { transform: rotate(10deg); }
+  95% { transform: rotate(-6deg); }
+}
+@keyframes rewards-rise {
+  from { opacity: 0; transform: translateY(18px); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes rewards-pop {
+  0% { opacity: 0; transform: scale(0.4) rotate(-8deg); }
+  70% { opacity: 1; transform: scale(1.12) rotate(2deg); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes rewards-gold-shimmer {
+  to { background-position: 200% center; }
+}
+@keyframes rewards-shine {
+  0%, 55% { transform: translateX(-120%) skewX(-20deg); }
+  100% { transform: translateX(260%) skewX(-20deg); }
+}
+.rewards-aurora {
+  background: conic-gradient(from 0deg, rgb(208 29 33 / 0.45), rgb(244 185 66 / 0.35), rgb(79 140 255 / 0.25), rgb(208 29 33 / 0) 70%, rgb(208 29 33 / 0.45));
+  filter: blur(80px);
+  animation: rewards-aurora-turn 22s linear infinite;
+}
+.rewards-coin { animation: rewards-coin-float 8s linear infinite; opacity: 0; }
+.rewards-drop { animation: rewards-drop 2.7s ease-in infinite; opacity: 0; }
+.rewards-wallet { animation: rewards-wallet-bob 5s ease-in-out infinite; }
+.rewards-halo { background: radial-gradient(circle, rgb(244 185 66 / 0.55), transparent 65%); animation: rewards-halo-pulse 4s ease-in-out infinite; }
+.rewards-sparkle { animation: rewards-sparkle 2.4s ease-in-out infinite; }
+.rewards-gift { animation: rewards-gift-wiggle 4s ease-in-out infinite; }
+.rewards-rise { animation: rewards-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.rewards-pop { animation: rewards-pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.rewards-gold {
+  background: linear-gradient(90deg, #f4b942, #fff3c4, #f4b942, #ffd166, #f4b942);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: rewards-gold-shimmer 3s linear infinite;
+}
+.rewards-cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.5), transparent);
+  animation: rewards-shine 3.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rewards-aurora, .rewards-wallet, .rewards-halo, .rewards-sparkle, .rewards-gift, .rewards-rise,
+  .rewards-pop, .rewards-gold, .rewards-cta::after { animation: none; }
+  .rewards-coin, .rewards-drop { display: none; }
+}
