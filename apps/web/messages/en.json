@@ -1000,6 +1000,14 @@
       "marketerBonusCap": {
         "label": "Bonus shops per marketer a month",
         "help": "The most referred shops a marketer earns a bonus for each month. 0 gives none."
+      },
+      "rewardsPhone": {
+        "label": "Phone check before claiming or spending",
+        "help": "On asks buyers and marketers to verify a Canadian phone number once, by WhatsApp or SMS, before they claim or spend points. One phone, one account. Needs Twilio Verify set up on the server first, or nobody can be verified."
+      },
+      "phoneCodes": {
+        "label": "Phone codes per person an hour",
+        "help": "The most codes one person can ask for in an hour. Each code costs Biqbaq a few cents."
       }
     },
     "history": {
@@ -1151,7 +1159,8 @@
       "rewards_spend_confirm": "Confirmed points used at a shop",
       "rewards_spend_decline": "Declined a points request",
       "rewards_settle": "Recorded a payment to a shop for points used",
-      "rewards_marketer_bonus": "Gave a marketer a referral bonus"
+      "rewards_marketer_bonus": "Gave a marketer a referral bonus",
+      "phone_verify": "Verified a phone number"
     }
   },
   "moderation": {
@@ -3118,7 +3127,8 @@
       "points": "Enter how many points to use, as a whole number.",
       "monthly": "You can use up to {left} points this month.",
       "nothingToSettle": "These uses have already been paid. Showing the latest.",
-      "tooLong": "The reference is too long: use up to 200 characters."
+      "tooLong": "The reference is too long: use up to 200 characters.",
+      "phoneRequired": "Verify your phone first: it's needed before you claim or spend points."
     },
     "history": {
       "title": "Your claims",
@@ -3206,6 +3216,38 @@
       "sending": "Sending…",
       "sent": "Your request has been sent to the shop. The points are set aside until the shop answers.",
       "noneLeft": "You've used this month's bonus points."
+    },
+    "phone": {
+      "title": "Verify your phone",
+      "intro": "Before you claim or spend points, verify a Canadian phone number once. Each phone number can verify only one Biqbaq account. Biqbaq keeps only its last 4 digits.",
+      "number": "Your phone number",
+      "numberHint": "A Canadian number, such as 416-555-0100.",
+      "channel": "Send the code by",
+      "channels": {
+        "whatsapp": "WhatsApp",
+        "sms": "Text message (SMS)"
+      },
+      "send": "Send code",
+      "sending": "Sending…",
+      "sentWhatsapp": "We sent a code by WhatsApp to your number ending in {last4}.",
+      "sentSms": "We sent a code by text message to your number ending in {last4}.",
+      "code": "Code",
+      "verify": "Verify",
+      "checking": "Checking…",
+      "resend": "Send a new code",
+      "changeNumber": "Change number",
+      "verified": "Phone verified: number ending in {last4}.",
+      "errors": {
+        "invalid": "Enter a Canadian phone number, such as 416-555-0100.",
+        "inUse": "This phone number already verifies another Biqbaq account.",
+        "tooMany": "You've asked for several codes. Please wait an hour and try again.",
+        "notSent": "The code couldn't be sent. If you chose WhatsApp, check the number has WhatsApp, or choose text message.",
+        "codeInvalid": "Enter the code you received.",
+        "codeWrong": "That code isn't right, or has expired. Check it, or send a new one.",
+        "notReady": "Phone checks aren't available right now. Please try again later.",
+        "generic": "That didn't work. Please try again."
+      },
+      "testMode": "Test mode on this local copy: no message was sent. Use the code 123456."
     }
   },
   "shopPoints": {

@@ -48,6 +48,19 @@ code or in this file: they are typed into Supabase's, Render's and each provider
   registrar. Once it is verified, `<domain>` in this file means `biqbaq.com`, and
   `NEXT_PUBLIC_SITE_URL` becomes `https://biqbaq.com`.
 
+### Phone check for reward points (Q-84), optional
+
+Until these are set, the phone check cannot verify anyone, so leave Settings → Reward points →
+"Phone check before claiming or spending" off.
+
+1. Create a Twilio account, and in Verify create a **Verify Service** (for example "Biqbaq").
+2. For WhatsApp codes: in Twilio, set up a **WhatsApp sender** for the Verify Service (Meta
+   checks the business and approves the message template; this can take days). SMS works without it.
+3. In Render, add `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` (from the Twilio console) and
+   `TWILIO_VERIFY_SERVICE_SID` (the Verify Service's SID, starting "VA"). They are server-only:
+   never put them in browser code. `CONTACT_HASH_SECRET` must also be set (it already is).
+4. Redeploy, then try it yourself on Reward points before switching the check on.
+
 ## 3. The email and notification sender
 
 Emails, blog emails and phone notifications wait in a queue until the worker sends them. Call

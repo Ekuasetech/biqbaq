@@ -730,6 +730,8 @@ Reward buyers with points they can spend with verified sellers, to bring buyers 
 * Only the first N new buyers get welcome points, N being that setting; it starts at 0, so none are given until Super Admin chooses. People who had an account before the programme started get none.
 * Welcome points are given when a new account's email is confirmed (or a Google account is made). Turning the programme off stops new welcome points; points already given are kept.
 * What switching off does is still to be confirmed (Q-76). Suggested: no new welcome points, earning or spending while off; balances and history are kept, and points sellers already accepted can still be settled.
+13A.8A Phone Check (Q-84)
+* While Super Admin's switch is on, a buyer or marketer verifies a Canadian phone number once, by a WhatsApp or SMS code, before claiming or spending points. One phone verifies one account.
 13A.9 Front Page Section
 * An animated section after the hero invites visitors to sign up for 3,000 welcome points (Q-77). It shows while the points switch is on, and its small print states the conditions above. The owner chose to show it from 2026-11-28, before the points programme is built.
 13A.10 Rules That Still Apply

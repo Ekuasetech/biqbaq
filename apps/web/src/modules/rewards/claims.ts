@@ -174,6 +174,7 @@ export function claimErrorKey(error: { code?: string; message?: string }): strin
     POINTS_INVALID: "points",
     OVER_MONTHLY_LIMIT: "monthly",
     NOTHING_TO_SETTLE: "nothingToSettle",
+    PHONE_REQUIRED: "phoneRequired",
     TOO_LONG: "tooLong",
   };
   if (error.message && known[error.message]) return known[error.message];

@@ -1000,6 +1000,14 @@
       "marketerBonusCap": {
         "label": "Boutiques primées par mois",
         "help": "Le nombre maximal de boutiques parrainées qui rapportent une prime chaque mois. 0 n'en donne aucune."
+      },
+      "rewardsPhone": {
+        "label": "Vérification du téléphone avant de demander ou de dépenser",
+        "help": "Activée, les acheteurs et spécialistes du marketing vérifient une fois un numéro canadien, par WhatsApp ou SMS, avant de demander ou de dépenser des points. Un téléphone, un compte. Nécessite d'abord Twilio Verify sur le serveur, sinon personne ne peut être vérifié."
+      },
+      "phoneCodes": {
+        "label": "Codes de téléphone par personne et par heure",
+        "help": "Le nombre maximal de codes qu'une personne peut demander en une heure. Chaque code coûte quelques cents à Biqbaq."
       }
     },
     "history": {
@@ -1151,7 +1159,8 @@
       "rewards_spend_confirm": "A confirmé des points utilisés en boutique",
       "rewards_spend_decline": "A refusé une demande de points",
       "rewards_settle": "A enregistré un paiement de points à une boutique",
-      "rewards_marketer_bonus": "A donné une prime de parrainage"
+      "rewards_marketer_bonus": "A donné une prime de parrainage",
+      "phone_verify": "A vérifié un numéro de téléphone"
     }
   },
   "moderation": {
@@ -3118,7 +3127,8 @@
       "points": "Entrez le nombre de points à utiliser, en nombre entier.",
       "monthly": "Vous pouvez utiliser jusqu'à {left} points ce mois-ci.",
       "nothingToSettle": "Ces utilisations ont déjà été payées. Voici la dernière version.",
-      "tooLong": "La référence est trop longue : 200 caractères au maximum."
+      "tooLong": "La référence est trop longue : 200 caractères au maximum.",
+      "phoneRequired": "Vérifiez d'abord votre téléphone : c'est nécessaire avant de demander ou de dépenser des points."
     },
     "history": {
       "title": "Vos demandes",
@@ -3206,6 +3216,38 @@
       "sending": "Envoi…",
       "sent": "Votre demande a été envoyée à la boutique. Les points sont mis de côté jusqu'à sa réponse.",
       "noneLeft": "Vous avez utilisé les points de prime de ce mois-ci."
+    },
+    "phone": {
+      "title": "Vérifiez votre téléphone",
+      "intro": "Avant de demander ou de dépenser des points, vérifiez une fois un numéro de téléphone canadien. Chaque numéro ne peut vérifier qu'un seul compte Biqbaq. Biqbaq ne garde que ses 4 derniers chiffres.",
+      "number": "Votre numéro de téléphone",
+      "numberHint": "Un numéro canadien, comme 416-555-0100.",
+      "channel": "Envoyer le code par",
+      "channels": {
+        "whatsapp": "WhatsApp",
+        "sms": "Message texte (SMS)"
+      },
+      "send": "Envoyer le code",
+      "sending": "Envoi…",
+      "sentWhatsapp": "Nous avons envoyé un code par WhatsApp à votre numéro se terminant par {last4}.",
+      "sentSms": "Nous avons envoyé un code par message texte à votre numéro se terminant par {last4}.",
+      "code": "Code",
+      "verify": "Vérifier",
+      "checking": "Vérification…",
+      "resend": "Envoyer un nouveau code",
+      "changeNumber": "Changer de numéro",
+      "verified": "Téléphone vérifié : numéro se terminant par {last4}.",
+      "errors": {
+        "invalid": "Entrez un numéro de téléphone canadien, comme 416-555-0100.",
+        "inUse": "Ce numéro vérifie déjà un autre compte Biqbaq.",
+        "tooMany": "Vous avez demandé plusieurs codes. Veuillez patienter une heure et réessayer.",
+        "notSent": "Le code n'a pas pu être envoyé. Si vous avez choisi WhatsApp, vérifiez que le numéro a WhatsApp, ou choisissez le message texte.",
+        "codeInvalid": "Entrez le code reçu.",
+        "codeWrong": "Ce code n'est pas bon ou a expiré. Vérifiez-le, ou demandez-en un nouveau.",
+        "notReady": "La vérification par téléphone n'est pas disponible pour le moment. Veuillez réessayer plus tard.",
+        "generic": "Cela n'a pas fonctionné. Veuillez réessayer."
+      },
+      "testMode": "Mode test sur cette copie locale : aucun message n'a été envoyé. Utilisez le code 123456."
     }
   },
   "shopPoints": {

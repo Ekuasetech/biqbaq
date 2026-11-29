@@ -5,6 +5,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { cardClass, headingClass, Notice, primaryButton } from "@/components/account/account-dashboard";
 import { RewardsCard } from "@/components/account/rewards-card";
+import { PhoneCheck } from "@/components/rewards/phone-check";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -42,6 +43,9 @@ interface RewardsInfo {
   has_bonus: boolean;
   bonus_balance: number;
   bonus_spend_left: number;
+  phone_required: boolean;
+  phone_verified: boolean;
+  phone_last4: string | null;
   enabled: boolean;
   min_sale_cad: number;
   welcome_locked: boolean;
@@ -423,6 +427,9 @@ export function BuyerRewards() {
   }, [user, refresh]);
 
   if (user === undefined || (user && info === undefined)) return <Skeleton className="h-64 rounded-3xl" />;
+  // While Super Admin requires a phone check (Q-84), claiming and spending wait for it.
+  const needsPhone = Boolean(info?.enabled && info.phone_required && !info.phone_verified);
+  const canAct = Boolean(info?.enabled) && !needsPhone;
   if (!user || !(info?.member || info?.has_bonus)) {
     return (
       <div className={cn(cardClass, "mx-auto max-w-lg text-center")}>
@@ -433,16 +440,18 @@ export function BuyerRewards() {
   return (
     <div className="grid items-start gap-4 lg:grid-cols-2">
       <div className="grid gap-4">
+        {needsPhone && <PhoneCheck onVerified={bump} />}
+        {info.phone_verified && info.phone_last4 && <p className="text-sm text-muted-foreground">{t("phone.verified", { last4: info.phone_last4 })}</p>}
         {info.has_bonus && <BonusCard balance={info.bonus_balance} pointsPerCad={info.points_per_cad} />}
-        {info.enabled && info.has_bonus && info.bonus_spend_left > 0 && (
+        {canAct && info.has_bonus && info.bonus_spend_left > 0 && (
           <SpendForm wallet="bonus" left={info.bonus_spend_left} pointsPerCad={info.points_per_cad} onSent={bump} />
         )}
         <RewardsCard refresh={refresh} />
-        {info.enabled && info.member && !info.welcome_locked && info.spend_left > 0 && (
+        {canAct && info.member && !info.welcome_locked && info.spend_left > 0 && (
           <SpendForm left={info.spend_left} pointsPerCad={info.points_per_cad} onSent={bump} />
         )}
         {info.enabled && info.member && !info.welcome_locked && info.spend_left === 0 && <Notice kind="info">{t("spend.noneLeft")}</Notice>}
-        {info.enabled && info.member ? <ClaimForm minimum={info.min_sale_cad} onClaimed={bump} /> : null}
+        {canAct && info.member ? <ClaimForm minimum={info.min_sale_cad} onClaimed={bump} /> : null}
       </div>
       <div className="grid gap-4">
         <SpendList refresh={refresh} onChanged={bump} />

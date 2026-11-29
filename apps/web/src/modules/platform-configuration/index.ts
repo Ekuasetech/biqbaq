@@ -95,6 +95,9 @@ export const SETTING_GROUPS: { id: string; settings: SettingDefinition[] }[] = [
       { key: "rewards.min_sale_cad", id: "rewardsMinSale", kind: "number", min: 1, max: 100000, shownWhen: "rewards.enabled" },
       { key: "rewards.points_per_sale", id: "rewardsPerSale", kind: "number", min: 1, max: 100000, shownWhen: "rewards.enabled" },
       { key: "rewards.repeat_enabled", id: "rewardsRepeat", kind: "toggle", shownWhen: "rewards.enabled" },
+      // Q-84: a verified phone before claiming or spending. Needs Twilio's keys on the server.
+      { key: "rewards.phone_required", id: "rewardsPhone", kind: "toggle", shownWhen: "rewards.enabled" },
+      { key: "phone.max_codes_per_hour", id: "phoneCodes", kind: "number", min: 1, max: 20, shownWhen: "rewards.enabled" },
     ],
   },
   {

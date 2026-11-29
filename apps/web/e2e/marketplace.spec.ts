@@ -4145,6 +4145,46 @@ test.describe("public marketplace", () => {
             }
           });
 
+          // Q-84: with the phone check on, claiming waits for a verified phone.
+          test("with the phone check on, a buyer verifies their phone before claiming", async ({ browser, request }) => {
+            test.setTimeout(150000);
+            const keys = "('rewards.enabled', 'rewards.max_buyers', 'rewards.phone_required')";
+            const before = sql(`select string_agg(key || '=' || value::text, ';' order by key) from public.platform_settings where key in ${keys}`);
+            sql("update public.platform_settings set value = 'true' where key in ('rewards.enabled', 'rewards.phone_required'); update public.platform_settings set value = '1000000' where key = 'rewards.max_buyers';");
+            try {
+              const buyer = await newApplicant(browser, request);
+              await buyer.page.goto("/account/rewards");
+              const card = buyer.page.getByRole("region", { name: "Verify your phone" });
+              await expect(card).toBeVisible({ timeout: 15000 });
+              await expect(buyer.page.getByRole("region", { name: "Claim points for a purchase" })).toHaveCount(0);
+              await expect(card.getByLabel("WhatsApp")).toBeChecked();
+              await card.getByLabel("Your phone number").fill("555-0100");
+              await card.getByRole("button", { name: "Send code" }).click();
+              await expect(card.getByText("Enter a Canadian phone number, such as 416-555-0100.")).toBeVisible();
+              // The local copy runs the phone check in test mode (no message sent, code 123456).
+              await card.getByLabel("Your phone number").fill(`416-${String(Math.floor(Math.random() * 800) + 200)}-${String(Math.floor(Math.random() * 9000) + 1000)}`);
+              await card.getByRole("button", { name: "Send code" }).click();
+              await expect(card.getByText("Test mode on this local copy: no message was sent. Use the code 123456.")).toBeVisible({ timeout: 15000 });
+              await card.getByLabel("Code").fill("654321");
+              await card.getByRole("button", { name: "Verify" }).click();
+              await expect(card.getByText("That code isn't right, or has expired.")).toBeVisible({ timeout: 15000 });
+              await card.getByLabel("Code").fill("123456");
+              await card.getByRole("button", { name: "Verify" }).click();
+              await expect(buyer.page.getByText(/^Phone verified: number ending in \d{4}\.$/)).toBeVisible({ timeout: 15000 });
+              await expect(buyer.page.getByRole("region", { name: "Claim points for a purchase" })).toBeVisible();
+              await expect(buyer.page.getByRole("region", { name: "Verify your phone" })).toHaveCount(0);
+              await buyer.context.close();
+            } finally {
+              for (const pair of before.split(";")) {
+                const [key, value] = pair.split("=");
+                if (key && /^[a-z0-9_.]+$/.test(key) && /^(true|false|\d+)$/.test(value ?? "")) {
+                  sql(`update public.platform_settings set value = '${value}' where key = '${key}'`);
+                }
+              }
+            }
+          });
+
+
           // Q-82: a marketer earns bonus points when a shop they referred becomes verified, and spends them.
           test("a marketer earns a referral bonus when a referred shop is verified, and spends it at once", async ({ browser, request }) => {
             test.setTimeout(150000);
