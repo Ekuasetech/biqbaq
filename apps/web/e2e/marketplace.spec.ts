@@ -3987,6 +3987,7 @@ test.describe("public marketplace", () => {
           await writer.page.getByRole("button", { name: "New post" }).click();
           await writer.page.getByLabel("Title", { exact: true }).fill(`Draft by ${name}`);
           await expect(writer.page.getByRole("button", { name: "Add a category" })).toHaveCount(0);
+          await expect(writer.page.getByLabel("Writer's name", { exact: true })).toHaveAttribute("readonly", "");
           await writer.page.getByRole("button", { name: "Save draft" }).click();
           await expect(writer.page.getByText("Saved.")).toBeVisible({ timeout: 15000 });
           await expect(writer.page.getByText("Biqbaq will review and publish it.")).toHaveCount(0);

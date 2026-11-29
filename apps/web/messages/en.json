@@ -1511,7 +1511,8 @@
       "tags": "Separate tags with commas, up to 10.",
       "seoTitle": "Up to 70 characters. The title is used if this is empty.",
       "seoDescription": "Up to 160 characters. The summary is used if this is empty.",
-      "publish": "Publishing needs a summary, an article, a category and a cover photo."
+      "publish": "Publishing needs a summary, an article, a category and a cover photo.",
+      "authorWriter": "Your posts always show your account name. Change it on your account page."
     },
     "chooseCategory": "Choose a category",
     "newCategory": "Add a category",
@@ -1642,7 +1643,8 @@
     "writerIntro": "You write and edit your own drafts. Super Admin or a blog Co-admin reviews and publishes them. Once a post is published, you can no longer change it.",
     "writerReview": "When your draft is ready, with a summary, an article, a category and a cover photo, Biqbaq will review and publish it.",
     "writerLocked": "This post is published or scheduled, so it can no longer be changed. Contact Biqbaq if something needs fixing.",
-    "writerIntroPublish": "You write and publish your own posts. Publish when your post is ready, and you can change, unpublish or archive it at any time. Biqbaq may still take down a post that breaks its rules."
+    "writerIntroPublish": "You write and publish your own posts. Publish when your post is ready, and you can change, unpublish or archive it at any time. Biqbaq may still take down a post that breaks its rules.",
+    "yourName": "Your account name"
   },
   "comments": {
     "title": "Comments",

@@ -1511,7 +1511,8 @@
       "tags": "Séparez les mots-clés par des virgules, jusqu'à 10.",
       "seoTitle": "Jusqu'à 70 caractères. Le titre est utilisé si ce champ est vide.",
       "seoDescription": "Jusqu'à 160 caractères. Le résumé est utilisé si ce champ est vide.",
-      "publish": "Pour publier, il faut un résumé, un article, une catégorie et une photo de couverture."
+      "publish": "Pour publier, il faut un résumé, un article, une catégorie et une photo de couverture.",
+      "authorWriter": "Vos articles affichent toujours le nom de votre compte. Modifiez-le sur la page de votre compte."
     },
     "chooseCategory": "Choisir une catégorie",
     "newCategory": "Ajouter une catégorie",
@@ -1642,7 +1643,8 @@
     "writerIntro": "Vous rédigez et modifiez vos propres brouillons. Le super administrateur ou un coadministrateur du blogue les relit et les publie. Une fois un article publié, vous ne pouvez plus le modifier.",
     "writerReview": "Quand votre brouillon est prêt, avec un résumé, un article, une catégorie et une photo de couverture, Biqbaq le relira et le publiera.",
     "writerLocked": "Cet article est publié ou programmé, il ne peut donc plus être modifié. Contactez Biqbaq si quelque chose doit être corrigé.",
-    "writerIntroPublish": "Vous rédigez et publiez vos propres articles. Publiez quand votre article est prêt ; vous pouvez le modifier, le dépublier ou l'archiver à tout moment. Biqbaq peut toujours retirer un article qui enfreint ses règles."
+    "writerIntroPublish": "Vous rédigez et publiez vos propres articles. Publiez quand votre article est prêt ; vous pouvez le modifier, le dépublier ou l'archiver à tout moment. Biqbaq peut toujours retirer un article qui enfreint ses règles.",
+    "yourName": "Le nom de votre compte"
   },
   "comments": {
     "title": "Commentaires",

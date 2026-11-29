@@ -256,8 +256,13 @@ function Editor({ postId, role, onClose }: { postId: string | null; role: BlogRo
                 {categories.map((category) => <option key={category.slug} value={category.slug}>{category.name_en}</option>)}
               </select>
             </Field>
-            <Field id="post-author" label={t("fields.author")} hint={t("hints.author")}>
-              <Input id="post-author" value={form.author} maxLength={LIMITS.author} onChange={set("author")} className="h-11 text-base md:text-sm" />
+            {/* A Blog Writer's byline is their own name, set by the database (Q-83). */}
+            <Field id="post-author" label={t("fields.author")} hint={t(writer ? "hints.authorWriter" : "hints.author")}>
+              {writer ? (
+                <Input id="post-author" value={post?.author_name ?? t("yourName")} readOnly className="h-11 bg-muted/40 text-base md:text-sm" />
+              ) : (
+                <Input id="post-author" value={form.author} maxLength={LIMITS.author} onChange={set("author")} className="h-11 text-base md:text-sm" />
+              )}
             </Field>
           </div>
           {writer ? null : newCategory ? (
