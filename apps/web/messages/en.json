@@ -359,8 +359,18 @@
     "applyIntro": "Every application is reviewed by Biqbaq. You get the role only once it's approved.",
     "applicationSent": "Your application has been sent, and is waiting for review.",
     "noRolesLeft": "There are no other roles to apply for right now.",
-    "applyFor": "Apply as {role}",
-    "applyingFor": "Applying as {role}",
+    "become": {
+      "seller": "Become A Seller",
+      "marketer": "Become A Marketer",
+      "admin": "Become An Admin",
+      "blog_writer": "Become A Blog Writer"
+    },
+    "becoming": {
+      "seller": "Becoming A Seller",
+      "marketer": "Becoming A Marketer",
+      "admin": "Becoming An Admin",
+      "blog_writer": "Becoming A Blog Writer"
+    },
     "roleDescriptions": {
       "seller": "List your products and services on Biqbaq. Sellers must be based in Canada.",
       "seller_staff": "Help run a seller's account. The seller must also add you.",

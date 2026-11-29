@@ -915,8 +915,8 @@ test.describe("public marketplace", () => {
       test("Co-admin and Super Admin are never offered", async ({ page, request }) => {
         await confirmedAccount(page, request);
         await page.goto("/account");
-        await expect(apply(page).getByRole("button", { name: "Apply as Seller", exact: false })).toHaveCount(1);
-        await expect(apply(page).getByRole("button", { name: /Apply as/ })).toHaveCount(4);
+        await expect(apply(page).getByRole("button", { name: "Become A Seller", exact: false })).toHaveCount(1);
+        await expect(apply(page).getByRole("button", { name: /Become An? / })).toHaveCount(4);
         await expect(apply(page)).not.toContainText("Super Admin");
         await expect(apply(page)).not.toContainText("Co-admin");
       });
@@ -924,7 +924,7 @@ test.describe("public marketplace", () => {
       test("apply as a Seller, wait for review, withdraw and apply again", async ({ page, request }) => {
         await confirmedAccount(page, request);
         await page.goto("/account");
-        await apply(page).getByRole("button", { name: "Apply as Seller", exact: false }).first().click();
+        await apply(page).getByRole("button", { name: "Become A Seller", exact: false }).first().click();
         await page.getByRole("button", { name: "Submit application" }).click();
         await expect(page.getByText("This is required.").first()).toBeVisible();
         await fillSeller(page);
@@ -935,16 +935,16 @@ test.describe("public marketplace", () => {
 
         // Applying grants nothing, and the role can't be applied for twice.
         await expect(page.getByRole("region", { name: "Your roles" })).not.toContainText("Seller");
-        await expect(apply(page).getByRole("button", { name: /Apply as Seller\b/ })).toHaveCount(0);
-        await expect(apply(page).getByRole("button", { name: /Apply as/ })).toHaveCount(3);
+        await expect(apply(page).getByRole("button", { name: /Become A Seller\b/ })).toHaveCount(0);
+        await expect(apply(page).getByRole("button", { name: /Become An? / })).toHaveCount(3);
 
         await page.reload();
         await expect(applications(page)).toContainText("Waiting for review");
         await applications(page).getByRole("button", { name: "Withdraw Seller application" }).click();
         await expect(applications(page)).toContainText("Withdrawn");
-        await expect(apply(page).getByRole("button", { name: /Apply as/ })).toHaveCount(4);
+        await expect(apply(page).getByRole("button", { name: /Become An? / })).toHaveCount(4);
 
-        await apply(page).getByRole("button", { name: "Apply as Seller", exact: false }).first().click();
+        await apply(page).getByRole("button", { name: "Become A Seller", exact: false }).first().click();
         await fillSeller(page);
         await page.getByRole("button", { name: "Submit application" }).click();
         await expect(applications(page)).toContainText("Waiting for review");
@@ -954,13 +954,13 @@ test.describe("public marketplace", () => {
         await confirmedAccount(page, request);
         await page.goto("/account");
         for (const role of ["Marketer", "Admin", "Blog Writer"]) {
-          await apply(page).getByRole("button", { name: `Apply as ${role}` }).click();
+          await apply(page).getByRole("button", { name: `Become ${role === "Admin" ? "An" : "A"} ${role}` }).click();
           await page.getByLabel("Why are you applying?").fill("I would like to help");
           await page.getByRole("button", { name: "Submit application" }).click();
           await expect(applications(page)).toContainText(role);
         }
-        await expect(apply(page).getByRole("button", { name: "Apply as Seller Staff" })).toHaveCount(0);
-        await expect(apply(page).getByRole("button", { name: /Apply as/ })).toHaveCount(1);
+        await expect(apply(page).getByRole("button", { name: "Become A Seller Staff" })).toHaveCount(0);
+        await expect(apply(page).getByRole("button", { name: /Become An? / })).toHaveCount(1);
       });
 
       test("the name can be changed, and the header follows", async ({ page, request }) => {
@@ -1018,7 +1018,7 @@ test.describe("public marketplace", () => {
             const owner = await confirmedAccount(page, request);
             makeSuperAdmin(owner);
             const seller = await newApplicant(browser, request);
-            await apply(seller.page).getByRole("button", { name: "Apply as Seller", exact: false }).first().click();
+            await apply(seller.page).getByRole("button", { name: "Become A Seller", exact: false }).first().click();
             await fillSeller(seller.page);
             await seller.page.getByRole("button", { name: "Submit application" }).click();
             await expect(applications(seller.page)).toContainText("Waiting for review");
@@ -3708,7 +3708,7 @@ test.describe("public marketplace", () => {
           const owner = await confirmedAccount(page, request);
           makeSuperAdmin(owner);
           const applicant = await newApplicant(browser, request);
-          await apply(applicant.page).getByRole("button", { name: "Apply as Seller", exact: false }).first().click();
+          await apply(applicant.page).getByRole("button", { name: "Become A Seller", exact: false }).first().click();
           await fillSeller(applicant.page);
           await applicant.page.getByRole("button", { name: "Submit application" }).click();
           await expect(applications(applicant.page)).toContainText("Waiting for review");
@@ -3727,7 +3727,7 @@ test.describe("public marketplace", () => {
           await expect(waiting.getByRole("button", { name: "Reject" })).toBeVisible();
           await expect(page.getByRole("button", { name: /Withdraw/ })).toHaveCount(0);
           await expect(page.getByRole("navigation", { name: "Dashboard" }).getByRole("link", { name: /^My shop/ })).toHaveCount(0);
-          await expect(apply(page).getByRole("button", { name: "Apply as Seller", exact: false }).first()).toBeVisible();
+          await expect(apply(page).getByRole("button", { name: "Become A Seller", exact: false }).first()).toBeVisible();
 
           // The verification screen points to where new applications are.
           await page.goto("/admin/verification");
@@ -3799,7 +3799,7 @@ test.describe("public marketplace", () => {
           makeSuperAdmin(owner);
           const applicant = await newApplicant(browser, request);
 
-          await apply(applicant.page).getByRole("button", { name: "Apply as Seller", exact: false }).first().click();
+          await apply(applicant.page).getByRole("button", { name: "Become A Seller", exact: false }).first().click();
           await fillSeller(applicant.page);
           await applicant.page.getByRole("button", { name: "Submit application" }).click();
           await expect(applications(applicant.page)).toContainText("Waiting for review");
@@ -3831,7 +3831,7 @@ test.describe("public marketplace", () => {
           await expect(page.getByRole("region", { name: "Your roles" })).toHaveCount(0);
 
           // They apply again, and the reviewer can see the earlier rejection.
-          await apply(applicant.page).getByRole("button", { name: "Apply as Seller", exact: false }).first().click();
+          await apply(applicant.page).getByRole("button", { name: "Become A Seller", exact: false }).first().click();
           await fillSeller(applicant.page);
           await applicant.page.getByRole("button", { name: "Submit application" }).click();
           await expect(applications(applicant.page)).toContainText("Waiting for review");
@@ -3869,7 +3869,7 @@ test.describe("public marketplace", () => {
           const owner = await confirmedAccount(page, request);
           makeSuperAdmin(owner);
           const applicant = await newApplicant(browser, request);
-          await apply(applicant.page).getByRole("button", { name: "Apply as Admin" }).click();
+          await apply(applicant.page).getByRole("button", { name: "Become An Admin" }).click();
           await applicant.page.getByLabel("Why are you applying?").fill("To help run things");
           await applicant.page.getByRole("button", { name: "Submit application" }).click();
           await expect(applications(applicant.page)).toContainText("Waiting for review");
@@ -3897,7 +3897,7 @@ test.describe("public marketplace", () => {
           const owner = await confirmedAccount(page, request);
           makeSuperAdmin(owner);
           const applicant = await newApplicant(browser, request);
-          await apply(applicant.page).getByRole("button", { name: "Apply as Marketer" }).click();
+          await apply(applicant.page).getByRole("button", { name: "Become A Marketer" }).click();
           await applicant.page.getByLabel("Why are you applying?").fill("I know many sellers");
           await applicant.page.getByRole("button", { name: "Submit application" }).click();
           await expect(applications(applicant.page)).toContainText("Waiting for review");
@@ -3922,7 +3922,7 @@ test.describe("public marketplace", () => {
           makeSuperAdmin(owner);
           const applicant = await newApplicant(browser, request);
           const attack = '<img src=x onerror="window.injected=true"><script>window.injected=true</script>';
-          await apply(applicant.page).getByRole("button", { name: "Apply as Marketer" }).click();
+          await apply(applicant.page).getByRole("button", { name: "Become A Marketer" }).click();
           await applicant.page.getByLabel("Why are you applying?").fill(attack);
           await applicant.page.getByRole("button", { name: "Submit application" }).click();
           await expect(applications(applicant.page)).toContainText("Waiting for review");
@@ -3950,7 +3950,7 @@ test.describe("public marketplace", () => {
           const name = `Writer ${Date.now()}${Math.floor(Math.random() * 1e6)}`;
           sql(`update public.profiles set display_name = '${name}' where id = (select id from auth.users where email = '${writer.email}')`);
 
-          await apply(writer.page).getByRole("button", { name: "Apply as Blog Writer" }).click();
+          await apply(writer.page).getByRole("button", { name: "Become A Blog Writer" }).click();
           await writer.page.getByLabel("Why are you applying?").fill("I write about small business");
           const sample = writer.page.getByLabel("Link to something you've written (optional)");
           await sample.fill("my blog");

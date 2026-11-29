@@ -359,8 +359,18 @@
     "applyIntro": "Chaque demande est examinée par Biqbaq. Vous obtenez le rôle seulement une fois la demande approuvée.",
     "applicationSent": "Votre demande a été envoyée et attend d'être examinée.",
     "noRolesLeft": "Il n'y a aucun autre rôle à demander pour le moment.",
-    "applyFor": "Postuler : {role}",
-    "applyingFor": "Demande : {role}",
+    "become": {
+      "seller": "Devenir vendeur",
+      "marketer": "Devenir spécialiste du marketing",
+      "admin": "Devenir administrateur",
+      "blog_writer": "Devenir rédacteur de blogue"
+    },
+    "becoming": {
+      "seller": "Demande pour devenir vendeur",
+      "marketer": "Demande pour devenir spécialiste du marketing",
+      "admin": "Demande pour devenir administrateur",
+      "blog_writer": "Demande pour devenir rédacteur de blogue"
+    },
     "roleDescriptions": {
       "seller": "Publiez vos produits et services sur Biqbaq. Les vendeurs doivent être établis au Canada.",
       "seller_staff": "Aidez à gérer le compte d'un vendeur. Le vendeur doit aussi vous ajouter.",

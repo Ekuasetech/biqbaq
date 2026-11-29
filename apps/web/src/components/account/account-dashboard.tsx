@@ -238,7 +238,7 @@ function ApplicationForm({ role, onDone, onCancel }: { role: ApplicableRole; onD
 
   return (
     <form onSubmit={submit} noValidate className="mt-4 grid gap-4 rounded-2xl bg-muted/50 p-4">
-      <h3 className="font-semibold">{t("applyingFor", { role: t(`roles.${role}`) })}</h3>
+      <h3 className="font-semibold">{t(`becoming.${role}`)}</h3>
       {role === "seller" && (
         <>
           <Field name="business_name" label={t("fields.businessName")} error={errors.business_name}>
@@ -331,7 +331,7 @@ function ApplyCard({ roles, onSubmitted }: { roles: ApplicableRole[]; onSubmitte
                   choice === role ? "border-primary" : "border-border",
                 )}
               >
-                <span className="block text-sm font-bold">{t("applyFor", { role: t(`roles.${role}`) })}</span>
+                <span className="block text-sm font-bold">{t(`become.${role}`)}</span>
                 <span className="mt-1 block text-xs text-muted-foreground">{t(`roleDescriptions.${role}`)}</span>
               </button>
             </li>
