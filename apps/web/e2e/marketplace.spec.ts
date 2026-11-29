@@ -4144,6 +4144,58 @@ test.describe("public marketplace", () => {
             }
           });
 
+          // Q-82: a marketer earns bonus points when a shop they referred becomes verified, and spends them.
+          test("a marketer earns a referral bonus when a referred shop is verified, and spends it at once", async ({ browser, request }) => {
+            test.setTimeout(150000);
+            const keys = "('rewards.enabled', 'rewards.marketer_bonus_enabled', 'rewards.marketer_bonus_monthly_cap')";
+            const before = sql(`select string_agg(key || '=' || value::text, ';' order by key) from public.platform_settings where key in ${keys}`);
+            sql("update public.platform_settings set value = 'true' where key in ('rewards.enabled', 'rewards.marketer_bonus_enabled'); update public.platform_settings set value = '1000' where key = 'rewards.marketer_bonus_monthly_cap';");
+            try {
+              const marketer = await newApplicant(browser, request);
+              sql(`insert into public.user_roles (user_id, role_key) select id, 'marketer' from auth.users where email = '${marketer.email}' on conflict do nothing`);
+              // A shop whose owner joined through the marketer's link, waiting for verification.
+              const owner = await newApplicant(browser, request);
+              const stamp = `${Date.now()}${Math.floor(Math.random() * 1e6)}`;
+              sql(`insert into public.referral_attributions (referred_user_id, referrer_user_id, owner_type, code) select o.id, m.id, 'marketer', 'TEST${stamp.slice(-8)}' from auth.users o, auth.users m where o.email = '${owner.email}' and m.email = '${marketer.email}'; insert into public.user_roles (user_id, role_key) select id, 'seller' from auth.users where email = '${owner.email}' on conflict do nothing; insert into public.sellers (owner_user_id, slug, name, city, verification_status, category) select id, 'referred-${stamp}', 'Referred ${stamp}', 'Toronto', 'pending', 'fashion' from auth.users where email = '${owner.email}';`);
+              // A grocer to spend at.
+              const grocerName = `Bonus Grocer ${stamp}`;
+              const grocer = await newApplicant(browser, request);
+              sql(`insert into public.user_roles (user_id, role_key) select id, 'seller' from auth.users where email = '${grocer.email}' on conflict do nothing; insert into public.sellers (owner_user_id, slug, name, city, verification_status, category) select id, 'bonus-grocer-${stamp}', '${grocerName}', 'Toronto', 'manually_verified', 'food' from auth.users where email = '${grocer.email}';`);
+
+              // Super Admin verifies the referred shop: the marketer gets 500 points.
+              sql(`update public.sellers set verification_status = 'manually_verified' where slug = 'referred-${stamp}'`);
+              await marketer.page.goto("/account/referrals");
+              const bonus = marketer.page.getByRole("region", { name: "Your referral bonus" });
+              await expect(bonus).toContainText("500 points from 1 verified shop", { timeout: 15000 });
+              await expect(bonus).toContainText(`Referred ${stamp}`);
+
+              // They spend 300 straight away at the grocer, who confirms.
+              await bonus.getByRole("link", { name: "Spend your bonus points" }).click();
+              const form = marketer.page.getByRole("region", { name: "Use your bonus points" });
+              await expect(form).toContainText("up to 500 bonus points (CA$5.00)", { timeout: 15000 });
+              await form.getByPlaceholder("Type the shop's name").fill(grocerName);
+              await form.getByRole("list", { name: "Matching verified grocery shops" }).getByRole("button", { name: new RegExp(grocerName) }).click();
+              await form.getByLabel("Bonus points to use").fill("300");
+              await form.getByRole("button", { name: "Use bonus points" }).click();
+              await expect(form.getByText("Your request has been sent to the shop.")).toBeVisible({ timeout: 15000 });
+              await grocer.page.goto("/account/shop/points");
+              await grocer.page.getByRole("tab", { name: "Points used" }).click();
+              await grocer.page.getByRole("article", { name: /^Points used by / }).getByRole("button", { name: "Confirm CA$3.00 off" }).click();
+              await expect(grocer.page.getByText("Confirmed. Biqbaq will pay you for these points.")).toBeVisible({ timeout: 15000 });
+              await marketer.page.reload();
+              await expect(marketer.page.getByRole("region", { name: "Your referral bonus points" })).toContainText("200 points", { timeout: 15000 });
+              for (const person of [marketer, owner, grocer]) await person.context.close();
+            } finally {
+              for (const pair of before.split(";")) {
+                const [key, value] = pair.split("=");
+                if (key && /^[a-z0-9_.]+$/.test(key) && /^(true|false|\d+)$/.test(value ?? "")) {
+                  sql(`update public.platform_settings set value = '${value}' where key = '${key}'`);
+                }
+              }
+            }
+          });
+
+
           // Q-80: once unlocked, a buyer uses points at a grocery shop, which confirms the discount.
           test("a buyer uses unlocked points at a grocery shop, which confirms the discount, and Super Admin pays the shop", async ({ browser, request }) => {
             test.setTimeout(150000);

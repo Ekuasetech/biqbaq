@@ -810,6 +810,10 @@
       "rewards": {
         "title": "Reward points",
         "help": "Welcome points for new buyers (PRD §13A). Switch it on to set the figures. Turning it off stops new welcome points; points already given are kept. Points apply to groceries only: buyers claim them from verified Food & groceries shops."
+      },
+      "marketerBonus": {
+        "title": "Marketer referral bonus",
+        "help": "Marketers earn reward points when a shop that joined through their link becomes verified, once per shop. They can spend them on groceries straight away."
       }
     },
     "items": {
@@ -984,6 +988,18 @@
       "rewardsPerSale": {
         "label": "Points per sale",
         "help": "Points each confirmed sale earns, after the buyer's 3 qualifying purchases."
+      },
+      "marketerBonusEnabled": {
+        "label": "Marketer referral bonus",
+        "help": "On gives marketers bonus points for referred shops that become verified, within the monthly cap."
+      },
+      "marketerBonusPoints": {
+        "label": "Bonus points per verified shop",
+        "help": "Points a marketer earns for each referred shop that becomes verified. 500 points are worth CA$5 at 100 points per dollar."
+      },
+      "marketerBonusCap": {
+        "label": "Bonus shops per marketer a month",
+        "help": "The most referred shops a marketer earns a bonus for each month. 0 gives none."
       }
     },
     "history": {
@@ -1134,7 +1150,8 @@
       "rewards_spend_cancel": "Cancelled a points request",
       "rewards_spend_confirm": "Confirmed points used at a shop",
       "rewards_spend_decline": "Declined a points request",
-      "rewards_settle": "Recorded a payment to a shop for points used"
+      "rewards_settle": "Recorded a payment to a shop for points used",
+      "rewards_marketer_bonus": "Gave a marketer a referral bonus"
     }
   },
   "moderation": {
@@ -2007,7 +2024,8 @@
       "reward_spend_requested": "A buyer wants to use reward points at {shop}.",
       "reward_spend_confirmed": "{shop} took your points off your purchase.",
       "reward_spend_declined": "{shop} declined your points, so they're back in your balance.",
-      "reward_uses_settled": "Biqbaq paid you for reward points used at {shop}."
+      "reward_uses_settled": "Biqbaq paid you for reward points used at {shop}.",
+      "marketer_bonus_given": "{shop} is verified: you earned a referral bonus."
     }
   },
   "referrals": {
@@ -2824,7 +2842,8 @@
       "reward_spend_requested": "Points use requested (shop)",
       "reward_spend_confirmed": "Points used",
       "reward_spend_declined": "Points use declined",
-      "reward_uses_settled": "Points paid to shop"
+      "reward_uses_settled": "Points paid to shop",
+      "marketer_bonus_given": "Marketer referral bonus"
     },
     "edited": "Edited",
     "language": "Language",
@@ -3165,7 +3184,26 @@
       "pagination": "Pages of point uses",
       "previous": "Previous",
       "next": "Next",
-      "page": "Page {page} of {pages}"
+      "page": "Page {page} of {pages}",
+      "bonusPoints": "Bonus points"
+    },
+    "bonus": {
+      "title": "Your referral bonus points",
+      "balance": "{points} points",
+      "worth": "worth {value}",
+      "intro": "Earned from shops you referred. Spend them now on groceries at verified grocery shops."
+    },
+    "bonusSpend": {
+      "title": "Use your bonus points",
+      "intro": "Spend bonus points on groceries at a verified grocery shop. You can use up to {left} bonus points ({value}) this month. The shop confirms it took them off your purchase.",
+      "shop": "Verified grocery shop",
+      "points": "Bonus points to use",
+      "pointsHint": "Up to {left} this month.",
+      "worth": "Worth {value} off.",
+      "submit": "Use bonus points",
+      "sending": "Sending…",
+      "sent": "Your request has been sent to the shop. The points are set aside until the shop answers.",
+      "noneLeft": "You've used this month's bonus points."
     }
   },
   "shopPoints": {
@@ -3296,5 +3334,14 @@
       "payment": "{uses, plural, one {# use} other {# uses}} · {date} · by {by}",
       "ref": "Ref. {reference}"
     }
+  },
+  "marketerBonus": {
+    "title": "Your referral bonus",
+    "intro": "You earn reward points each time a shop that joined through your link becomes verified. Spend them on groceries at verified grocery shops.",
+    "none": "No bonus yet: it comes when a shop you referred is verified.",
+    "earned": "{points} points from {shops, plural, one {# verified shop} other {# verified shops}}",
+    "listLabel": "Shops that earned you a bonus",
+    "points": "{points} points",
+    "spend": "Spend your bonus points"
   }
 }

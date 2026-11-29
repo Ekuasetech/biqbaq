@@ -36,6 +36,7 @@ const TEMPLATES = [
   "reward_spend_confirmed",
   "reward_spend_declined",
   "reward_uses_settled",
+  "marketer_bonus_given",
   "shop_suspended",
   "shop_restored",
   "publishing_suspended",

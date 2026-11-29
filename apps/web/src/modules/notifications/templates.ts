@@ -465,6 +465,21 @@ const TEMPLATES: Record<string, Record<EmailLocale, Build>> = {
       path: "/account/shop/points",
     }),
   },
+  // A marketer's referral bonus (Q-82). "x" is the shop's name.
+  marketer_bonus_given: {
+    en: (x) => ({
+      subject: "You earned a referral bonus",
+      body: `${x}, a shop that joined through your referral link, is now verified, so you've earned reward points. Spend them on groceries at verified grocery shops.`,
+      action: "See your points",
+      path: "/account/rewards",
+    }),
+    fr: (x) => ({
+      subject: "Vous avez gagné une prime de parrainage",
+      body: `${x}, une boutique inscrite grâce à votre lien de parrainage, est maintenant vérifiée : vous avez gagné des points de récompense. Dépensez-les en épicerie dans les épiceries vérifiées.`,
+      action: "Voir vos points",
+      path: "/account/rewards",
+    }),
+  },
   order_disputed: {
     en: (x) => ({
       subject: "A payment was disputed",
@@ -724,6 +739,7 @@ const PLACEHOLDER: Record<string, "role" | "shop" | "product"> = {
   reward_spend_confirmed: "shop",
   reward_spend_declined: "shop",
   reward_uses_settled: "shop",
+  marketer_bonus_given: "shop",
 };
 
 export const NOTIFICATION_TEMPLATES = Object.keys(TEMPLATES);

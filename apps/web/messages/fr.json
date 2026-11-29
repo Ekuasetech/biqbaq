@@ -810,6 +810,10 @@
       "rewards": {
         "title": "Points de récompense",
         "help": "Des points de bienvenue pour les nouveaux acheteurs (PRD §13A). Activez le programme pour régler les chiffres. Le désactiver arrête les nouveaux points de bienvenue ; les points déjà donnés sont conservés. Les points s'appliquent seulement à l'épicerie : les acheteurs les demandent auprès de boutiques vérifiées d'alimentation et d'épicerie."
+      },
+      "marketerBonus": {
+        "title": "Prime de parrainage des spécialistes du marketing",
+        "help": "Les spécialistes du marketing gagnent des points de récompense quand une boutique inscrite grâce à leur lien est vérifiée, une fois par boutique. Ils peuvent les dépenser en épicerie tout de suite."
       }
     },
     "items": {
@@ -984,6 +988,18 @@
       "rewardsPerSale": {
         "label": "Points par vente",
         "help": "Points rapportés par chaque vente confirmée, après les 3 achats admissibles de l'acheteur."
+      },
+      "marketerBonusEnabled": {
+        "label": "Prime de parrainage",
+        "help": "Activée, les spécialistes du marketing reçoivent des points pour les boutiques parrainées qui sont vérifiées, dans la limite mensuelle."
+      },
+      "marketerBonusPoints": {
+        "label": "Points de prime par boutique vérifiée",
+        "help": "Points gagnés pour chaque boutique parrainée qui est vérifiée. 500 points valent 5 $ CA à 100 points par dollar."
+      },
+      "marketerBonusCap": {
+        "label": "Boutiques primées par mois",
+        "help": "Le nombre maximal de boutiques parrainées qui rapportent une prime chaque mois. 0 n'en donne aucune."
       }
     },
     "history": {
@@ -1134,7 +1150,8 @@
       "rewards_spend_cancel": "A annulé une demande de points",
       "rewards_spend_confirm": "A confirmé des points utilisés en boutique",
       "rewards_spend_decline": "A refusé une demande de points",
-      "rewards_settle": "A enregistré un paiement de points à une boutique"
+      "rewards_settle": "A enregistré un paiement de points à une boutique",
+      "rewards_marketer_bonus": "A donné une prime de parrainage"
     }
   },
   "moderation": {
@@ -2007,7 +2024,8 @@
       "reward_spend_requested": "Un acheteur veut utiliser des points de récompense chez {shop}.",
       "reward_spend_confirmed": "{shop} a déduit vos points de votre achat.",
       "reward_spend_declined": "{shop} a refusé vos points : ils sont de retour dans votre solde.",
-      "reward_uses_settled": "Biqbaq vous a payé les points utilisés chez {shop}."
+      "reward_uses_settled": "Biqbaq vous a payé les points utilisés chez {shop}.",
+      "marketer_bonus_given": "{shop} est vérifiée : vous avez gagné une prime de parrainage."
     }
   },
   "referrals": {
@@ -2824,7 +2842,8 @@
       "reward_spend_requested": "Utilisation de points demandée (boutique)",
       "reward_spend_confirmed": "Points utilisés",
       "reward_spend_declined": "Utilisation de points refusée",
-      "reward_uses_settled": "Points payés à la boutique"
+      "reward_uses_settled": "Points payés à la boutique",
+      "marketer_bonus_given": "Prime de parrainage"
     },
     "edited": "Modifié",
     "language": "Langue",
@@ -3165,7 +3184,26 @@
       "pagination": "Pages des utilisations",
       "previous": "Précédent",
       "next": "Suivant",
-      "page": "Page {page} sur {pages}"
+      "page": "Page {page} sur {pages}",
+      "bonusPoints": "Points de prime"
+    },
+    "bonus": {
+      "title": "Vos points de prime de parrainage",
+      "balance": "{points} points",
+      "worth": "d'une valeur de {value}",
+      "intro": "Gagnés grâce aux boutiques que vous avez parrainées. Dépensez-les dès maintenant en épicerie dans les épiceries vérifiées."
+    },
+    "bonusSpend": {
+      "title": "Utiliser vos points de prime",
+      "intro": "Dépensez vos points de prime en épicerie dans une épicerie vérifiée. Vous pouvez utiliser jusqu'à {left} points de prime ({value}) ce mois-ci. La boutique confirme les avoir déduits de votre achat.",
+      "shop": "Épicerie vérifiée",
+      "points": "Points de prime à utiliser",
+      "pointsHint": "Jusqu'à {left} ce mois-ci.",
+      "worth": "{value} de réduction.",
+      "submit": "Utiliser les points de prime",
+      "sending": "Envoi…",
+      "sent": "Votre demande a été envoyée à la boutique. Les points sont mis de côté jusqu'à sa réponse.",
+      "noneLeft": "Vous avez utilisé les points de prime de ce mois-ci."
     }
   },
   "shopPoints": {
@@ -3296,5 +3334,14 @@
       "payment": "{uses, plural, one {# utilisation} other {# utilisations}} · {date} · par {by}",
       "ref": "Réf. {reference}"
     }
+  },
+  "marketerBonus": {
+    "title": "Votre prime de parrainage",
+    "intro": "Vous gagnez des points de récompense chaque fois qu'une boutique inscrite grâce à votre lien est vérifiée. Dépensez-les en épicerie dans les épiceries vérifiées.",
+    "none": "Pas encore de prime : elle arrive quand une boutique que vous avez parrainée est vérifiée.",
+    "earned": "{points} points grâce à {shops, plural, one {# boutique vérifiée} other {# boutiques vérifiées}}",
+    "listLabel": "Boutiques qui vous ont valu une prime",
+    "points": "{points} points",
+    "spend": "Dépenser vos points de prime"
   }
 }

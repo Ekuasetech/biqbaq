@@ -780,6 +780,10 @@ Display:
 * Signup history.
 * Referral activity.
 Marketers may only see their own statistics.
+14.4A Marketer Referral Bonus (Q-82)
+* A marketer earns reward points (§13A) when a shop that joined through their referral link becomes verified, once per shop.
+* Super Admin sets on Settings: the bonus on or off, the points per verified shop (500 to start) and a monthly cap per marketer.
+* Bonus points can be spent at once on groceries at verified grocery shops, at most half the maximum balance a month, and are kept apart from buyers' points.
 14.5 Seller Referral Programme
 Sellers should also receive unique referral codes.
 Seller referral reporting must be separate from marketer reporting.

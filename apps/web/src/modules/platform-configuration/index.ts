@@ -98,6 +98,15 @@ export const SETTING_GROUPS: { id: string; settings: SettingDefinition[] }[] = [
     ],
   },
   {
+    // Marketer referral bonus (Q-82): points for referred shops that become verified.
+    id: "marketerBonus",
+    settings: [
+      { key: "rewards.marketer_bonus_enabled", id: "marketerBonusEnabled", kind: "toggle" },
+      { key: "rewards.marketer_bonus_points", id: "marketerBonusPoints", kind: "number", min: 1, max: 100000, shownWhen: "rewards.marketer_bonus_enabled" },
+      { key: "rewards.marketer_bonus_monthly_cap", id: "marketerBonusCap", kind: "number", min: 0, max: 1000, shownWhen: "rewards.marketer_bonus_enabled" },
+    ],
+  },
+  {
     id: "ads",
     settings: [{ key: "ads.max_per_section", id: "adsPerSection", kind: "number", min: 1, max: 6 }],
   },

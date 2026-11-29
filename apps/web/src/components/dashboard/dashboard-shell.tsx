@@ -59,6 +59,8 @@ export interface DashboardData {
     /** Reward points (PRD §13A, Q-79): whether the programme is on, and whether this person has points. */
     rewards_enabled?: boolean;
     rewards_member?: boolean;
+    /** A marketer, while the referral bonus is on (Q-82). */
+    marketer_bonus?: boolean;
     /** "writer" for a Blog Writer, who has only their own drafts (Q-72). */
     blog_role?: "manager" | "writer" | null;
     /** Which applications this person decides: all (Super Admin) or Blog Writer ones (a blog Co-admin). */

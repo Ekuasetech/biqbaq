@@ -64,6 +64,7 @@ export const AUDIT_ACTIONS = [
   "rewards.spend_confirm",
   "rewards.spend_decline",
   "rewards.settle",
+  "rewards.marketer_bonus",
   "blog.category_create",
   "comment.hide",
   "comment.restore",

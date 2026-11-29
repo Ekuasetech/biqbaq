@@ -81,4 +81,5 @@ delete from public.reward_spends where buyer_id not in (select id from public.pr
 delete from public.reward_claims where buyer_id not in (select id from public.profiles) or seller_id not in (select id from public.sellers);
 delete from public.reward_settlements where seller_id not in (select id from public.sellers);
 delete from public.reward_members where user_id not in (select id from public.profiles);
+delete from public.marketer_bonuses where marketer_id not in (select id from public.profiles) or seller_id not in (select id from public.sellers);
 commit;

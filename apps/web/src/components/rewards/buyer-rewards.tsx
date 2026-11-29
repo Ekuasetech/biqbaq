@@ -39,6 +39,9 @@ const STATUS_TONE: Record<MyClaim["status"], string> = {
 
 interface RewardsInfo {
   member: boolean;
+  has_bonus: boolean;
+  bonus_balance: number;
+  bonus_spend_left: number;
   enabled: boolean;
   min_sale_cad: number;
   welcome_locked: boolean;
@@ -246,12 +249,30 @@ function ClaimList({ refresh }: { refresh: number }) {
   );
 }
 
+/** A marketer's referral bonus points (Q-82), spendable at once on groceries. */
+function BonusCard({ balance, pointsPerCad }: { balance: number; pointsPerCad: number }) {
+  const t = useTranslations("rewards.bonus");
+  const format = useFormatter();
+  return (
+    <section className={cardClass} aria-labelledby="bonus-title">
+      <h2 id="bonus-title" className={headingClass}>{t("title")}</h2>
+      <p className="mt-3 text-3xl font-extrabold tabular-nums">
+        {t("balance", { points: format.number(balance) })}
+        <span className="ml-2 text-base font-semibold text-muted-foreground">
+          {t("worth", { value: format.number(balance / Math.max(pointsPerCad, 1), { style: "currency", currency: "CAD" }) })}
+        </span>
+      </p>
+      <p className="mt-2 text-sm text-muted-foreground">{t("intro")}</p>
+    </section>
+  );
+}
+
 /**
  * Using points at a verified grocery shop (stage 3, Q-80): the points are set aside at once, and
  * the shop confirms it took that much off the purchase.
  */
-function SpendForm({ left, pointsPerCad, onSent }: { left: number; pointsPerCad: number; onSent: () => void }) {
-  const t = useTranslations("rewards.spend");
+function SpendForm({ left, pointsPerCad, onSent, wallet = "buyer" }: { left: number; pointsPerCad: number; onSent: () => void; wallet?: "buyer" | "bonus" }) {
+  const t = useTranslations(wallet === "bonus" ? "rewards.bonusSpend" : "rewards.spend");
   const tErrors = useTranslations("rewards.errors");
   const format = useFormatter();
   const [shop, setShop] = useState<ShopChoice | null>(null);
@@ -270,7 +291,7 @@ function SpendForm({ left, pointsPerCad, onSent }: { left: number; pointsPerCad:
     if (asked > left) return setFailure("monthly");
     setWorking(true);
     setFailure(null);
-    const { error } = await spendPoints(getSupabaseBrowserClient(), shop.id, asked);
+    const { error } = await spendPoints(getSupabaseBrowserClient(), shop.id, asked, wallet);
     setWorking(false);
     if (error) return setFailure(claimErrorKey(error));
     setSent(true);
@@ -280,17 +301,17 @@ function SpendForm({ left, pointsPerCad, onSent }: { left: number; pointsPerCad:
   }
 
   return (
-    <section className={cardClass} aria-labelledby="spend-title">
-      <h2 id="spend-title" className={headingClass}>{t("title")}</h2>
+    <section className={cardClass} aria-labelledby={`spend-title-${wallet}`}>
+      <h2 id={`spend-title-${wallet}`} className={headingClass}>{t("title")}</h2>
       <p className="mt-1 text-sm text-muted-foreground">{t("intro", { left: format.number(left), value: cad(left) })}</p>
       <form onSubmit={submit} noValidate className="mt-4 grid gap-4">
         <div className="grid gap-1.5">
-          <Label htmlFor="spend-shop">{t("shop")}</Label>
-          <ShopPicker id="spend-shop" value={shop} onChange={setShop} />
+          <Label htmlFor={`spend-shop-${wallet}`}>{t("shop")}</Label>
+          <ShopPicker id={`spend-shop-${wallet}`} value={shop} onChange={setShop} />
         </div>
         <div className="grid max-w-xs gap-1.5">
-          <Label htmlFor="spend-points">{t("points")}</Label>
-          <Input id="spend-points" inputMode="numeric" value={points} onChange={(event) => setPoints(event.target.value)} className="h-11 text-base md:text-sm" />
+          <Label htmlFor={`spend-points-${wallet}`}>{t("points")}</Label>
+          <Input id={`spend-points-${wallet}`} inputMode="numeric" value={points} onChange={(event) => setPoints(event.target.value)} className="h-11 text-base md:text-sm" />
           <p className="text-xs text-muted-foreground">{asked ? t("worth", { value: cad(asked) }) : t("pointsHint", { left: format.number(left) })}</p>
         </div>
         {failure && <Notice kind="error">{tErrors(failure, { minimum: "", left: format.number(left) })}</Notice>}
@@ -346,7 +367,10 @@ function SpendList({ refresh, onChanged }: { refresh: number; onChanged: () => v
             <li key={use.id}>
               <article aria-label={t("useAt", { shop: use.shop_name })} className="grid gap-1 rounded-2xl border border-border p-3 text-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-semibold">{use.shop_name}</span>
+                  <span className="font-semibold">
+                    {use.shop_name}
+                    {use.wallet === "bonus" && <span className="ml-2 text-xs font-medium text-muted-foreground">{t("bonusPoints")}</span>}
+                  </span>
                   <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", SPEND_TONE[use.status])}>
                     {use.status === "confirmed" && use.settled ? t("settled") : t(`status.${use.status}`)}
                   </span>
@@ -399,7 +423,7 @@ export function BuyerRewards() {
   }, [user, refresh]);
 
   if (user === undefined || (user && info === undefined)) return <Skeleton className="h-64 rounded-3xl" />;
-  if (!user || !info?.member) {
+  if (!user || !(info?.member || info?.has_bonus)) {
     return (
       <div className={cn(cardClass, "mx-auto max-w-lg text-center")}>
         <p className="text-sm text-muted-foreground">{t("notMember")}</p>
@@ -409,16 +433,20 @@ export function BuyerRewards() {
   return (
     <div className="grid items-start gap-4 lg:grid-cols-2">
       <div className="grid gap-4">
+        {info.has_bonus && <BonusCard balance={info.bonus_balance} pointsPerCad={info.points_per_cad} />}
+        {info.enabled && info.has_bonus && info.bonus_spend_left > 0 && (
+          <SpendForm wallet="bonus" left={info.bonus_spend_left} pointsPerCad={info.points_per_cad} onSent={bump} />
+        )}
         <RewardsCard refresh={refresh} />
-        {info.enabled && !info.welcome_locked && info.spend_left > 0 && (
+        {info.enabled && info.member && !info.welcome_locked && info.spend_left > 0 && (
           <SpendForm left={info.spend_left} pointsPerCad={info.points_per_cad} onSent={bump} />
         )}
-        {info.enabled && !info.welcome_locked && info.spend_left === 0 && <Notice kind="info">{t("spend.noneLeft")}</Notice>}
-        {info.enabled ? <ClaimForm minimum={info.min_sale_cad} onClaimed={bump} /> : null}
+        {info.enabled && info.member && !info.welcome_locked && info.spend_left === 0 && <Notice kind="info">{t("spend.noneLeft")}</Notice>}
+        {info.enabled && info.member ? <ClaimForm minimum={info.min_sale_cad} onClaimed={bump} /> : null}
       </div>
       <div className="grid gap-4">
         <SpendList refresh={refresh} onChanged={bump} />
-        <ClaimList refresh={refresh} />
+        {info.member && <ClaimList refresh={refresh} />}
       </div>
     </div>
   );

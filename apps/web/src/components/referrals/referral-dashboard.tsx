@@ -4,6 +4,7 @@ import type { User } from "@supabase/supabase-js";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { cardClass, headingClass, Notice, primaryButton, StatusPill } from "@/components/account/account-dashboard";
+import { MarketerBonus } from "@/components/referrals/marketer-bonus";
 import { ReferralQr } from "@/components/referrals/referral-qr";
 import { Link } from "@/i18n/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -172,6 +173,7 @@ export function ReferralDashboard() {
   return (
     <div className="grid gap-4">
       <p className="text-sm text-muted-foreground">{t("howItWorks")}</p>
+      <MarketerBonus />
       {programmes!.map((programme) => <Programme key={programme.code_id} programme={programme} />)}
     </div>
   );

@@ -64,6 +64,8 @@ export interface MySpend {
   settled: boolean;
   created_at: string;
   total: number;
+  /** "bonus" for a marketer's referral bonus points (Q-82). */
+  wallet?: "buyer" | "bonus";
 }
 
 export interface ShopSpend {
@@ -137,8 +139,8 @@ export const listFlaggedClaims = (supabase: SupabaseClient, page: number) =>
 export const reviewClaim = (supabase: SupabaseClient, claimId: string, approve: boolean, reason?: string) =>
   supabase.rpc("admin_review_reward_claim", { p_claim: claimId, p_approve: approve, p_reason: reason ?? null });
 
-export const spendPoints = (supabase: SupabaseClient, sellerId: string, points: number) =>
-  supabase.rpc("spend_reward_points", { p_seller: sellerId, p_points: points });
+export const spendPoints = (supabase: SupabaseClient, sellerId: string, points: number, wallet: "buyer" | "bonus" = "buyer") =>
+  supabase.rpc("spend_reward_points", { p_seller: sellerId, p_points: points, p_wallet: wallet });
 export const cancelSpend = (supabase: SupabaseClient, spendId: string) => supabase.rpc("cancel_reward_spend", { p_spend: spendId });
 export const listMySpends = (supabase: SupabaseClient, page: number) =>
   supabase.rpc("my_reward_spends", { p_limit: CLAIMS_PAGE_SIZE, p_offset: (page - 1) * CLAIMS_PAGE_SIZE });
