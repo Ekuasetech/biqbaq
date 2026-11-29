@@ -628,6 +628,10 @@
       "reviews": {
         "title": "Reviews",
         "description": "Ask buyers for reviews, and see what they said."
+      },
+      "points": {
+        "title": "Points claims",
+        "description": "Confirm buyers' purchases for reward points."
       }
     },
     "productPages": "Product pages",
@@ -795,7 +799,7 @@
       },
       "rewards": {
         "title": "Reward points",
-        "help": "Welcome points for new buyers (PRD §13A). Switch it on to set the figures. Turning it off stops new welcome points; points already given are kept."
+        "help": "Welcome points for new buyers (PRD §13A). Switch it on to set the figures. Turning it off stops new welcome points; points already given are kept. Points apply to groceries only: buyers claim them from verified Food & groceries shops."
       }
     },
     "items": {
@@ -961,7 +965,15 @@
       },
       "rewardsRepeat": {
         "label": "Repeat points",
-        "help": "On lets a buyer earn points again after using up their points. Off means that once a buyer's balance reaches 0 by spending, further purchases earn none. Applies once earning from purchases starts (stage 2)."
+        "help": "On lets a buyer earn points again after using up their points. Off means that once a buyer's balance reaches 0 by spending, further purchases earn none."
+      },
+      "rewardsMinSale": {
+        "label": "Minimum sale (CA$)",
+        "help": "The smallest purchase, in Canadian dollars, a buyer can claim points for."
+      },
+      "rewardsPerSale": {
+        "label": "Points per sale",
+        "help": "Points each confirmed sale earns, after the buyer's 3 qualifying purchases."
       }
     },
     "history": {
@@ -1101,7 +1113,13 @@
       "shop_review_hide": "Hid a shop review",
       "shop_review_restore": "Showed a shop review again",
       "blog_email": "Emailed a blog post to Biqbaq's list",
-      "rewards_welcome": "Gave a new buyer welcome points"
+      "rewards_welcome": "Gave a new buyer welcome points",
+      "rewards_claim": "Claimed reward points for a purchase",
+      "rewards_confirm": "Confirmed a purchase for reward points",
+      "rewards_decline": "Declined a reward points claim",
+      "rewards_flag": "A points claim was flagged for review",
+      "rewards_approve": "Approved a flagged points claim",
+      "rewards_reject": "Rejected a flagged points claim"
     }
   },
   "moderation": {
@@ -1966,7 +1984,11 @@
       "order_refunded": "You've been refunded for {product}.",
       "order_fulfilled": "Your order for {product} was delivered.",
       "order_disputed": "A payment for {product} was disputed. Respond in your Stripe dashboard.",
-      "shop_review_received": "{shop} has a new review from a buyer you invited."
+      "shop_review_received": "{shop} has a new review from a buyer you invited.",
+      "reward_claim_received": "A buyer claimed reward points for a purchase from {shop}.",
+      "reward_claim_confirmed": "{shop} confirmed your purchase.",
+      "reward_claim_declined": "{shop} declined your points claim.",
+      "reward_claim_rejected": "Biqbaq didn't approve your points claim for {shop}."
     }
   },
   "referrals": {
@@ -2332,7 +2354,9 @@
       "siteImages": "Site images",
       "testimonials": "What customers say",
       "about": "About us",
-      "emailTemplates": "Email templates"
+      "emailTemplates": "Email templates",
+      "rewards": "Reward points",
+      "rewardsReview": "Reward points"
     },
     "overview": {
       "today": "Today",
@@ -2773,7 +2797,11 @@
       "message_to_buyer": "New message (to buyer)",
       "enquiry": "Product enquiry (to seller)",
       "shop_review_received": "New shop review (to seller)",
-      "blog_post": "New blog post (to Biqbaq's list)"
+      "blog_post": "New blog post (to Biqbaq's list)",
+      "reward_claim_received": "Points claim received (shop)",
+      "reward_claim_confirmed": "Points claim confirmed",
+      "reward_claim_declined": "Points claim declined",
+      "reward_claim_rejected": "Points claim not approved"
     },
     "edited": "Edited",
     "language": "Language",
@@ -2994,10 +3022,10 @@
     "eyebrow": "Biqbaq Rewards",
     "title": "Sign up and get <points></points> welcome points",
     "worth": "Worth {value}",
-    "body": "Spend them with verified sellers on Biqbaq. No card needed, and your points grow every time you buy from verified sellers.",
+    "body": "Spend them on groceries from verified grocery shops on Biqbaq. No card needed, and your points grow every time you buy from verified sellers.",
     "cta": "Sign up free",
     "browse": "Browse products",
-    "terms": "Welcome points unlock after {count} qualifying purchases over {minimum} from different verified sellers, and once you have earned {toUnlock} more points from purchases the sellers confirm. Points can only be spent with verified sellers, up to half your balance a month. Points don't expire.",
+    "terms": "Welcome points unlock after {count} qualifying purchases over {minimum} from different verified grocery sellers, and once you have earned {toUnlock} more points from purchases the sellers confirm. Points can only be spent on groceries with verified grocery sellers, up to half your balance a month. Points don't expire.",
     "conditions": "Conditions apply. Only for the first {number} sign-ups."
   },
   "rewards": {
@@ -3006,8 +3034,141 @@
     "balance": "{points} points",
     "worth": "worth {value}",
     "locked": "Your {welcome} welcome points are locked. Earn {toUnlock} more points from purchases verified sellers confirm to unlock them.",
-    "unlocked": "Your {welcome} welcome points are unlocked. Spend them with verified sellers.",
+    "unlocked": "Your {welcome} welcome points are unlocked. Spend them on groceries with verified grocery shops.",
     "progressLabel": "Progress towards unlocking your welcome points",
-    "progress": "{earned} of {needed} points earned"
+    "progress": "{earned} of {needed} points earned",
+    "pageTitle": "Reward points",
+    "notMember": "Reward points are for buyers who received welcome points when they signed up.",
+    "waiting": "+{points} points waiting: they count 7 days after the shop confirms.",
+    "qualifying": "Qualifying purchases: {done} of {needed}. Purchases start earning points after these.",
+    "openPage": "Claim points and see your history",
+    "claim": {
+      "title": "Claim points for a purchase",
+      "intro": "Bought groceries for {minimum} or more from a verified grocery shop? Claim your points here. The shop confirms the purchase, then Biqbaq works out your points.",
+      "shop": "Verified grocery shop",
+      "shopPlaceholder": "Type the shop's name",
+      "shopResults": "Matching verified grocery shops",
+      "noShops": "No verified grocery shop has that name.",
+      "changeShop": "Change",
+      "amount": "Amount paid (CA$)",
+      "amountHint": "At least {minimum}.",
+      "date": "Date of purchase",
+      "submit": "Claim points",
+      "sending": "Sending…",
+      "sent": "Your claim has been sent to the shop to confirm."
+    },
+    "errors": {
+      "shopRequired": "Choose the verified grocery shop you bought from.",
+      "amount": "Enter the amount you paid, at least {minimum}.",
+      "date": "Choose the date of the purchase, within the last 90 days.",
+      "off": "Reward points are paused, so claims can't be made right now.",
+      "notMember": "Reward points are for buyers who received welcome points.",
+      "notVerified": "That shop isn't verified, so it can't give points.",
+      "tooMany": "You have 10 claims waiting for shops. Wait for some to be answered first.",
+      "reasonRequired": "Enter a reason.",
+      "decided": "This claim has already been answered. Showing the latest.",
+      "notAllowed": "You don't have permission to do this.",
+      "generic": "That didn't work. Please try again.",
+      "notGrocery": "Points apply to groceries only, and that shop doesn't sell Food & groceries."
+    },
+    "history": {
+      "title": "Your claims",
+      "empty": "You haven't claimed points yet.",
+      "loadFailed": "Your claims couldn't be loaded. Please refresh the page.",
+      "claimFor": "Claim for {shop}",
+      "status": {
+        "pending": "Waiting for the shop",
+        "flagged": "Being checked by Biqbaq",
+        "confirmed": "Confirmed",
+        "declined": "Declined",
+        "rejected": "Not approved"
+      },
+      "statusHelp": {
+        "pending": "The shop hasn't answered yet.",
+        "flagged": "The shop confirmed it. Biqbaq checks purchases made soon after signing up before they count.",
+        "declined": "The shop declined it.",
+        "rejected": "Biqbaq didn't approve it."
+      },
+      "why": "Reason: {reason}",
+      "qualified": "A qualifying purchase: it counts towards the 3 you need before purchases earn points.",
+      "earned": "Earned {points} points.",
+      "earnedWaiting": "Earned {points} points, counting from {date}.",
+      "noPoints": {
+        "same_shop": "No points: your 3 qualifying purchases must come from 3 different shops.",
+        "seller_limit": "No points: one shop can give you points for 3 purchases a month.",
+        "max_balance": "No points: you already have the most points you can hold.",
+        "used_up": "No points: you've used up your points, and Biqbaq isn't giving points again for now.",
+        "programme_off": "No points: reward points were paused.",
+        "shop_not_verified": "No points: the shop is no longer verified.",
+        "other": "No points for this purchase.",
+        "not_grocery": "No points: points apply to groceries only."
+      },
+      "pagination": "Pages of claims",
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {page} of {pages}"
+    }
+  },
+  "shopPoints": {
+    "title": "Points claims",
+    "intro": "Buyers with reward points claim them for purchases from your shop. Confirm only purchases that really happened; Biqbaq works out the points. Declining needs a reason, which the buyer sees.",
+    "filterLabel": "Show claims",
+    "filters": {
+      "pending": "Waiting",
+      "all": "All"
+    },
+    "aBuyer": "A buyer",
+    "claimFrom": "Claim from {buyer}",
+    "bought": "Bought {date}",
+    "status": {
+      "pending": "Waiting for you",
+      "flagged": "Confirmed, being checked by Biqbaq",
+      "confirmed": "Confirmed",
+      "declined": "Declined",
+      "rejected": "Not approved by Biqbaq"
+    },
+    "why": "Reason: {reason}",
+    "confirm": "Confirm purchase",
+    "decline": "Decline",
+    "reasonLabel": "Why are you declining?",
+    "reasonHint": "The buyer sees this.",
+    "confirmDecline": "Decline claim",
+    "cancel": "Cancel",
+    "decided": {
+      "confirmed": "Confirmed. The buyer has been told.",
+      "flagged": "Confirmed. As the buyer signed up very recently, Biqbaq will check it before it counts.",
+      "declined": "Declined. The buyer has been told why."
+    },
+    "emptyPending": "No claims are waiting for you.",
+    "empty": "No claims yet.",
+    "loadFailed": "Claims couldn't be loaded. Please refresh the page.",
+    "pagination": "Pages of claims",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {page} of {pages}"
+  },
+  "rewardsReview": {
+    "title": "Reward points",
+    "flaggedTitle": "Purchases to check",
+    "flaggedIntro": "Shops confirmed these purchases within 24 hours of the buyer signing up. Approve those that look genuine; reject the others with a reason the buyer sees.",
+    "claimBy": "Claim by {buyer}",
+    "details": "From {shop}, bought {bought}",
+    "timing": "Buyer joined {joined}, shop confirmed {confirmed}",
+    "approve": "Approve",
+    "reject": "Reject",
+    "reasonLabel": "Why are you rejecting it?",
+    "reasonHint": "The buyer sees this.",
+    "confirmReject": "Reject claim",
+    "cancel": "Cancel",
+    "done": {
+      "approved": "Approved. The purchase now counts.",
+      "rejected": "Rejected. The buyer has been told why."
+    },
+    "empty": "Nothing to check.",
+    "loadFailed": "Claims couldn't be loaded. Please refresh the page.",
+    "pagination": "Pages of claims",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {page} of {pages}"
   }
 }

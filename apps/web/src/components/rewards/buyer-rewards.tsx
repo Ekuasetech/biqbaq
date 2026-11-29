@@ -1,0 +1,266 @@
+"use client";
+
+import { Search } from "lucide-react";
+import { useFormatter, useTranslations } from "next-intl";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { cardClass, headingClass, Notice, primaryButton } from "@/components/account/account-dashboard";
+import { RewardsCard } from "@/components/account/rewards-card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { useSessionUser } from "@/lib/supabase/use-session-user";
+import { useLiveSearch } from "@/lib/use-live-search";
+import { cn } from "@/lib/utils";
+import { claimErrorKey, claimPoints, CLAIMS_PAGE_SIZE, listMyClaims, parseCad, todayInToronto, type MyClaim } from "@/modules/rewards/claims";
+
+const secondaryButton =
+  "inline-flex h-10 items-center justify-center rounded-lg border border-border px-4 text-sm font-semibold hover:bg-muted disabled:opacity-60";
+
+const STATUS_TONE: Record<MyClaim["status"], string> = {
+  pending: "bg-amber-100 text-amber-950",
+  flagged: "bg-amber-100 text-amber-950",
+  confirmed: "bg-emerald-100 text-emerald-900",
+  declined: "bg-red-100 text-red-900",
+  rejected: "bg-red-100 text-red-900",
+};
+
+interface ShopChoice {
+  id: string;
+  name: string;
+  city: string;
+}
+
+/** Picks a verified shop by name, filtering as the buyer types. */
+function ShopPicker({ value, onChange }: { value: ShopChoice | null; onChange: (shop: ShopChoice | null) => void }) {
+  const t = useTranslations("rewards.claim");
+  const [typed, setTyped] = useState("");
+  const [search, setSearch] = useState("");
+  const [shops, setShops] = useState<ShopChoice[]>([]);
+  useLiveSearch(typed, setSearch);
+
+  useEffect(() => {
+    const term = search.trim().replace(/[%_,()]/g, " ");
+    if (!term) return;
+    let current = true;
+    void getSupabaseBrowserClient()
+      .from("public_sellers")
+      .select("id, name, city")
+      .eq("verified", true)
+      // Points apply to groceries only (owner, 2026-11-28); the database checks it too.
+      .eq("category", "food")
+      .ilike("name", `%${term}%`)
+      .order("name")
+      .limit(8)
+      .then(({ data }) => current && setShops((data ?? []) as ShopChoice[]));
+    return () => {
+      current = false;
+    };
+  }, [search]);
+
+  if (value) {
+    return (
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border p-3 text-sm">
+        <span className="font-semibold">{value.name}</span>
+        <span className="text-muted-foreground">{value.city}</span>
+        <button type="button" onClick={() => onChange(null)} className="ml-auto text-sm font-semibold underline underline-offset-4">{t("changeShop")}</button>
+      </div>
+    );
+  }
+  return (
+    <div className="grid gap-2">
+      <div className="relative">
+        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+        <Input id="claim-shop" type="search" value={typed} onChange={(event) => setTyped(event.target.value)} placeholder={t("shopPlaceholder")} className="h-11 pl-9 text-base md:text-sm" />
+      </div>
+      {search.trim() && (
+        shops.length === 0 ? (
+          <p className="text-sm text-muted-foreground">{t("noShops")}</p>
+        ) : (
+          <ul aria-label={t("shopResults")} className="grid gap-1">
+            {shops.map((shop) => (
+              <li key={shop.id}>
+                <button type="button" onClick={() => onChange(shop)} className="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm hover:bg-muted">
+                  <span className="font-semibold">{shop.name}</span>
+                  <span className="text-muted-foreground">{shop.city}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )
+      )}
+    </div>
+  );
+}
+
+function ClaimForm({ minimum, onClaimed }: { minimum: number; onClaimed: () => void }) {
+  const t = useTranslations("rewards.claim");
+  const tErrors = useTranslations("rewards.errors");
+  const format = useFormatter();
+  const [shop, setShop] = useState<ShopChoice | null>(null);
+  const [amount, setAmount] = useState("");
+  const [date, setDate] = useState(todayInToronto);
+  const [working, setWorking] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
+  const [sent, setSent] = useState(false);
+  const minimumText = format.number(minimum, { style: "currency", currency: "CAD", maximumFractionDigits: 0 });
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    setSent(false);
+    if (!shop) return setFailure("shopRequired");
+    const cents = parseCad(amount);
+    if (cents === null || cents < minimum * 100) return setFailure("amount");
+    if (!date || date > todayInToronto()) return setFailure("date");
+    setWorking(true);
+    setFailure(null);
+    const { error } = await claimPoints(getSupabaseBrowserClient(), shop.id, cents, date);
+    setWorking(false);
+    if (error) return setFailure(claimErrorKey(error));
+    setSent(true);
+    setShop(null);
+    setAmount("");
+    onClaimed();
+  }
+
+  return (
+    <section className={cardClass} aria-labelledby="claim-title">
+      <h2 id="claim-title" className={headingClass}>{t("title")}</h2>
+      <p className="mt-1 text-sm text-muted-foreground">{t("intro", { minimum: minimumText })}</p>
+      <form onSubmit={submit} noValidate className="mt-4 grid gap-4">
+        <div className="grid gap-1.5">
+          <Label htmlFor="claim-shop">{t("shop")}</Label>
+          <ShopPicker value={shop} onChange={setShop} />
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-1.5">
+            <Label htmlFor="claim-amount">{t("amount")}</Label>
+            <Input id="claim-amount" inputMode="decimal" value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="50.00" className="h-11 text-base md:text-sm" />
+            <p className="text-xs text-muted-foreground">{t("amountHint", { minimum: minimumText })}</p>
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="claim-date">{t("date")}</Label>
+            <Input id="claim-date" type="date" max={todayInToronto()} value={date} onChange={(event) => setDate(event.target.value)} className="h-11 text-base md:text-sm" />
+          </div>
+        </div>
+        {failure && <Notice kind="error">{tErrors(failure, { minimum: minimumText })}</Notice>}
+        {sent && <Notice kind="info">{t("sent")}</Notice>}
+        <button type="submit" disabled={working} className={cn(primaryButton, "w-fit")}>{working ? t("sending") : t("submit")}</button>
+      </form>
+    </section>
+  );
+}
+
+function ClaimList({ refresh }: { refresh: number }) {
+  const t = useTranslations("rewards.history");
+  const format = useFormatter();
+  const [rows, setRows] = useState<MyClaim[] | null>(null);
+  const [page, setPage] = useState(1);
+  const [failed, setFailed] = useState(false);
+  // When the list was loaded, to tell whether points are still waiting.
+  const [loadedAt, setLoadedAt] = useState<number | null>(null);
+
+  const load = useCallback(async () => {
+    const { data, error } = await listMyClaims(getSupabaseBrowserClient(), page);
+    setFailed(Boolean(error));
+    if (!error) {
+      setRows(data as MyClaim[]);
+      setLoadedAt(Date.now());
+    }
+  }, [page]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => void load(), 0);
+    return () => clearTimeout(timer);
+  }, [load, refresh]);
+
+  const total = rows?.[0]?.total ?? 0;
+  const pages = Math.max(1, Math.ceil(total / CLAIMS_PAGE_SIZE));
+  const money = (minor: number) => format.number(minor / 100, { style: "currency", currency: "CAD" });
+
+  function result(claim: MyClaim) {
+    if (claim.status !== "confirmed") return claim.reason ? t("why", { reason: claim.reason }) : t(`statusHelp.${claim.status}`);
+    if (claim.outcome === "qualifying") return t("qualified");
+    if (claim.outcome === "earning") {
+      const waiting = claim.available_at && loadedAt !== null && new Date(claim.available_at).getTime() > loadedAt;
+      return waiting
+        ? t("earnedWaiting", { points: format.number(claim.points), date: format.dateTime(new Date(claim.available_at!), { dateStyle: "medium" }) })
+        : t("earned", { points: format.number(claim.points) });
+    }
+    return t(`noPoints.${claim.outcome_reason ?? "other"}`);
+  }
+
+  return (
+    <section className={cardClass} aria-labelledby="claims-title">
+      <h2 id="claims-title" className={headingClass}>{t("title")}</h2>
+      {failed && <div className="mt-3"><Notice kind="error">{t("loadFailed")}</Notice></div>}
+      {!rows && !failed && <Skeleton className="mt-3 h-24 rounded-2xl" />}
+      {rows?.length === 0 && <p className="mt-3 text-sm text-muted-foreground">{t("empty")}</p>}
+      {rows && rows.length > 0 && (
+        <ul className="mt-3 grid gap-2">
+          {rows.map((claim) => (
+            <li key={claim.id}>
+              <article aria-label={t("claimFor", { shop: claim.shop_name })} className="grid gap-1 rounded-2xl border border-border p-3 text-sm">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-semibold">{claim.shop_name}</span>
+                  <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", STATUS_TONE[claim.status])}>{t(`status.${claim.status}`)}</span>
+                </div>
+                <p className="text-muted-foreground">
+                  {money(claim.amount_minor)} · {format.dateTime(new Date(`${claim.purchased_on}T12:00:00`), { dateStyle: "medium" })}
+                </p>
+                <p className="break-words">{result(claim)}</p>
+              </article>
+            </li>
+          ))}
+        </ul>
+      )}
+      {pages > 1 && (
+        <nav aria-label={t("pagination")} className="mt-3 flex items-center justify-center gap-3">
+          <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)} className={secondaryButton}>{t("previous")}</button>
+          <span className="text-sm">{t("page", { page, pages })}</span>
+          <button type="button" disabled={page >= pages} onClick={() => setPage(page + 1)} className={secondaryButton}>{t("next")}</button>
+        </nav>
+      )}
+    </section>
+  );
+}
+
+/**
+ * The buyer's Reward points page (PRD §13A, Q-79): their points, a form to claim points for a
+ * purchase from a verified shop, and what became of each claim.
+ */
+export function BuyerRewards() {
+  const t = useTranslations("rewards");
+  const user = useSessionUser();
+  const [info, setInfo] = useState<{ member: boolean; enabled: boolean; min_sale_cad: number } | null | undefined>(undefined);
+  const [refresh, setRefresh] = useState(0);
+
+  useEffect(() => {
+    if (!user) return;
+    let current = true;
+    void getSupabaseBrowserClient()
+      .rpc("my_rewards")
+      .then(({ data, error }) => current && setInfo(error ? null : (data as { member: boolean; enabled: boolean; min_sale_cad: number })));
+    return () => {
+      current = false;
+    };
+  }, [user]);
+
+  if (user === undefined || (user && info === undefined)) return <Skeleton className="h-64 rounded-3xl" />;
+  if (!user || !info?.member) {
+    return (
+      <div className={cn(cardClass, "mx-auto max-w-lg text-center")}>
+        <p className="text-sm text-muted-foreground">{t("notMember")}</p>
+      </div>
+    );
+  }
+  return (
+    <div className="grid items-start gap-4 lg:grid-cols-2">
+      <div className="grid gap-4">
+        <RewardsCard refresh={refresh} />
+        {info.enabled ? <ClaimForm minimum={info.min_sale_cad} onClaimed={() => setRefresh((value) => value + 1)} /> : null}
+      </div>
+      <ClaimList refresh={refresh} />
+    </div>
+  );
+}

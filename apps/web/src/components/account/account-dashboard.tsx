@@ -425,7 +425,7 @@ export function AccountDashboard() {
       <div className="grid gap-4">
         <ProfileCard user={user} data={data} onSaved={reload} />
         <RolesCard roles={data.roles} />
-        <RewardsCard />
+        <RewardsCard link />
       </div>
       <div className="grid gap-4">
         {data.accountStatus === "active" ? (

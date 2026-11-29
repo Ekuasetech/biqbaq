@@ -64,6 +64,11 @@ insert into auth.users (id, email, email_confirmed_at) values ('00000000-0000-40
 select is((select welcome_points from reward_members where user_id = '00000000-0000-4000-8000-0000000e9006'), 1000, 'welcome points are capped at the maximum balance');
 update platform_settings set value = '6000' where key = 'rewards.max_points';
 
+-- A member's account is deleted: the next buyer still gets a place (numbered after the highest).
+delete from auth.users where id = '00000000-0000-4000-8000-0000000e9004';
+insert into auth.users (id, email, email_confirmed_at) values ('00000000-0000-4000-8000-0000000e9008', 'rp-f@example.com', now());
+select isnt((select place from reward_members where user_id = '00000000-0000-4000-8000-0000000e9008'), null, 'after a member leaves, the next buyer still gets a place');
+
 -- Switched off: no new welcome points, and the front page offer is withdrawn.
 update platform_settings set value = 'false' where key = 'rewards.enabled';
 insert into auth.users (id, email, email_confirmed_at) values ('00000000-0000-4000-8000-0000000e9007', 'rp-e@example.com', now());

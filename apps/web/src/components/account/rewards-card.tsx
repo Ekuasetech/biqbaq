@@ -4,6 +4,7 @@ import { Gift, Lock, LockOpen } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { cardClass, headingClass } from "@/components/account/account-dashboard";
+import { Link } from "@/i18n/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { QUALIFYING_MINIMUM_CAD, QUALIFYING_PURCHASES } from "@/modules/rewards/rules";
 
@@ -17,6 +18,9 @@ interface MyRewards {
   welcome_locked: boolean;
   max_points: number;
   points_per_cad: number;
+  waiting?: number;
+  qualifying_done?: number;
+  qualifying_needed?: number;
 }
 
 /**
@@ -24,7 +28,7 @@ interface MyRewards {
  * points are unlocked. Shown only to buyers who received welcome points. The database works
  * out every figure.
  */
-export function RewardsCard() {
+export function RewardsCard({ link = false, refresh = 0 }: { link?: boolean; refresh?: number }) {
   const t = useTranslations("rewards");
   const tTerms = useTranslations("rewardsBanner");
   const format = useFormatter();
@@ -38,7 +42,7 @@ export function RewardsCard() {
     return () => {
       current = false;
     };
-  }, []);
+  }, [refresh]);
 
   if (!rewards?.member) return null;
   const cad = (points: number) =>
@@ -58,6 +62,14 @@ export function RewardsCard() {
         {t("balance", { points: format.number(rewards.balance) })}
         <span className="ml-2 text-base font-semibold text-muted-foreground">{t("worth", { value: cad(rewards.balance) })}</span>
       </p>
+      {(rewards.waiting ?? 0) > 0 && (
+        <p className="mt-1 text-sm text-muted-foreground">{t("waiting", { points: format.number(rewards.waiting ?? 0) })}</p>
+      )}
+      {rewards.qualifying_needed !== undefined && (rewards.qualifying_done ?? 0) < rewards.qualifying_needed && (
+        <p className="mt-3 text-sm font-medium">
+          {t("qualifying", { done: rewards.qualifying_done ?? 0, needed: rewards.qualifying_needed })}
+        </p>
+      )}
       <div className="mt-4 flex items-start gap-2 rounded-2xl bg-muted/60 p-3 text-sm">
         {rewards.welcome_locked ? <Lock className="mt-0.5 size-4 shrink-0" aria-hidden /> : <LockOpen className="mt-0.5 size-4 shrink-0" aria-hidden />}
         <p>
@@ -91,6 +103,11 @@ export function RewardsCard() {
           toUnlock: format.number(Math.max(rewards.max_points - rewards.welcome_points, 0)),
         })}
       </p>
+      {link && (
+        <Link href="/account/rewards" prefetch={false} className="mt-3 inline-block text-sm font-semibold underline underline-offset-4">
+          {t("openPage")}
+        </Link>
+      )}
     </section>
   );
 }

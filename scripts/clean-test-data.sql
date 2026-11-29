@@ -27,6 +27,10 @@ delete from public.products where seller_id in (select id from ts);
 delete from public.seller_private where seller_id in (select id from ts);
 delete from public.sellers where id in (select id from ts);
 delete from public.user_role_permissions where user_role_id in (select id from public.user_roles where user_id in (select id from t));
+-- Reward points (PRD §13A): claims to or from the test accounts and shops, then their points.
+delete from public.reward_ledger where user_id in (select id from t) or claim_id in (select id from public.reward_claims where buyer_id in (select id from t) or seller_id in (select id from ts));
+delete from public.reward_claims where buyer_id in (select id from t) or seller_id in (select id from ts);
+delete from public.reward_members where user_id in (select id from t);
 delete from public.user_roles where user_id in (select id from t);
 delete from public.background_jobs where user_id in (select id from t) or idempotency_key in (select 'application:'||a.id||':received:'||b.user_id from public.role_applications a cross join public.user_roles b where a.applicant_id in (select id from t) and b.role_key='super_admin');
 delete from public.seller_staff_permissions where membership_id in (select id from public.seller_staff_memberships where user_id in (select id from t) or seller_id in (select id from ts));

@@ -344,6 +344,67 @@ const TEMPLATES: Record<string, Record<EmailLocale, Build>> = {
       path: "/account/orders",
     }),
   },
+  // Reward points claims (PRD §13A, Q-79). "x" is the shop's name.
+  reward_claim_received: {
+    en: (x) => ({
+      subject: "A buyer claimed reward points",
+      body: `A buyer says they bought from ${x} and has claimed reward points for it. Please confirm the purchase if it happened, or decline it with a reason.`,
+      action: "See points claims",
+      path: "/account/shop/points",
+    }),
+    fr: (x) => ({
+      subject: "Un acheteur a demandé des points de récompense",
+      body: `Un acheteur indique avoir acheté chez ${x} et demande des points de récompense pour cet achat. Veuillez confirmer l'achat s'il a eu lieu, ou le refuser en donnant un motif.`,
+      action: "Voir les demandes de points",
+      path: "/account/shop/points",
+    }),
+  },
+  reward_claim_confirmed: {
+    en: (x) => ({
+      subject: "Your purchase was confirmed",
+      body: `${x} confirmed your purchase. See what it counted for on your Reward points page.`,
+      action: "See your points",
+      path: "/account/rewards",
+    }),
+    fr: (x) => ({
+      subject: "Votre achat a été confirmé",
+      body: `${x} a confirmé votre achat. Voyez ce qu'il vous a rapporté sur votre page Points de récompense.`,
+      action: "Voir vos points",
+      path: "/account/rewards",
+    }),
+  },
+  reward_claim_declined: {
+    en: (x) => ({
+      subject: "Your points claim was declined",
+      body: `${x} declined your claim for reward points.`,
+      reason: "Reason",
+      action: "See your points",
+      path: "/account/rewards",
+    }),
+    fr: (x) => ({
+      subject: "Votre demande de points a été refusée",
+      body: `${x} a refusé votre demande de points de récompense.`,
+      reason: "Motif",
+      action: "Voir vos points",
+      path: "/account/rewards",
+    }),
+  },
+  reward_claim_rejected: {
+    en: (x) => ({
+      subject: "Your points claim was not approved",
+      body: `Biqbaq reviewed your claim for a purchase from ${x} and did not approve it, so it earns no points.`,
+      reason: "Reason",
+      action: "See your points",
+      path: "/account/rewards",
+    }),
+    fr: (x) => ({
+      subject: "Votre demande de points n'a pas été approuvée",
+      body: `Biqbaq a examiné votre demande pour un achat chez ${x} et ne l'a pas approuvée : elle ne rapporte aucun point.`,
+      reason: "Motif",
+      action: "Voir vos points",
+      path: "/account/rewards",
+    }),
+  },
   order_disputed: {
     en: (x) => ({
       subject: "A payment was disputed",
@@ -595,6 +656,10 @@ const PLACEHOLDER: Record<string, "role" | "shop" | "product"> = {
   order_refunded: "product",
   order_fulfilled: "product",
   order_disputed: "product",
+  reward_claim_received: "shop",
+  reward_claim_confirmed: "shop",
+  reward_claim_declined: "shop",
+  reward_claim_rejected: "shop",
 };
 
 export const NOTIFICATION_TEMPLATES = Object.keys(TEMPLATES);

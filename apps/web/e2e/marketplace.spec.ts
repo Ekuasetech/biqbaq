@@ -110,7 +110,9 @@ test.describe("public marketplace", () => {
     await page.goto("/");
     const headings = await page.getByRole("heading", { level: 2 }).allTextContents();
     const newProducts = headings.findIndex((h) => h.includes("New on Biqbaq"));
-    expect(headings[newProducts + 1]).toContain("Cargo cars going to Nigeria");
+    // The phone section sits between them (owner's request, 2026-11-28).
+    expect(headings[newProducts + 1]).toContain("Get Biqbaq on your phone");
+    expect(headings[newProducts + 2]).toContain("Cargo cars going to Nigeria");
     const section = page.getByRole("region", { name: "Cargo cars going to Nigeria" });
     await expect(section.getByRole("article")).toHaveCount(4);
     // Only verified dealers' cars are public (Q-05).
@@ -4070,8 +4072,64 @@ test.describe("public marketplace", () => {
             await expect(card).toContainText("3,000 points", { timeout: 15000 });
             await expect(card).toContainText("worth CA$30.00");
             await expect(card).toContainText("Your 3,000 welcome points are locked. Earn 3,000 more points");
-            await expect(card).toContainText("Welcome points unlock after 3 qualifying purchases over CA$50 from different verified sellers, and once you have earned 3,000 more points from purchases the sellers confirm. Points can only be spent with verified sellers, up to half your balance a month. Points don't expire.");
+            await expect(card).toContainText("Welcome points unlock after 3 qualifying purchases over CA$50 from different verified grocery sellers, and once you have earned 3,000 more points from purchases the sellers confirm. Points can only be spent on groceries with verified grocery sellers, up to half your balance a month. Points don't expire.");
             await buyer.context.close();
+          } finally {
+            for (const pair of before.split(";")) {
+              const [key, value] = pair.split("=");
+              if (key && /^[a-z0-9_.]+$/.test(key) && /^(true|false|\d+)$/.test(value ?? "")) {
+                sql(`update public.platform_settings set value = '${value}' where key = '${key}'`);
+              }
+            }
+          }
+        });
+
+        // Q-79: a buyer claims points for a purchase, and the verified shop confirms it.
+        test("a buyer claims reward points, and the verified shop confirms the purchase", async ({ browser, request }) => {
+          test.setTimeout(150000);
+          const keys = "('rewards.enabled', 'rewards.max_buyers')";
+          const before = sql(`select string_agg(key || '=' || value::text, ';' order by key) from public.platform_settings where key in ${keys}`);
+          sql("update public.platform_settings set value = 'true' where key = 'rewards.enabled'; update public.platform_settings set value = '1000000' where key = 'rewards.max_buyers';");
+          try {
+            // A verified shop.
+            const seller = await newApplicant(browser, request);
+            const shopName = `Points Shop ${Date.now()}${Math.floor(Math.random() * 1e6)}`;
+            const slug = shopName.toLowerCase().replaceAll(" ", "-");
+            sql(`insert into public.user_roles (user_id, role_key) select id, 'seller' from auth.users where email = '${seller.email}' on conflict do nothing; insert into public.sellers (owner_user_id, slug, name, city, verification_status, category) select id, '${slug}', '${shopName}', 'Toronto', 'manually_verified', 'food' from auth.users where email = '${seller.email}';`);
+
+            // A buyer with welcome points, who joined days ago (so the sale is not flagged).
+            const buyer = await newApplicant(browser, request);
+            sql(`update public.profiles set created_at = now() - interval '3 days' where id = (select id from auth.users where email = '${buyer.email}')`);
+            await buyer.page.goto("/account/rewards");
+            await expect(buyer.page.getByRole("heading", { name: "Reward points", level: 1 })).toBeVisible({ timeout: 15000 });
+            await expect(buyer.page.getByText("Qualifying purchases: 0 of 3.")).toBeVisible({ timeout: 15000 });
+            const form = buyer.page.getByRole("region", { name: "Claim points for a purchase" });
+            await form.getByRole("button", { name: "Claim points" }).click();
+            await expect(form.getByText("Choose the verified grocery shop you bought from.")).toBeVisible();
+            await form.getByPlaceholder("Type the shop's name").fill(shopName);
+            await form.getByRole("list", { name: "Matching verified grocery shops" }).getByRole("button", { name: new RegExp(shopName) }).click();
+            await form.getByLabel("Amount paid (CA$)").fill("20");
+            await form.getByRole("button", { name: "Claim points" }).click();
+            await expect(form.getByText("Enter the amount you paid, at least CA$50.")).toBeVisible();
+            await form.getByLabel("Amount paid (CA$)").fill("62.50");
+            await form.getByRole("button", { name: "Claim points" }).click();
+            await expect(form.getByText("Your claim has been sent to the shop to confirm.")).toBeVisible({ timeout: 15000 });
+            const history = buyer.page.getByRole("region", { name: "Your claims" });
+            await expect(history.getByRole("article", { name: `Claim for ${shopName}` })).toContainText("Waiting for the shop");
+
+            // The shop confirms it on Points claims.
+            await seller.page.goto("/account/shop/points");
+            const claim = seller.page.getByRole("article", { name: /^Claim from / });
+            await expect(claim).toContainText("CA$62.50", { timeout: 15000 });
+            await claim.getByRole("button", { name: "Confirm purchase" }).click();
+            await expect(seller.page.getByText("Confirmed. The buyer has been told.")).toBeVisible({ timeout: 15000 });
+
+            // The buyer sees it counted as their first qualifying purchase.
+            await buyer.page.reload();
+            await expect(history.getByRole("article", { name: `Claim for ${shopName}` })).toContainText("A qualifying purchase", { timeout: 15000 });
+            await expect(buyer.page.getByText("Qualifying purchases: 1 of 3.")).toBeVisible();
+            await buyer.context.close();
+            await seller.context.close();
           } finally {
             for (const pair of before.split(";")) {
               const [key, value] = pair.split("=");

@@ -689,7 +689,7 @@ Stripe Connect, Paystack and Flutterwave may be evaluated, subject to country el
 The commission model remains undecided. Support configurable commission rules without assuming a fixed percentage or fee.
 
 13A. Buyer Reward Points (being built in stages)
-Status: requested by the owner on 2026-11-28. Stage 1 is built (Q-78): Super Admin's settings and welcome points. Earning, spending, the seller's section and settlement follow in stages 2 to 4. Open questions are in docs/decisions/open-questions.md (Q-76).
+Status: requested by the owner on 2026-11-28. Stage 1 is built (Q-78): Super Admin's settings and welcome points. Stage 2 is built (Q-79): earning from purchases that verified shops confirm. Spending, the seller's section for used points and settlement follow in stages 3 and 4. Open questions are in docs/decisions/open-questions.md (Q-76).
 13A.1 Objective
 Reward buyers with points they can spend with verified sellers, to bring buyers to Biqbaq and send their purchases to verified sellers.
 13A.2 Point Value
@@ -708,9 +708,11 @@ Reward buyers with points they can spend with verified sellers, to bring buyers 
 * Buyers earn points by buying from verified sellers only.
 * No card is needed: a purchase arranged directly with a verified seller, without Biqbaq's online payment, also earns points.
 * The seller must be verified and must confirm the sale before any points are added to the buyer (owner, 2026-11-28).
+* Points apply to groceries only: they are earned from verified shops whose main category is Food & groceries (owner, 2026-11-28).
+* Only the first N buyers, who received welcome points, can earn points (owner, 2026-11-28).
 * A confirmed sale of CAD 50 or more earns CAD 1 of points (100 points); a sale under CAD 50 earns nothing (owner, 2026-11-28). Whether that is per sale, or per CAD 50 of a larger sale, is still to be confirmed (Q-76).
 13A.5 Using Points
-* Points can be used only with verified sellers.
+* Points can be used only with verified sellers, and only on groceries: at verified shops whose main category is Food & groceries (owner, 2026-11-28).
 * No card is needed to use them.
 * A buyer's total points are used in two goes, not all in one purchase: at most half of the balance can be spent in a month (owner, 2026-11-28). For example, with 6,000 points (CAD 60), up to 3,000 points (CAD 30) one month, and the rest in a later month.
 * Points do not expire (owner, 2026-11-28).

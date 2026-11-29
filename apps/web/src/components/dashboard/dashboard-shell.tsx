@@ -12,9 +12,9 @@ import {
   FileClock,
   FileText,
   Gavel,
+  Gift,
   Images,
   Info,
-  Quote,
   LayoutDashboard,
   LogOut,
   Mail,
@@ -24,15 +24,16 @@ import {
   MessageCircle,
   MessagesSquare,
   Package,
+  Quote,
   Settings,
   Share2,
-  Star,
   ShieldCheck,
   ShoppingBag,
+  Star,
   Store,
+  type LucideIcon,
   Users,
   X,
-  type LucideIcon,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
@@ -55,6 +56,9 @@ export interface DashboardData {
     super_admin: boolean;
     moderation: boolean;
     blog: boolean;
+    /** Reward points (PRD §13A, Q-79): whether the programme is on, and whether this person has points. */
+    rewards_enabled?: boolean;
+    rewards_member?: boolean;
     /** "writer" for a Blog Writer, who has only their own drafts (Q-72). */
     blog_role?: "manager" | "writer" | null;
     /** Which applications this person decides: all (Super Admin) or Blog Writer ones (a blog Co-admin). */
@@ -82,6 +86,10 @@ export interface DashboardData {
     clients: number;
     invoices_month: number;
     invoiced_month_minor: number;
+    /** Buyers' points claims waiting for the shop. */
+    points_claims?: number;
+    /** Only grocery shops take points claims (2026-11-28). */
+    grocery?: boolean;
   };
   admin?: {
     pending_applications: number;
@@ -89,6 +97,7 @@ export interface DashboardData {
     accounts: number;
     new_accounts_today: number;
     active_shops: number;
+    flagged_reward_claims?: number;
   };
 }
 
@@ -132,6 +141,8 @@ function useNavigation(data: DashboardData | null, pathname: string) {
     { href: "/account/notifications", label: t("notifications"), icon: Bell, badge: data?.counts.unread_notifications },
     { href: "/account/orders", label: t("orders"), icon: ShoppingBag },
   ];
+  // A buyer with reward points has their own page (Q-79).
+  if (data?.access.rewards_member) main.push({ href: "/account/rewards", label: t("rewards"), icon: Gift });
   // My shop is always the person's own shop (owner's request, 2026-11-18).
   if (data?.access.shop) main.push({ href: "/account/shop", label: t("shop"), icon: Store });
   // In their own shop, an owner sees its pages beneath it (Q-56). Staff get tabs on the page.
@@ -139,6 +150,7 @@ function useNavigation(data: DashboardData | null, pathname: string) {
     for (const [section, icon] of [
       ["products", Package],
       ["orders", ShoppingBag],
+      ...(data.access.rewards_enabled && data.shop?.grocery ? ([["points", Gift]] as const) : []),
       ["reviews", Star],
       ["cargo-cars", Car],
       ["clients", Mail],
@@ -146,7 +158,7 @@ function useNavigation(data: DashboardData | null, pathname: string) {
       ["staff", Users],
       ["settings", Settings],
     ] as const) {
-      main.push({ href: `/account/shop/${section}`, label: tShop(`${section}.title`), icon, sub: true });
+      main.push({ href: `/account/shop/${section}`, label: tShop(`${section}.title`), icon, sub: true, badge: section === "points" ? data.shop?.points_claims : undefined });
     }
   }
   // The shops a Co-seller works for: how many, and each by name, one click away (2026-11-18).
@@ -192,6 +204,8 @@ function useNavigation(data: DashboardData | null, pathname: string) {
   if (a?.super_admin) content.push({ href: "/admin/site-images", label: t("siteImages"), icon: Images });
   if (a?.super_admin) content.push({ href: "/admin/testimonials", label: t("testimonials"), icon: Quote });
   if (a?.super_admin) content.push({ href: "/admin/about", label: t("about"), icon: Info });
+  // Reward points claims flagged for review (Q-79).
+  if (a?.super_admin && a.rewards_enabled) content.push({ href: "/admin/rewards", label: t("rewardsReview"), icon: Gift, badge: data?.admin?.flagged_reward_claims });
   const groups: NavGroup[] = (
     [
       { key: "people", items: people },

@@ -7,7 +7,7 @@ import { EmailListManager } from "@/components/email-lists/email-list-manager";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { Car, FileText, Mail, Package, Settings, ShoppingBag, Star, Users, type LucideIcon } from "lucide-react";
+import { Car, FileText, Gift, type LucideIcon, Mail, Package, Settings, ShoppingBag, Star, Users } from "lucide-react";
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { cardClass, headingClass, Notice, primaryButton, StatusPill } from "@/components/account/account-dashboard";
 import { ProductPhotos } from "@/components/seller/product-photos";
@@ -29,6 +29,7 @@ import { formatPrice } from "@/lib/format";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { useSessionUser } from "@/lib/supabase/use-session-user";
 import { cn } from "@/lib/utils";
+import { ShopPointsClaims } from "@/components/rewards/shop-points-claims";
 import { getPhotoLimit, listShopPhotos, type ShopPhoto } from "@/modules/media-management/client";
 import { refreshCatalog } from "@/modules/product-catalog/actions";
 import { can, getSellerAllowance, getShopAccess, type ShopAccess } from "@/modules/staff-management";
@@ -294,7 +295,7 @@ function ProductItem({
  * this person can do. The screen only explains the outcome.
  */
 /** My shop's pages (owner's redesign, 2026-11-08, Q-56). */
-export const SHOP_SECTIONS = ["overview", "products", "orders", "reviews", "cargo-cars", "clients", "invoices", "staff", "settings"] as const;
+export const SHOP_SECTIONS = ["overview", "products", "orders", "points", "reviews", "cargo-cars", "clients", "invoices", "staff", "settings"] as const;
 export type ShopSection = (typeof SHOP_SECTIONS)[number];
 
 export const shopSectionPath = (section: ShopSection) => (section === "overview" ? "/account/shop" : `/account/shop/${section}`);
@@ -302,6 +303,7 @@ export const shopSectionPath = (section: ShopSection) => (section === "overview"
 const SECTION_ICONS: Record<Exclude<ShopSection, "overview">, LucideIcon> = {
   products: Package,
   orders: ShoppingBag,
+  points: Gift,
   reviews: Star,
   "cargo-cars": Car,
   clients: Mail,
@@ -427,6 +429,9 @@ export function MyShop({ section = "overview" }: { section?: ShopSection }) {
     products: isOwner || can(access, "products.create") || can(access, "products.edit") || can(access, "products.publish") || can(access, "products.delete"),
     // Online orders (PRD §13): the owner, and staff given "Manage orders".
     orders: active && (isOwner || can(access, "orders.manage")),
+    // Buyers' reward points claims (PRD §13A, Q-79), while the programme is on.
+    // Only grocery shops take them: points apply to groceries only (owner, 2026-11-28).
+    points: active && (isOwner || can(access, "orders.manage")) && Boolean(dashboard.data?.access.rewards_enabled) && shop.category === "food",
     // Asking buyers for reviews (Q-67): the owner.
     reviews: active && isOwner,
     "cargo-cars": active && isOwner,
@@ -611,6 +616,8 @@ export function MyShop({ section = "overview" }: { section?: ShopSection }) {
       )}
 
       {section === "orders" && <ShopOrders sellerId={shop.id} />}
+
+      {section === "points" && <ShopPointsClaims sellerId={shop.id} />}
 
       {section === "reviews" && <ShopReviews sellerId={shop.id} shopSlug={shop.slug} />}
 

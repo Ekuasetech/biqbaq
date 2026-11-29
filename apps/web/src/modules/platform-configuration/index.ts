@@ -92,6 +92,8 @@ export const SETTING_GROUPS: { id: string; settings: SettingDefinition[] }[] = [
       { key: "rewards.max_points", id: "rewardsMax", kind: "number", min: 0, max: 1000000, shownWhen: "rewards.enabled" },
       { key: "rewards.max_buyers", id: "rewardsBuyers", kind: "number", min: 0, max: 1000000, shownWhen: "rewards.enabled" },
       { key: "rewards.points_per_cad", id: "rewardsPerCad", kind: "number", min: 1, max: 10000, shownWhen: "rewards.enabled" },
+      { key: "rewards.min_sale_cad", id: "rewardsMinSale", kind: "number", min: 1, max: 100000, shownWhen: "rewards.enabled" },
+      { key: "rewards.points_per_sale", id: "rewardsPerSale", kind: "number", min: 1, max: 100000, shownWhen: "rewards.enabled" },
       { key: "rewards.repeat_enabled", id: "rewardsRepeat", kind: "toggle", shownWhen: "rewards.enabled" },
     ],
   },

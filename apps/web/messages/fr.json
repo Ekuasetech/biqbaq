@@ -628,6 +628,10 @@
       "reviews": {
         "title": "Avis",
         "description": "Demandez des avis aux acheteurs et voyez ce qu'ils ont dit."
+      },
+      "points": {
+        "title": "Demandes de points",
+        "description": "Confirmez les achats des acheteurs pour leurs points de récompense."
       }
     },
     "productPages": "Pages des produits",
@@ -795,7 +799,7 @@
       },
       "rewards": {
         "title": "Points de récompense",
-        "help": "Des points de bienvenue pour les nouveaux acheteurs (PRD §13A). Activez le programme pour régler les chiffres. Le désactiver arrête les nouveaux points de bienvenue ; les points déjà donnés sont conservés."
+        "help": "Des points de bienvenue pour les nouveaux acheteurs (PRD §13A). Activez le programme pour régler les chiffres. Le désactiver arrête les nouveaux points de bienvenue ; les points déjà donnés sont conservés. Les points s'appliquent seulement à l'épicerie : les acheteurs les demandent auprès de boutiques vérifiées d'alimentation et d'épicerie."
       }
     },
     "items": {
@@ -961,7 +965,15 @@
       },
       "rewardsRepeat": {
         "label": "Points répétés",
-        "help": "Activé, un acheteur peut regagner des points après avoir utilisé tous ses points. Désactivé, une fois que le solde d'un acheteur atteint 0 en dépensant, ses achats suivants n'en rapportent plus. S'applique dès que les achats rapportent des points (étape 2)."
+        "help": "Activé, un acheteur peut regagner des points après avoir utilisé tous ses points. Désactivé, une fois que le solde d'un acheteur atteint 0 en dépensant, ses achats suivants n'en rapportent plus."
+      },
+      "rewardsMinSale": {
+        "label": "Vente minimale (CA$)",
+        "help": "Le plus petit achat, en dollars canadiens, pour lequel un acheteur peut demander des points."
+      },
+      "rewardsPerSale": {
+        "label": "Points par vente",
+        "help": "Points rapportés par chaque vente confirmée, après les 3 achats admissibles de l'acheteur."
       }
     },
     "history": {
@@ -1101,7 +1113,13 @@
       "shop_review_hide": "A masqué un avis de boutique",
       "shop_review_restore": "A réaffiché un avis de boutique",
       "blog_email": "A envoyé un article du blog à la liste de Biqbaq",
-      "rewards_welcome": "A donné des points de bienvenue à un nouvel acheteur"
+      "rewards_welcome": "A donné des points de bienvenue à un nouvel acheteur",
+      "rewards_claim": "A demandé des points pour un achat",
+      "rewards_confirm": "A confirmé un achat pour des points",
+      "rewards_decline": "A refusé une demande de points",
+      "rewards_flag": "Une demande de points a été signalée pour vérification",
+      "rewards_approve": "A approuvé une demande de points signalée",
+      "rewards_reject": "A refusé une demande de points signalée"
     }
   },
   "moderation": {
@@ -1966,7 +1984,11 @@
       "order_refunded": "Vous avez été remboursé pour {product}.",
       "order_fulfilled": "Votre commande pour {product} a été livrée.",
       "order_disputed": "Un paiement pour {product} a été contesté. Répondez dans votre tableau de bord Stripe.",
-      "shop_review_received": "{shop} a un nouvel avis d'un acheteur que vous avez invité."
+      "shop_review_received": "{shop} a un nouvel avis d'un acheteur que vous avez invité.",
+      "reward_claim_received": "Un acheteur a demandé des points pour un achat chez {shop}.",
+      "reward_claim_confirmed": "{shop} a confirmé votre achat.",
+      "reward_claim_declined": "{shop} a refusé votre demande de points.",
+      "reward_claim_rejected": "Biqbaq n'a pas approuvé votre demande de points pour {shop}."
     }
   },
   "referrals": {
@@ -2332,7 +2354,9 @@
       "siteImages": "Images du site",
       "testimonials": "Ce que disent nos clients",
       "about": "À propos",
-      "emailTemplates": "Modèles de courriels"
+      "emailTemplates": "Modèles de courriels",
+      "rewards": "Points de récompense",
+      "rewardsReview": "Points de récompense"
     },
     "overview": {
       "today": "Aujourd'hui",
@@ -2773,7 +2797,11 @@
       "message_to_buyer": "Nouveau message (à l'acheteur)",
       "enquiry": "Demande sur un produit (au vendeur)",
       "shop_review_received": "Nouvel avis sur la boutique (au vendeur)",
-      "blog_post": "Nouvel article du blog (à la liste de Biqbaq)"
+      "blog_post": "Nouvel article du blog (à la liste de Biqbaq)",
+      "reward_claim_received": "Demande de points reçue (boutique)",
+      "reward_claim_confirmed": "Demande de points confirmée",
+      "reward_claim_declined": "Demande de points refusée",
+      "reward_claim_rejected": "Demande de points non approuvée"
     },
     "edited": "Modifié",
     "language": "Langue",
@@ -2994,10 +3022,10 @@
     "eyebrow": "Récompenses Biqbaq",
     "title": "Inscrivez-vous et recevez <points></points> points de bienvenue",
     "worth": "Une valeur de {value}",
-    "body": "Dépensez-les auprès des vendeurs vérifiés sur Biqbaq. Aucune carte requise, et vos points augmentent chaque fois que vous achetez auprès de vendeurs vérifiés.",
+    "body": "Dépensez-les en épicerie auprès des épiceries vérifiées sur Biqbaq. Aucune carte requise, et vos points augmentent chaque fois que vous achetez auprès de vendeurs vérifiés.",
     "cta": "Inscription gratuite",
     "browse": "Voir les produits",
-    "terms": "Les points de bienvenue se débloquent après {count} achats admissibles de plus de {minimum} auprès de vendeurs vérifiés différents, et une fois que vous avez gagné {toUnlock} points de plus grâce aux achats confirmés par les vendeurs. Les points ne peuvent être dépensés qu'auprès de vendeurs vérifiés, jusqu'à la moitié de votre solde par mois. Les points n'expirent pas.",
+    "terms": "Les points de bienvenue se débloquent après {count} achats admissibles de plus de {minimum} auprès d'épiceries vérifiées différentes, et une fois que vous avez gagné {toUnlock} points de plus grâce aux achats confirmés par les vendeurs. Les points ne peuvent être dépensés qu'en épicerie, auprès d'épiceries vérifiées, jusqu'à la moitié de votre solde par mois. Les points n'expirent pas.",
     "conditions": "Des conditions s'appliquent. Seulement pour les {number} premières inscriptions."
   },
   "rewards": {
@@ -3006,8 +3034,141 @@
     "balance": "{points} points",
     "worth": "d'une valeur de {value}",
     "locked": "Vos {welcome} points de bienvenue sont bloqués. Gagnez {toUnlock} points de plus grâce aux achats confirmés par des vendeurs vérifiés pour les débloquer.",
-    "unlocked": "Vos {welcome} points de bienvenue sont débloqués. Dépensez-les auprès de vendeurs vérifiés.",
+    "unlocked": "Vos {welcome} points de bienvenue sont débloqués. Dépensez-les en épicerie auprès d'épiceries vérifiées.",
     "progressLabel": "Progression vers le déblocage de vos points de bienvenue",
-    "progress": "{earned} points gagnés sur {needed}"
+    "progress": "{earned} points gagnés sur {needed}",
+    "pageTitle": "Points de récompense",
+    "notMember": "Les points de récompense sont réservés aux acheteurs qui ont reçu des points de bienvenue à leur inscription.",
+    "waiting": "+{points} points en attente : ils comptent 7 jours après la confirmation de la boutique.",
+    "qualifying": "Achats admissibles : {done} sur {needed}. Les achats rapportent des points après ceux-ci.",
+    "openPage": "Demander des points et voir l'historique",
+    "claim": {
+      "title": "Demander des points pour un achat",
+      "intro": "Vous avez acheté des produits d'épicerie pour {minimum} ou plus dans une épicerie vérifiée ? Demandez vos points ici. La boutique confirme l'achat, puis Biqbaq calcule vos points.",
+      "shop": "Épicerie vérifiée",
+      "shopPlaceholder": "Tapez le nom de la boutique",
+      "shopResults": "Épiceries vérifiées correspondantes",
+      "noShops": "Aucune épicerie vérifiée ne porte ce nom.",
+      "changeShop": "Changer",
+      "amount": "Montant payé (CA$)",
+      "amountHint": "Au moins {minimum}.",
+      "date": "Date de l'achat",
+      "submit": "Demander des points",
+      "sending": "Envoi…",
+      "sent": "Votre demande a été envoyée à la boutique pour confirmation."
+    },
+    "errors": {
+      "shopRequired": "Choisissez l'épicerie vérifiée où vous avez acheté.",
+      "amount": "Entrez le montant payé, au moins {minimum}.",
+      "date": "Choisissez la date de l'achat, dans les 90 derniers jours.",
+      "off": "Les points de récompense sont en pause : aucune demande n'est possible pour le moment.",
+      "notMember": "Les points de récompense sont réservés aux acheteurs qui ont reçu des points de bienvenue.",
+      "notVerified": "Cette boutique n'est pas vérifiée : elle ne peut pas donner de points.",
+      "tooMany": "Vous avez 10 demandes en attente auprès des boutiques. Attendez qu'elles soient traitées.",
+      "reasonRequired": "Entrez un motif.",
+      "decided": "Cette demande a déjà reçu une réponse. Voici la dernière version.",
+      "notAllowed": "Vous n'avez pas la permission de faire ceci.",
+      "generic": "Cela n'a pas fonctionné. Veuillez réessayer.",
+      "notGrocery": "Les points s'appliquent seulement à l'épicerie, et cette boutique ne vend pas d'alimentation et d'épicerie."
+    },
+    "history": {
+      "title": "Vos demandes",
+      "empty": "Vous n'avez pas encore demandé de points.",
+      "loadFailed": "Vos demandes n'ont pas pu être chargées. Veuillez actualiser la page.",
+      "claimFor": "Demande pour {shop}",
+      "status": {
+        "pending": "En attente de la boutique",
+        "flagged": "En vérification par Biqbaq",
+        "confirmed": "Confirmée",
+        "declined": "Refusée",
+        "rejected": "Non approuvée"
+      },
+      "statusHelp": {
+        "pending": "La boutique n'a pas encore répondu.",
+        "flagged": "La boutique l'a confirmée. Biqbaq vérifie les achats faits peu après l'inscription avant qu'ils comptent.",
+        "declined": "La boutique l'a refusée.",
+        "rejected": "Biqbaq ne l'a pas approuvée."
+      },
+      "why": "Motif : {reason}",
+      "qualified": "Un achat admissible : il compte pour les 3 nécessaires avant que vos achats rapportent des points.",
+      "earned": "{points} points gagnés.",
+      "earnedWaiting": "{points} points gagnés, qui comptent à partir du {date}.",
+      "noPoints": {
+        "same_shop": "Aucun point : vos 3 achats admissibles doivent venir de 3 boutiques différentes.",
+        "seller_limit": "Aucun point : une boutique peut vous donner des points pour 3 achats par mois.",
+        "max_balance": "Aucun point : vous avez déjà le maximum de points.",
+        "used_up": "Aucun point : vous avez utilisé vos points, et Biqbaq ne redonne pas de points pour le moment.",
+        "programme_off": "Aucun point : les points de récompense étaient en pause.",
+        "shop_not_verified": "Aucun point : la boutique n'est plus vérifiée.",
+        "other": "Aucun point pour cet achat.",
+        "not_grocery": "Aucun point : les points s'appliquent seulement à l'épicerie."
+      },
+      "pagination": "Pages des demandes",
+      "previous": "Précédent",
+      "next": "Suivant",
+      "page": "Page {page} sur {pages}"
+    }
+  },
+  "shopPoints": {
+    "title": "Demandes de points",
+    "intro": "Les acheteurs ayant des points de récompense les demandent pour des achats faits dans votre boutique. Confirmez seulement les achats qui ont vraiment eu lieu ; Biqbaq calcule les points. Un refus demande un motif, que l'acheteur voit.",
+    "filterLabel": "Afficher les demandes",
+    "filters": {
+      "pending": "En attente",
+      "all": "Toutes"
+    },
+    "aBuyer": "Un acheteur",
+    "claimFrom": "Demande de {buyer}",
+    "bought": "Acheté le {date}",
+    "status": {
+      "pending": "En attente de votre réponse",
+      "flagged": "Confirmée, en vérification par Biqbaq",
+      "confirmed": "Confirmée",
+      "declined": "Refusée",
+      "rejected": "Non approuvée par Biqbaq"
+    },
+    "why": "Motif : {reason}",
+    "confirm": "Confirmer l'achat",
+    "decline": "Refuser",
+    "reasonLabel": "Pourquoi refusez-vous ?",
+    "reasonHint": "L'acheteur le verra.",
+    "confirmDecline": "Refuser la demande",
+    "cancel": "Annuler",
+    "decided": {
+      "confirmed": "Confirmée. L'acheteur a été prévenu.",
+      "flagged": "Confirmée. Comme l'acheteur vient de s'inscrire, Biqbaq la vérifiera avant qu'elle compte.",
+      "declined": "Refusée. L'acheteur a été informé du motif."
+    },
+    "emptyPending": "Aucune demande ne vous attend.",
+    "empty": "Aucune demande pour le moment.",
+    "loadFailed": "Les demandes n'ont pas pu être chargées. Veuillez actualiser la page.",
+    "pagination": "Pages des demandes",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "page": "Page {page} sur {pages}"
+  },
+  "rewardsReview": {
+    "title": "Points de récompense",
+    "flaggedTitle": "Achats à vérifier",
+    "flaggedIntro": "Les boutiques ont confirmé ces achats dans les 24 heures suivant l'inscription de l'acheteur. Approuvez ceux qui semblent authentiques ; refusez les autres avec un motif que l'acheteur verra.",
+    "claimBy": "Demande de {buyer}",
+    "details": "Chez {shop}, acheté le {bought}",
+    "timing": "Acheteur inscrit le {joined}, confirmé par la boutique le {confirmed}",
+    "approve": "Approuver",
+    "reject": "Refuser",
+    "reasonLabel": "Pourquoi la refusez-vous ?",
+    "reasonHint": "L'acheteur le verra.",
+    "confirmReject": "Refuser la demande",
+    "cancel": "Annuler",
+    "done": {
+      "approved": "Approuvée. L'achat compte maintenant.",
+      "rejected": "Refusée. L'acheteur a été informé du motif."
+    },
+    "empty": "Rien à vérifier.",
+    "loadFailed": "Les demandes n'ont pas pu être chargées. Veuillez actualiser la page.",
+    "pagination": "Pages des demandes",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "page": "Page {page} sur {pages}"
   }
 }
