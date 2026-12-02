@@ -622,6 +622,16 @@ Support:
 * Last updated date.
 * Moderation status.
 
+11.5 Blog Videos on YouTube (planned, not yet built, Q-85)
+Status: requested by the owner on 2026-12-02, inspired by tools such as ShortsCrafter (shortscrafter.com has no public API, so Biqbaq builds its own pipeline; nothing of ShortsCrafter's is copied). Not to be built until the open items in Q-85 are settled.
+* When a blog post is published, Biqbaq turns it into a short vertical video (a YouTube Short) and uploads it to Biqbaq's own YouTube channel.
+* Super Admin switch on Settings, off by default. While it is on, videos are made automatically on publishing.
+* Uploaded as unlisted; Super Admin checks it and makes it public on YouTube.
+* The blog post page shows the video with YouTube's privacy-enhanced player.
+* Free-tools approach (owner's choice): the narration comes from the post's own summary and text (no AI writing); the pictures are the post's own cover and photos, with headings and key sentences animated whiteboard-style; the voice is a free open-source text-to-speech (Piper); captions come from the narration. Assembled with free tools (FFmpeg, or Remotion if its licence fits).
+* Videos are not stored by Biqbaq: the file is made temporarily on the server, uploaded to YouTube, then deleted.
+* Making video needs a small paid server (about US$7 a month on Render), as the free web service cannot render video.
+
 12. Advertisement Management
 Super Admin must be able to create and manage advertisements displayed across the frontend.
 Features:
