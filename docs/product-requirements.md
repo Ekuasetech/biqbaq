@@ -630,7 +630,9 @@ Status: requested by the owner on 2026-12-02, inspired by tools such as ShortsCr
 * The blog post page shows the video with YouTube's privacy-enhanced player.
 * Free-tools approach (owner's choice): the narration comes from the post's own summary and text (no AI writing); the pictures are the post's own cover and photos, with headings and key sentences animated whiteboard-style; the voice is a free open-source text-to-speech (Piper); captions come from the narration. Assembled with free tools (FFmpeg, or Remotion if its licence fits).
 * Videos are not stored by Biqbaq: the file is made temporarily on the server, uploaded to YouTube, then deleted.
-* Making video needs a small paid server (about US$7 a month on Render), as the free web service cannot render video.
+* Making video needs a small paid server (about US$7 a month on Render), as the free web service cannot render video. Approved by the owner (2026-12-02).
+* English posts only for now; every published post gets a video, Blog Writers' included.
+* Quiet royalty-free background music from YouTube's Audio Library, credited in the video description where a track asks.
 
 12. Advertisement Management
 Super Admin must be able to create and manage advertisements displayed across the frontend.
