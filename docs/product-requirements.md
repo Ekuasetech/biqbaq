@@ -732,6 +732,8 @@ Reward buyers with points they can spend with verified sellers, to bring buyers 
 * What switching off does is still to be confirmed (Q-76). Suggested: no new welcome points, earning or spending while off; balances and history are kept, and points sellers already accepted can still be settled.
 13A.8A Phone Check (Q-84)
 * While Super Admin's switch is on, a buyer or marketer verifies a Canadian phone number once, by a WhatsApp or SMS code, before claiming or spending points. One phone verifies one account.
+* Status (2026-12-02): built and live, switched off. The owner will upgrade the Twilio account from its free trial to a paid plan (pay as you go, about US$0.05 per successful verification), then add the Twilio keys in Render and get a WhatsApp sender approved. Until then the check stays off; local copies can try it with the test mode (code 123456).
+* Before switching it on: the Privacy Notice must name Twilio and WhatsApp (wording proposed, awaiting the owner's approval).
 13A.9 Front Page Section
 * An animated section after the hero invites visitors to sign up for 3,000 welcome points (Q-77). It shows while the points switch is on, and its small print states the conditions above. The owner chose to show it from 2026-11-28, before the points programme is built.
 13A.10 Rules That Still Apply
