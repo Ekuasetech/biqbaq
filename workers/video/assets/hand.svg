@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="400" viewBox="0 0 320 400">
+  <!-- Biqbaq's own drawing (2026-12-02): a hand holding a marker. The marker's tip is at (24, 24),
+       which the worker places on the line being written. -->
+  <g transform="translate(-44 -44)">
+  <!-- Sleeve -->
+  <path d="M232 300 L320 262 L320 400 L270 400 Z" fill="#0c2352"/>
+  <path d="M232 300 L320 262" stroke="#1b3a7a" stroke-width="6"/>
+</g>
+  <!-- Marker -->
+  <g transform="rotate(42 24 24)">
+    <rect x="22" y="14" width="26" height="20" rx="4" fill="#2b2b2b"/>
+    <path d="M24 24 L40 15 L40 33 Z" fill="#1a1a1a"/>
+    <rect x="44" y="10" width="96" height="28" rx="8" fill="#d01d21"/>
+    <rect x="62" y="10" width="32" height="28" fill="#f4f4f4"/>
+    <text x="70" y="30" font-family="sans-serif" font-size="14" font-weight="700" fill="#0c2352">B</text>
+    <rect x="134" y="8" width="22" height="32" rx="7" fill="#0c2352"/>
+  </g>
+  <!-- Hand: palm, thumb and fingers wrapped around the marker -->
+  <g transform="translate(-44 -44)">
+  <g stroke="#7a4a2a" stroke-width="4" stroke-linejoin="round" fill="#c98a5a">
+    <path d="M150 170 C180 150 230 160 250 200 C268 236 262 280 236 304 C206 330 160 320 140 292 C122 266 124 196 150 170 Z"/>
+    <path d="M118 170 C104 150 108 126 128 122 C148 118 164 136 166 158 C168 176 150 190 134 186 Z"/>
+    <path d="M140 210 C120 214 104 202 108 188 C112 174 132 170 150 178 Z"/>
+    <path d="M146 240 C124 246 108 236 110 220 C112 206 132 202 152 210 Z"/>
+    <path d="M156 270 C136 278 120 268 122 254 C124 240 144 236 162 244 Z"/>
+  </g>
+  <path d="M200 210 C214 228 216 252 206 272" stroke="#7a4a2a" stroke-width="3" fill="none" opacity="0.6"/>
+  </g>
+</svg>

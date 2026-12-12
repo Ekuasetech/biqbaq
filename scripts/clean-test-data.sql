@@ -45,6 +45,10 @@ delete from public.media_assets where entity_type = 'blog_post' and entity_id in
 delete from public.blog_post_tags where post_id in (select id from public.blog_posts where author_id in (select id from t));
 delete from public.blog_read_days where post_id in (select id from public.blog_posts where author_id in (select id from t));
 delete from public.blog_read_totals where post_id in (select id from public.blog_posts where author_id in (select id from t));
+-- Test accounts' post videos (Q-86): stored-file rows made by tests have no real file behind them.
+set storage.allow_delete_query = 'true';
+delete from storage.objects where bucket_id = 'blog-videos' and split_part(name, '/', 1) in (select id::text from public.blog_posts where author_id in (select id from t));
+reset storage.allow_delete_query;
 delete from public.blog_posts where author_id in (select id from t);
 delete from public.role_applications where applicant_id in (select id from t);
 delete from public.notifications where user_id in (select id from t);

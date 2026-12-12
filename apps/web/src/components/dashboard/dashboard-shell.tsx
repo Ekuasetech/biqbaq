@@ -7,6 +7,7 @@ import {
   BookOpen,
   Car,
   ChevronDown,
+  Clapperboard,
   ClipboardCheck,
   CreditCard,
   FileClock,
@@ -40,6 +41,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { AccountMenu } from "@/components/layout/account-menu";
 import { LocaleSwitcher } from "@/components/layout/locale-switcher";
 import { BrandMark } from "@/components/layout/site-header";
+import { Wordmark } from "@/components/layout/wordmark";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -200,6 +202,8 @@ function useNavigation(data: DashboardData | null, pathname: string) {
   }
   if (a?.moderation) content.push({ href: "/admin/moderation", label: t("moderation"), icon: Gavel });
   if (a?.blog) content.push({ href: "/admin/blog", label: t("blog"), icon: BookOpen });
+  // Writers share their posts' videos from here (Q-86).
+  if (a?.blog) content.push({ href: "/admin/blog/videos", label: t("blogVideos"), icon: Clapperboard });
   if (a?.ads) content.push({ href: "/admin/ads", label: t("ads"), icon: Megaphone });
   if (a?.on_behalf) content.push({ href: "/admin/shops", label: t("shops"), icon: Store });
   // The front page's own photos (owner's request, 2026-11-08): Super Admin only.
@@ -363,7 +367,7 @@ function Sidebar({ data, onNavigate }: { data: DashboardData | null; onNavigate:
     <div className="flex h-full flex-col gap-5 rounded-3xl bg-card p-4 shadow-sm">
       <Link href="/" onClick={onNavigate} className="flex items-center gap-2 px-2 font-heading text-xl font-extrabold tracking-tight">
         <BrandMark size={34} />
-        Biqbaq
+        <Wordmark />
       </Link>
       <nav aria-label={t("navLabel")} className="-mx-1 grid min-h-0 flex-1 content-start gap-5 overflow-y-auto px-1">
         <NavLinks items={main} pathname={pathname} onNavigate={onNavigate} />

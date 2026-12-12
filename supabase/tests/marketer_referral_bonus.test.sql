@@ -6,6 +6,9 @@ set local search_path = public, extensions;
 
 select no_plan();
 
+-- The phone check (Q-84) is tested on its own; here it is off.
+update platform_settings set value = 'false' where key = 'rewards.phone_required';
+
 create function pg_temp.act_as(p_user uuid)
 returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object('sub', p_user, 'role', 'authenticated')::text, true);

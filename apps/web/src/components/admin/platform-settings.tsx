@@ -23,6 +23,7 @@ import {
   type SettingDefinition,
 } from "@/modules/platform-configuration";
 import { refreshCatalog } from "@/modules/product-catalog/actions";
+import { YouTubeConnection } from "@/components/admin/youtube-connection";
 
 const secondaryButton =
   "inline-flex h-10 items-center justify-center rounded-lg border border-border px-4 text-sm font-semibold hover:bg-muted disabled:opacity-60";
@@ -206,6 +207,7 @@ function Settings() {
                 <SettingRow key={setting.key} setting={setting} value={values.get(setting.key)} onSaved={load} />
               ))}
           </ul>
+          {group.id === "blogVideos" && <YouTubeConnection />}
           {group.id === "rewards" && values.get("rewards.enabled") === true && (
             <RewardsPlaces limit={Number(values.get("rewards.max_buyers") ?? 0)} />
           )}

@@ -4023,6 +4023,59 @@ test.describe("public marketplace", () => {
           await writer.context.close();
         });
 
+        // Q-86: a writer's post video is emailed to them, and waits on "Your videos" for 2 days, for
+        // them alone to post to their Instagram or YouTube, or download; the bell says so too.
+        test("a Blog Writer finds their post's video under Your videos", async ({ page, browser, request }) => {
+          test.setTimeout(90000);
+          const writer = await confirmedAccount(page, request);
+          sql(`insert into public.user_roles (user_id, role_key) select id, 'blog_writer' from auth.users where email = '${writer}'`);
+          const title = `Video post ${Date.now()}${Math.floor(Math.random() * 1e6)}`;
+          const slug = title.toLowerCase().replace(/ /g, "-");
+          const post = sql(
+            `insert into public.blog_posts (slug, title, excerpt, body, author_id, author_name, status, publish_at, first_published_at, cover_url, category_id) select '${slug}', '${title}', 'Summary', 'Body', id, 'Writer', 'published', now(), now(), 'https://res.cloudinary.com/demo/image/upload/sample.jpg', (select id from public.blog_categories limit 1) from auth.users where email = '${writer}' returning id`,
+          ).split("\n")[0];
+          // What the video worker does once the Short is made (the file itself is not needed here).
+          sql(
+            `insert into public.blog_videos (post_id, status, youtube_id) values ('${post}', 'done', 'dQw4w9WgXcQ') on conflict (post_id) do update set status = 'done', youtube_id = 'dQw4w9WgXcQ'; ` +
+              `insert into storage.objects (bucket_id, name) values ('blog-videos', '${post}/e2e.mp4'); select public.record_blog_video_file('${post}', '${post}/e2e.mp4');`,
+          );
+          // The stored file, served in the browser: tests have no real video behind the record.
+          await page.route("**/storage/v1/object/sign/blog-videos/**", (route) =>
+            // Only the download: making the private link posts to the same address.
+            route.request().method() === "GET" ? route.fulfill({ status: 200, contentType: "video/mp4", body: Buffer.from("not really a video") }) : route.continue(),
+          );
+          try {
+            await page.goto("/account/notifications");
+            await expect(page.getByText(`The video of “${title}” is ready: we emailed it to you.`)).toBeVisible({ timeout: 15000 });
+
+            await page.goto("/account");
+            await page.getByRole("navigation", { name: "Dashboard" }).getByRole("link", { name: "Your videos" }).click({ timeout: 15000 });
+            await expect(page).toHaveURL(/\/admin\/blog\/videos$/);
+            const card = page.getByRole("article").filter({ hasText: title });
+            await expect(card).toBeVisible({ timeout: 15000 });
+            await expect(card.getByLabel("Caption")).toHaveValue(`${title}\n\nRead the full post on Biqbaq: ${new URL(page.url()).origin}/blog/${slug}`);
+            await expect(card.getByRole("link", { name: "Download video" })).toHaveAttribute("href", /\/storage\/v1\/object\/sign\/blog-videos\/.+download=/);
+            await expect(card.getByRole("link", { name: "Watch on Biqbaq's channel" })).toHaveAttribute("href", "https://www.youtube.com/shorts/dQw4w9WgXcQ");
+            // A computer has no share menu for videos, so the page says where to upload it instead.
+            await card.getByRole("button", { name: "Post to Instagram" }).click();
+            await expect(card.getByText("On a computer, download the video, then upload it on Instagram.")).toBeVisible({ timeout: 15000 });
+            await expect(card.getByRole("link", { name: "Open Instagram" })).toHaveAttribute("href", "https://www.instagram.com/");
+            await card.getByRole("button", { name: "Post to YouTube" }).click();
+            await expect(card.getByText("On a computer, download the video, then upload it on YouTube.")).toBeVisible();
+            await expect(card.getByRole("link", { name: "Open YouTube upload" })).toHaveAttribute("href", "https://www.youtube.com/upload");
+
+            // Someone else never sees it.
+            const other = await newApplicant(browser, request);
+            await other.page.goto("/admin/blog/videos");
+            await expect(other.page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 15000 });
+            await other.page.waitForTimeout(1500);
+            await expect(other.page.getByText(title)).toHaveCount(0);
+            await other.context.close();
+          } finally {
+            sql(`set storage.allow_delete_query = 'true'; delete from storage.objects where bucket_id = 'blog-videos' and name = '${post}/e2e.mp4'; delete from public.blog_posts where id = '${post}';`);
+          }
+        });
+
         // The reward points tests change the same global settings, so they run one at a time.
         test.describe("reward points", () => {
           test.describe.configure({ mode: "serial" });
@@ -4315,6 +4368,35 @@ test.describe("public marketplace", () => {
               }
             }
           });
+        });
+
+        // Q-85: blog posts as YouTube Shorts. The switch and the channel connection are on Settings;
+        // a post with a finished video shows it in YouTube's privacy-enhanced player.
+        test("blog videos: Settings offers the YouTube connection, and a post shows its Short", async ({ page, request }) => {
+          test.setTimeout(150000);
+          const owner = await confirmedAccount(page, request);
+          makeSuperAdmin(owner);
+          await page.goto("/admin/settings");
+          const group = page.getByRole("region", { name: "Blog videos", exact: true });
+          await expect(group).toBeVisible({ timeout: 15000 });
+          await expect(group.getByRole("listitem", { name: "Make YouTube Shorts from new posts" }).getByTestId("value-blogVideos")).toHaveText(/On|Off/);
+          // The local copy has no Google keys, so connecting says so plainly.
+          await group.getByRole("button", { name: /Connect YouTube channel|Connect again/ }).click();
+          await expect(page.getByText("YouTube isn't set up on the server yet: the Google keys are missing.")).toBeVisible({ timeout: 15000 });
+
+          const post = "20000000-0000-4000-8000-000000000003";
+          sql(`insert into public.blog_videos (post_id, status, youtube_id) values ('${post}', 'done', 'dQw4w9WgXcQ') on conflict (post_id) do update set status = 'done', youtube_id = 'dQw4w9WgXcQ'`);
+          try {
+            const frame = page.locator('iframe[src^="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"]');
+            await expect(async () => {
+              await page.goto("/blog/five-ways-small-sellers-can-build-customer-trust");
+              await expect(frame).toHaveCount(1, { timeout: 5000 });
+            }).toPass({ timeout: 120000 });
+            await expect(frame).toHaveAttribute("title", /^Video: /);
+            await expect(page.getByText("Watch this post as a short video.")).toBeVisible();
+          } finally {
+            sql(`delete from public.blog_videos where post_id = '${post}'`);
+          }
         });
 
         test("works in French", async ({ page, request }) => {

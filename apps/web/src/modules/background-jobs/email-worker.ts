@@ -7,11 +7,12 @@ import { invoiceFileName, renderInvoicePdf } from "@/modules/invoicing/pdf";
 import { isListTemplate, renderListEmail, type ListEmailData } from "@/modules/notifications/list-emails";
 import { loadEmailCustom } from "@/modules/notifications/load-custom";
 import { renderEmail } from "@/modules/notifications/templates";
+import { videoAttachment } from "@/modules/blog-video/attachment";
 
 interface ClaimedEmail {
   job_id: string;
   template: string | null;
-  data: ({ role?: unknown; reason?: unknown; product?: unknown; shop?: unknown; invoice_id?: unknown } & ListEmailData) | null;
+  data: ({ role?: unknown; reason?: unknown; product?: unknown; shop?: unknown; invoice_id?: unknown; file?: unknown; slug?: unknown } & ListEmailData) | null;
   recipient_email: string | null;
   recipient_name: string | null;
   recipient_locale: string | null;
@@ -27,7 +28,6 @@ export interface WorkerResult {
 // Resend allows a few requests a second, so one batch sends them one at a time, with a gap.
 const SEND_GAP_MS = 600;
 const BATCH_SIZE = 10;
-
 /** Sends one batch of waiting emails. Safe to run at any time, or several at once. */
 export async function runEmailJobs(): Promise<WorkerResult> {
   const result: WorkerResult = { claimed: 0, sent: 0, suppressed: 0, failed: 0 };
@@ -88,8 +88,14 @@ export async function runEmailJobs(): Promise<WorkerResult> {
       continue;
     }
 
+    const attachments = template === "blog_video_ready" ? await videoAttachment(supabase.storage.from("blog-videos"), job.data) : null;
+    if (attachments === "missing") {
+      await fail("VIDEO_NOT_READABLE", true);
+      continue;
+    }
+
     if (index > 0) await new Promise((resolve) => setTimeout(resolve, SEND_GAP_MS));
-    const sent = await EmailService.send(job.recipient_email, email, { idempotencyKey: job.job_id, headers: list?.headers });
+    const sent = await EmailService.send(job.recipient_email, email, { idempotencyKey: job.job_id, headers: list?.headers, ...(attachments ? { attachments } : {}) });
     if (sent.status === "failed") {
       await fail(sent.code, sent.retry);
     } else {

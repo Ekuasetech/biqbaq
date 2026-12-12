@@ -63,7 +63,7 @@ function Editor({ postId, role, onClose }: { postId: string | null; role: BlogRo
   const [id, setId] = useState(postId);
   const [post, setPost] = useState<EditablePost | null>(null);
   const [categories, setCategories] = useState<BlogCategory[]>([]);
-  const [form, setForm] = useState({ title: "", excerpt: "", category: "", tags: "", author: "Biqbaq", seoTitle: "", seoDescription: "" });
+  const [form, setForm] = useState({ title: "", excerpt: "", category: "", tags: "", author: "Biqbaq", seoTitle: "", seoDescription: "", videoSummary: "" });
   const [loaded, setLoaded] = useState(postId === null);
   const [working, setWorking] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
@@ -98,6 +98,7 @@ function Editor({ postId, role, onClose }: { postId: string | null; role: BlogRo
       author: loadedPost.author_name,
       seoTitle: loadedPost.seo_title,
       seoDescription: loadedPost.seo_description,
+      videoSummary: loadedPost.video_summary ?? "",
     });
     setLoaded(true);
   }, []);
@@ -136,6 +137,7 @@ function Editor({ postId, role, onClose }: { postId: string | null; role: BlogRo
       author: form.author,
       seoTitle: form.seoTitle,
       seoDescription: form.seoDescription,
+      videoSummary: form.videoSummary,
     });
     if (!parsed.success) {
       setFailure(parsed.error.issues[0]?.message ?? "generic");
@@ -283,6 +285,10 @@ function Editor({ postId, role, onClose }: { postId: string | null; role: BlogRo
           )}
           <Field id="post-tags" label={t("fields.tags")} hint={t("hints.tags")}>
             <Input id="post-tags" value={form.tags} onChange={set("tags")} className="h-11 text-base md:text-sm" />
+          </Field>
+          {/* What the post's YouTube Short says (Q-85). Empty: the article is summarised automatically. */}
+          <Field id="post-video-summary" label={t("fields.videoSummary")} hint={t("hints.videoSummary")}>
+            <Textarea id="post-video-summary" value={form.videoSummary} rows={4} maxLength={LIMITS.videoSummary} onChange={set("videoSummary")} />
           </Field>
           <details className="text-sm">
             <summary className="cursor-pointer font-semibold">{t("seo")}</summary>

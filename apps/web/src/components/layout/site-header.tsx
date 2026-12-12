@@ -1,6 +1,7 @@
 import { LayoutGrid } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
+import { Wordmark } from "@/components/layout/wordmark";
 import { Link } from "@/i18n/navigation";
 import { AccountMenu } from "./account-menu";
 import { LocaleSwitcher } from "./locale-switcher";
@@ -29,7 +30,7 @@ export function SiteHeader() {
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:px-6">
         <Link href="/" className="flex items-center gap-2 rounded-lg font-heading text-xl font-extrabold tracking-tight">
           <BrandMark />
-          Biqbaq
+          <Wordmark />
         </Link>
         <nav aria-label={t("mainLabel")} className="hidden sm:ml-3 sm:block">
           <Link

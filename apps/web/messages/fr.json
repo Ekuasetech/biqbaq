@@ -218,7 +218,9 @@
     "notFoundTitle": "Article introuvable",
     "notFoundBody": "Cet article a peut-être été retiré ou n'est plus disponible.",
     "backToBlog": "Retour au blogue",
-    "tags": "Mots-clés"
+    "tags": "Mots-clés",
+    "videoTitle": "Vidéo : {title}",
+    "videoCaption": "Regardez cet article en courte vidéo."
   },
   "cargoCars": {
     "title": "Voitures cargo",
@@ -814,6 +816,10 @@
       "marketerBonus": {
         "title": "Prime de parrainage des spécialistes du marketing",
         "help": "Les spécialistes du marketing gagnent des points de récompense quand une boutique inscrite grâce à leur lien est vérifiée, une fois par boutique. Ils peuvent les dépenser en épicerie tout de suite."
+      },
+      "blogVideos": {
+        "title": "Vidéos du blogue",
+        "help": "Transforme chaque nouvel article publié en YouTube Short vertical (outils gratuits : le texte et la photo de l'article, une voix et une musique gratuites), téléversé en non répertorié sur la chaîne YouTube de Biqbaq. Articles en anglais."
       }
     },
     "items": {
@@ -1008,6 +1014,10 @@
       "phoneCodes": {
         "label": "Codes de téléphone par personne et par heure",
         "help": "Le nombre maximal de codes qu'une personne peut demander en une heure. Chaque code coûte quelques cents à Biqbaq."
+      },
+      "blogVideos": {
+        "label": "Créer des YouTube Shorts à partir des nouveaux articles",
+        "help": "Activé, un Short est créé pour chaque article publié à partir de maintenant, une fois la chaîne connectée ci-dessous. Les articles déjà publiés ne sont pas touchés."
       }
     },
     "history": {
@@ -1029,6 +1039,21 @@
     "rewardsPlaces": {
       "taken": "{taken} places de bienvenue prises sur {limit}, il en reste {left}.",
       "none": "Aucun acheteur ne reçoit de points de bienvenue tant que vous n'avez pas fixé combien d'acheteurs peuvent en recevoir."
+    },
+    "youtube": {
+      "connected": "Chaîne YouTube connectée le {date}.",
+      "notConnected": "Aucune chaîne YouTube connectée pour le moment.",
+      "counts": "{made, plural, one {# vidéo créée} other {# vidéos créées}}, {waiting} en attente, {failed} en échec.",
+      "connect": "Connecter la chaîne YouTube",
+      "reconnect": "Connecter de nouveau",
+      "disconnect": "Déconnecter",
+      "hint": "Vous vous connecterez avec le compte Google propriétaire de la chaîne YouTube de Biqbaq et autoriserez les téléversements. Les vidéos sont téléversées en non répertorié, pour que vous les vérifiiez et les rendiez publiques sur YouTube.",
+      "results": {
+        "connected": "Votre chaîne YouTube est connectée.",
+        "failed": "La chaîne YouTube n'a pas pu être connectée. Veuillez réessayer.",
+        "not_configured": "YouTube n'est pas encore configuré sur le serveur : les clés Google manquent.",
+        "not_allowed": "Seul le super administrateur peut connecter la chaîne YouTube."
+      }
     }
   },
   "auditLog": {
@@ -1160,7 +1185,10 @@
       "rewards_spend_decline": "A refusé une demande de points",
       "rewards_settle": "A enregistré un paiement de points à une boutique",
       "rewards_marketer_bonus": "A donné une prime de parrainage",
-      "phone_verify": "A vérifié un numéro de téléphone"
+      "phone_verify": "A vérifié un numéro de téléphone",
+      "blog_video": "A créé un YouTube Short à partir d'un article",
+      "youtube_connect": "A connecté la chaîne YouTube",
+      "youtube_disconnect": "A déconnecté la chaîne YouTube"
     }
   },
   "moderation": {
@@ -1511,7 +1539,8 @@
       "seoTitle": "Titre pour les moteurs de recherche",
       "seoDescription": "Description pour les moteurs de recherche",
       "categoryEn": "Nouvelle catégorie, en anglais",
-      "categoryFr": "En français"
+      "categoryFr": "En français",
+      "videoSummary": "Résumé pour la vidéo (facultatif)"
     },
     "hints": {
       "excerpt": "Une ou deux phrases, affichées sur les cartes et en haut de l'article.",
@@ -1521,7 +1550,8 @@
       "seoTitle": "Jusqu'à 70 caractères. Le titre est utilisé si ce champ est vide.",
       "seoDescription": "Jusqu'à 160 caractères. Le résumé est utilisé si ce champ est vide.",
       "publish": "Pour publier, il faut un résumé, un article, une catégorie et une photo de couverture.",
-      "authorWriter": "Vos articles affichent toujours le nom de votre compte. Modifiez-le sur la page de votre compte."
+      "authorWriter": "Vos articles affichent toujours le nom de votre compte. Modifiez-le sur la page de votre compte.",
+      "videoSummary": "Jusqu'à 4 points courts, un par ligne, pour le YouTube Short de l'article. Laissez vide et Biqbaq choisit les phrases les plus importantes de l'article."
     },
     "chooseCategory": "Choisir une catégorie",
     "newCategory": "Ajouter une catégorie",
@@ -1571,7 +1601,8 @@
       "imageNotUploaded": "Les photos doivent être ajoutées avec le bouton photo, pas collées d'autres sites.",
       "imageLimit": "Cet article contient déjà le nombre maximal de photos.",
       "linkInvalid": "Entrez une adresse web commençant par https://, ou une adresse courriel.",
-      "locked": "Cet article est publié, il ne peut donc plus être modifié."
+      "locked": "Cet article est publié, il ne peut donc plus être modifié.",
+      "tooManyPoints": "Utilisez jusqu'à 4 points, un par ligne."
     },
     "photoErrors": {
       "FORMAT": "Choisissez une photo JPG, PNG ou WebP.",
@@ -2036,7 +2067,8 @@
       "reward_spend_confirmed": "{shop} a déduit vos points de votre achat.",
       "reward_spend_declined": "{shop} a refusé vos points : ils sont de retour dans votre solde.",
       "reward_uses_settled": "Biqbaq vous a payé les points utilisés chez {shop}.",
-      "marketer_bonus_given": "{shop} est vérifiée : vous avez gagné une prime de parrainage."
+      "marketer_bonus_given": "{shop} est vérifiée : vous avez gagné une prime de parrainage.",
+      "blog_video_ready": "La vidéo de « {product} » est prête : nous vous l'avons envoyée par courriel."
     }
   },
   "referrals": {
@@ -2404,7 +2436,8 @@
       "about": "À propos",
       "emailTemplates": "Modèles de courriels",
       "rewards": "Points de récompense",
-      "rewardsReview": "Points de récompense"
+      "rewardsReview": "Points de récompense",
+      "blogVideos": "Vos vidéos"
     },
     "overview": {
       "today": "Aujourd'hui",
@@ -2854,7 +2887,8 @@
       "reward_spend_confirmed": "Points utilisés",
       "reward_spend_declined": "Utilisation de points refusée",
       "reward_uses_settled": "Points payés à la boutique",
-      "marketer_bonus_given": "Prime de parrainage"
+      "marketer_bonus_given": "Prime de parrainage",
+      "blog_video_ready": "Vidéo de blogue prête"
     },
     "edited": "Modifié",
     "language": "Langue",
@@ -3387,5 +3421,28 @@
     "listLabel": "Boutiques qui vous ont valu une prime",
     "points": "{points} points",
     "spend": "Dépenser vos points de prime"
+  },
+  "blogVideosPage": {
+    "title": "Vos vidéos",
+    "intro": "Les courtes vidéos de vos articles publiés, aussi envoyées par courriel. Publiez-les sur votre Instagram ou votre YouTube depuis votre téléphone. Chacune reste ici pendant 2 jours.",
+    "empty": "Aucune vidéo pour l'instant. Quand un de vos articles est publié et sa vidéo prête, nous vous l'envoyons par courriel et elle apparaît ici pendant 2 jours.",
+    "until": "Disponible jusqu'au {date}",
+    "preparing": "Préparation de la vidéo…",
+    "tapAgain": "Prête : touchez de nouveau pour partager",
+    "shareHelp": "Sur votre téléphone : touchez un bouton, puis choisissez Instagram (puis Reel) ou YouTube. La légende est copiée pour vous : il suffit de la coller.",
+    "shared": "C'est fait. Collez la légende avant de publier.",
+    "failed": "La vidéo n'a pas pu être chargée. Actualisez la page et réessayez.",
+    "download": "Télécharger la vidéo",
+    "caption": "Légende",
+    "copy": "Copier la légende",
+    "copied": "Légende copiée",
+    "youtube": "Voir sur la chaîne de Biqbaq",
+    "loadError": "Vos vidéos n'ont pas pu être chargées. Actualisez la page pour réessayer.",
+    "instagram": "Publier sur Instagram",
+    "youtubePost": "Publier sur YouTube",
+    "computerInstagram": "Sur un ordinateur, téléchargez la vidéo, puis publiez-la sur Instagram.",
+    "computerYoutube": "Sur un ordinateur, téléchargez la vidéo, puis publiez-la sur YouTube.",
+    "openInstagram": "Ouvrir Instagram",
+    "openYoutube": "Ouvrir la mise en ligne YouTube"
   }
 }

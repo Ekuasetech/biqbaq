@@ -61,6 +61,42 @@ Until these are set, the phone check cannot verify anyone, so leave Settings →
    never put them in browser code. `CONTACT_HASH_SECRET` must also be set (it already is).
 4. Redeploy, then try it yourself on Reward points before switching the check on.
 
+### Blog posts as YouTube Shorts (Q-85), optional
+
+Leave Settings → Blog videos → "Make YouTube Shorts from new posts" off until all of this is done.
+
+1. **Google Cloud** (a separate project, for example "Biqbaq Videos", so Google sign-in and its
+   branding review are not affected): enable the **YouTube Data API v3**. Create an **OAuth client
+   ID** of type *Web application* with the redirect URIs
+   `https://www.biqbaq.com/api/v1/youtube/callback` and, for the local copy,
+   `http://localhost:3000/api/v1/youtube/callback`. The YouTube channel may belong to a different
+   Google account from Super Admin's: Google asks which account when connecting. On the OAuth consent screen, add the
+   `https://www.googleapis.com/auth/youtube.upload` scope, set the app to **In production** and
+   submit it for verification (until it is verified, the connection may expire every 7 days).
+2. **A token key**: make 32 random bytes in base64 (for example `openssl rand -base64 32`). It
+   encrypts the channel's token; the same value goes on both services below. Never commit it.
+3. **The web service** (biqbaq): add `GOOGLE_YOUTUBE_CLIENT_ID`, `GOOGLE_YOUTUBE_CLIENT_SECRET`
+   and `YOUTUBE_TOKEN_KEY`. Redeploy.
+4. **The video worker**: in Render, *New → Background Worker*, from this repository, runtime
+   **Docker**, Dockerfile path `workers/video/Dockerfile`, Docker context the repository root,
+   plan **Starter** (approved by the owner, about US$7/month). Environment: `SUPABASE_URL` (the
+   live project URL), `SUPABASE_SERVICE_ROLE_KEY` (a secret key of its own, made in Supabase →
+   Project Settings → API Keys, so it can be deleted on its own), `NEXT_PUBLIC_SITE_URL`
+   (`https://www.biqbaq.com`), and the same three Google/YouTube values as the web service.
+   Never set `VIDEO_TEST_OUTPUT` there (it is refused on Render anyway).
+5. **Music** (optional): put the chosen YouTube Audio Library tracks in `workers/video/music/`,
+   each with a `.credit.txt` if it asks for credit; commit and redeploy the worker.
+6. Sign in as Super Admin, go to Settings → Blog videos, **Connect YouTube channel**, then switch
+   it on. The next post published gets a Short, uploaded unlisted.
+
+Writers' copies (Q-86): the migration creates the private `blog-videos` storage bucket. Each Short
+is about 3 MB, is emailed to the post's writer as an attachment, and is deleted after 2 days by
+the worker, so storage stays small.
+
+Local copy: `docker build -f workers/video/Dockerfile -t biqbaq-video-worker .` then run it with
+the local `SUPABASE_URL`/key from `apps/web/.env.development.local` and `VIDEO_TEST_OUTPUT=/out`
+(mounted folder): Shorts are saved there instead of uploaded.
+
 ## 3. The email and notification sender
 
 Emails, blog emails and phone notifications wait in a queue until the worker sends them. Call

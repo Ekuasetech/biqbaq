@@ -37,6 +37,7 @@ const TEMPLATES = [
   "reward_spend_declined",
   "reward_uses_settled",
   "marketer_bonus_given",
+  "blog_video_ready",
   "shop_suspended",
   "shop_restored",
   "publishing_suspended",
@@ -136,5 +137,17 @@ describe("renderEmail", () => {
     expect(renderEmail("nope", {}, person, SITE)).toBeNull();
     expect(renderEmail("constructor", {}, person, SITE)).toBeNull();
     expect(renderEmail("__proto__", {}, person, SITE)).toBeNull();
+  });
+});
+
+describe("a writer's video email (Q-86)", () => {
+  it("offers both Post to Instagram and Post to YouTube, leading to their videos page", () => {
+    const email = renderEmail("blog_video_ready", { product: "Pricing groceries" }, { name: "Ada", locale: "en" }, "https://www.biqbaq.com");
+    expect(email?.subject).toBe("Your video is ready");
+    expect(email?.html).toContain(">Post to Instagram</a>");
+    expect(email?.html).toContain(">Post to YouTube</a>");
+    expect(email?.html.match(/href="https:\/\/www\.biqbaq\.com\/admin\/blog\/videos"/g)).toHaveLength(2);
+    expect(email?.text).toContain("Post to YouTube: https://www.biqbaq.com/admin/blog/videos");
+    expect(email?.text).toContain('"Pricing groceries" is attached');
   });
 });

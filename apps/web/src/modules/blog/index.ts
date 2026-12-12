@@ -106,6 +106,16 @@ export async function getBlogPostBySlug(slug: string): Promise<BlogPost | null> 
   return row ? toBlogPost(row) : null;
 }
 
+/** The post's YouTube Short (Q-85), once made and uploaded, or null. */
+export async function getBlogVideoId(postId: string): Promise<string | null> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CATALOG_CACHE_TAG);
+  const { data, error } = await getSupabasePublicClient().from("public_blog_videos").select("youtube_id").eq("post_id", postId).maybeSingle();
+  const id = !error && typeof data?.youtube_id === "string" ? data.youtube_id : null;
+  return id && /^[A-Za-z0-9_-]{6,20}$/.test(id) ? id : null;
+}
+
 export async function listBlogPostSlugs(): Promise<string[]> {
   "use cache";
   cacheLife("minutes");

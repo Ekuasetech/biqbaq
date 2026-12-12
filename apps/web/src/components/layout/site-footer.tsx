@@ -1,3 +1,4 @@
+import { Wordmark } from "@/components/layout/wordmark";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { CATEGORY_SLUGS } from "@/modules/product-catalog";
@@ -66,7 +67,7 @@ export function SiteFooter({ showAbout = false }: { showAbout?: boolean }) {
           </nav>
         </div>
         <p {...reveal("rise", 150)} aria-hidden className="pointer-events-none mt-14 pb-[0.2em] text-center font-heading text-[25vw] leading-[0.95] font-extrabold tracking-tighter select-none xl:text-[21rem]">
-          biqbaq
+          <Wordmark text="biqbaq" onDark />
         </p>
       </div>
     </footer>

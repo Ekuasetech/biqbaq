@@ -15,6 +15,8 @@ interface Copy {
   reason?: string;
   action: string;
   path: string;
+  /** A second button, for the one email that offers two (a writer's video, Q-86). */
+  second?: { action: string; path: string };
 }
 
 const ROLE_NAMES: Record<EmailLocale, Record<string, string>> = {
@@ -480,6 +482,24 @@ const TEMPLATES: Record<string, Record<EmailLocale, Build>> = {
       path: "/account/rewards",
     }),
   },
+  // A blog post's Short, emailed to its writer with the video attached (Q-86). "x" is the
+  // post's title. Both buttons open the writer's video page, which posts it from their phone.
+  blog_video_ready: {
+    en: (x) => ({
+      subject: "Your video is ready",
+      body: `The short video of your post "${x}" is attached. To post it to your Instagram or YouTube, tap a button below on your phone: the video is ready to post in a few taps. It stays on Biqbaq for 2 days; the attached copy is yours to keep.`,
+      action: "Post to Instagram",
+      path: "/admin/blog/videos",
+      second: { action: "Post to YouTube", path: "/admin/blog/videos" },
+    }),
+    fr: (x) => ({
+      subject: "Votre vidéo est prête",
+      body: `La courte vidéo de votre article « ${x} » est jointe. Pour la publier sur votre Instagram ou votre YouTube, touchez un bouton ci-dessous sur votre téléphone : la vidéo est prête à publier en quelques touches. Elle reste sur Biqbaq pendant 2 jours; la copie jointe est à vous.`,
+      action: "Publier sur Instagram",
+      path: "/admin/blog/videos",
+      second: { action: "Publier sur YouTube", path: "/admin/blog/videos" },
+    }),
+  },
   order_disputed: {
     en: (x) => ({
       subject: "A payment was disputed",
@@ -740,6 +760,7 @@ const PLACEHOLDER: Record<string, "role" | "shop" | "product"> = {
   reward_spend_declined: "shop",
   reward_uses_settled: "shop",
   marketer_bonus_given: "shop",
+  blog_video_ready: "product",
 };
 
 export const NOTIFICATION_TEMPLATES = Object.keys(TEMPLATES);
@@ -793,7 +814,8 @@ export function renderEmail(
   const link = `${root}${builtIn.path}`;
   const greeting = GREETING[locale](recipient.name);
 
-  const text = [greeting, body, reason ? `${builtIn.reason}: ${reason}` : null, `${action}: ${link}`, "Biqbaq"]
+  const second = builtIn.second ? { label: builtIn.second.action, link: `${root}${builtIn.second.path}` } : null;
+  const text = [greeting, body, reason ? `${builtIn.reason}: ${reason}` : null, `${action}: ${link}`, second ? `${second.label}: ${second.link}` : null, "Biqbaq"]
     .filter(Boolean)
     .join("\n\n");
 
@@ -835,6 +857,7 @@ export function renderEmail(
       paragraphs(body),
       reason ? emailParagraph(`<strong>${escapeHtml(builtIn.reason!)}:</strong> ${escapeHtml(reason)}`) : "",
       emailButton(escapeHtml(link), escapeHtml(action)),
+      second ? emailButton(escapeHtml(second.link), escapeHtml(second.label)) : "",
     ].join(""),
   });
 

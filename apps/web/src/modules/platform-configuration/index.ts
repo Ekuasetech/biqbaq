@@ -101,6 +101,11 @@ export const SETTING_GROUPS: { id: string; settings: SettingDefinition[] }[] = [
     ],
   },
   {
+    // Blog posts as YouTube Shorts (Q-85), with the channel connection shown under the switch.
+    id: "blogVideos",
+    settings: [{ key: "blog.videos_enabled", id: "blogVideos", kind: "toggle" }],
+  },
+  {
     // Marketer referral bonus (Q-82): points for referred shops that become verified.
     id: "marketerBonus",
     settings: [

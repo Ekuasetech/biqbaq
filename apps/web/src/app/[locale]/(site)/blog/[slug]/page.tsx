@@ -11,7 +11,7 @@ import { RecordView } from "@/components/product/record-view";
 import { ShareButtons } from "@/components/product/share-buttons";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
-import { getBlogPostBySlug, listBlogPostSlugs } from "@/modules/blog";
+import { getBlogPostBySlug, getBlogVideoId, listBlogPostSlugs } from "@/modules/blog";
 import { getFeatureFlags } from "@/modules/product-catalog";
 
 type Props = PageProps<"/[locale]/blog/[slug]">;
@@ -41,6 +41,7 @@ export default async function BlogPostPage({ params }: Props) {
 
   const t = await getTranslations({ locale, namespace: "blog" });
   const features = await getFeatureFlags();
+  const videoId = await getBlogVideoId(post.id);
   const published = new Intl.DateTimeFormat(locale === "fr" ? "fr-CA" : "en-CA", {
     dateStyle: "long",
     timeZone: "UTC",
@@ -73,6 +74,22 @@ export default async function BlogPostPage({ params }: Props) {
             <Image src={post.imageUrl} alt="" fill preload sizes="(min-width: 768px) 768px, 100vw" className="object-cover" />
           </div>
           <p className="mt-6 text-lg font-medium">{post.excerpt}</p>
+          {/* The post as a YouTube Short (Q-85), in YouTube's privacy-enhanced player. */}
+          {videoId && (
+            <figure className="mx-auto mt-6 w-full max-w-xs">
+              <div className="relative aspect-[9/16] overflow-hidden rounded-3xl bg-muted">
+                <iframe
+                  src={`https://www.youtube-nocookie.com/embed/${videoId}?rel=0`}
+                  title={t("videoTitle", { title: post.title })}
+                  loading="lazy"
+                  allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  className="absolute inset-0 size-full"
+                />
+              </div>
+              <figcaption className="mt-2 text-center text-xs text-muted-foreground">{t("videoCaption")}</figcaption>
+            </figure>
+          )}
           {post.content ? (
             <RichTextView doc={post.content} />
           ) : (

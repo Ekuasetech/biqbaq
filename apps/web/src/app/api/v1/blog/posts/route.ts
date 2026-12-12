@@ -43,6 +43,7 @@ export async function POST(request: Request) {
     p_author_name: form.author,
     p_seo_title: form.seoTitle,
     p_seo_description: form.seoDescription,
+    p_video_summary: form.videoSummary || null,
     p_content: doc,
   });
   if (error) return failFromDatabase(error);

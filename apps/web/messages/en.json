@@ -218,7 +218,9 @@
     "notFoundTitle": "Article not found",
     "notFoundBody": "This article may have been removed or is no longer available.",
     "backToBlog": "Back to the blog",
-    "tags": "Tags"
+    "tags": "Tags",
+    "videoTitle": "Video: {title}",
+    "videoCaption": "Watch this post as a short video."
   },
   "cargoCars": {
     "title": "Cargo Cars",
@@ -814,6 +816,10 @@
       "marketerBonus": {
         "title": "Marketer referral bonus",
         "help": "Marketers earn reward points when a shop that joined through their link becomes verified, once per shop. They can spend them on groceries straight away."
+      },
+      "blogVideos": {
+        "title": "Blog videos",
+        "help": "Turns each newly published blog post into a vertical YouTube Short (free tools: the post's own text and photo, a free voice and music), uploaded unlisted to Biqbaq's YouTube channel. English posts."
       }
     },
     "items": {
@@ -1008,6 +1014,10 @@
       "phoneCodes": {
         "label": "Phone codes per person an hour",
         "help": "The most codes one person can ask for in an hour. Each code costs Biqbaq a few cents."
+      },
+      "blogVideos": {
+        "label": "Make YouTube Shorts from new posts",
+        "help": "On makes a Short for every post published from now on, after the channel is connected below. Posts already published are not affected."
       }
     },
     "history": {
@@ -1029,6 +1039,21 @@
     "rewardsPlaces": {
       "taken": "{taken} of {limit} welcome places taken, {left} left.",
       "none": "No buyers get welcome points until you set how many buyers can."
+    },
+    "youtube": {
+      "connected": "YouTube channel connected on {date}.",
+      "notConnected": "No YouTube channel connected yet.",
+      "counts": "{made, plural, one {# video made} other {# videos made}}, {waiting} waiting, {failed} failed.",
+      "connect": "Connect YouTube channel",
+      "reconnect": "Connect again",
+      "disconnect": "Disconnect",
+      "hint": "You'll sign in with the Google account that owns Biqbaq's YouTube channel and allow uploads. Videos are uploaded as unlisted for you to check and make public on YouTube.",
+      "results": {
+        "connected": "Your YouTube channel is connected.",
+        "failed": "The YouTube channel couldn't be connected. Please try again.",
+        "not_configured": "YouTube isn't set up on the server yet: the Google keys are missing.",
+        "not_allowed": "Only Super Admin can connect the YouTube channel."
+      }
     }
   },
   "auditLog": {
@@ -1160,7 +1185,10 @@
       "rewards_spend_decline": "Declined a points request",
       "rewards_settle": "Recorded a payment to a shop for points used",
       "rewards_marketer_bonus": "Gave a marketer a referral bonus",
-      "phone_verify": "Verified a phone number"
+      "phone_verify": "Verified a phone number",
+      "blog_video": "Made a YouTube Short from a blog post",
+      "youtube_connect": "Connected the YouTube channel",
+      "youtube_disconnect": "Disconnected the YouTube channel"
     }
   },
   "moderation": {
@@ -1511,7 +1539,8 @@
       "seoTitle": "Search engine title",
       "seoDescription": "Search engine description",
       "categoryEn": "New category, in English",
-      "categoryFr": "In French"
+      "categoryFr": "In French",
+      "videoSummary": "Video summary (optional)"
     },
     "hints": {
       "excerpt": "One or two sentences, shown on cards and at the top of the article.",
@@ -1521,7 +1550,8 @@
       "seoTitle": "Up to 70 characters. The title is used if this is empty.",
       "seoDescription": "Up to 160 characters. The summary is used if this is empty.",
       "publish": "Publishing needs a summary, an article, a category and a cover photo.",
-      "authorWriter": "Your posts always show your account name. Change it on your account page."
+      "authorWriter": "Your posts always show your account name. Change it on your account page.",
+      "videoSummary": "Up to 4 short points, one per line, for the post's YouTube Short. Leave empty and Biqbaq picks the article's most important sentences."
     },
     "chooseCategory": "Choose a category",
     "newCategory": "Add a category",
@@ -1571,7 +1601,8 @@
       "imageNotUploaded": "Photos must be added with the photo button, not pasted from other sites.",
       "imageLimit": "This article has as many photos as it can hold.",
       "linkInvalid": "Enter a web address starting with https://, or an email address.",
-      "locked": "This post is published, so it can no longer be changed."
+      "locked": "This post is published, so it can no longer be changed.",
+      "tooManyPoints": "Use up to 4 points, one per line."
     },
     "photoErrors": {
       "FORMAT": "Choose a JPG, PNG or WebP photo.",
@@ -2036,7 +2067,8 @@
       "reward_spend_confirmed": "{shop} took your points off your purchase.",
       "reward_spend_declined": "{shop} declined your points, so they're back in your balance.",
       "reward_uses_settled": "Biqbaq paid you for reward points used at {shop}.",
-      "marketer_bonus_given": "{shop} is verified: you earned a referral bonus."
+      "marketer_bonus_given": "{shop} is verified: you earned a referral bonus.",
+      "blog_video_ready": "The video of “{product}” is ready: we emailed it to you."
     }
   },
   "referrals": {
@@ -2404,7 +2436,8 @@
       "about": "About us",
       "emailTemplates": "Email templates",
       "rewards": "Reward points",
-      "rewardsReview": "Reward points"
+      "rewardsReview": "Reward points",
+      "blogVideos": "Your videos"
     },
     "overview": {
       "today": "Today",
@@ -2854,7 +2887,8 @@
       "reward_spend_confirmed": "Points used",
       "reward_spend_declined": "Points use declined",
       "reward_uses_settled": "Points paid to shop",
-      "marketer_bonus_given": "Marketer referral bonus"
+      "marketer_bonus_given": "Marketer referral bonus",
+      "blog_video_ready": "Blog video ready"
     },
     "edited": "Edited",
     "language": "Language",
@@ -3387,5 +3421,28 @@
     "listLabel": "Shops that earned you a bonus",
     "points": "{points} points",
     "spend": "Spend your bonus points"
+  },
+  "blogVideosPage": {
+    "title": "Your videos",
+    "intro": "Short videos of your published posts, also sent to you by email. Post them to your Instagram or YouTube from your phone. Each stays here for 2 days.",
+    "empty": "No videos right now. When a post of yours is published and its video is made, we email it to you and it appears here for 2 days.",
+    "until": "Available until {date}",
+    "preparing": "Getting the video ready…",
+    "tapAgain": "Ready: tap again to share",
+    "shareHelp": "On your phone: tap a button, then choose Instagram (then Reel) or YouTube. The caption is copied for you, so just paste it.",
+    "shared": "Done. Paste the caption before posting.",
+    "failed": "The video could not be loaded. Refresh the page and try again.",
+    "download": "Download video",
+    "caption": "Caption",
+    "copy": "Copy caption",
+    "copied": "Caption copied",
+    "youtube": "Watch on Biqbaq's channel",
+    "loadError": "Your videos could not be loaded. Refresh the page to try again.",
+    "instagram": "Post to Instagram",
+    "youtubePost": "Post to YouTube",
+    "computerInstagram": "On a computer, download the video, then upload it on Instagram.",
+    "computerYoutube": "On a computer, download the video, then upload it on YouTube.",
+    "openInstagram": "Open Instagram",
+    "openYoutube": "Open YouTube upload"
   }
 }

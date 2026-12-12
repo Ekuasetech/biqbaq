@@ -67,7 +67,7 @@ export function emailLayout(options: { locale: EmailLocale; siteUrl: string; con
 
   const header =
     `<tr><td style="background:${EMAIL_COLOURS.navy};padding:18px 28px;border-radius:16px 16px 0 0">` +
-    `<a href="${home}" style="${FONT};font-size:22px;font-weight:bold;color:#ffffff;text-decoration:none;letter-spacing:-0.5px">Biqbaq</a>` +
+    `<a href="${home}" style="${FONT};font-size:22px;font-weight:bold;color:#ffffff;text-decoration:none;letter-spacing:-0.5px">Bi<span style="color:#ff6b6b">q</span>ba<span style="color:#ff6b6b">q</span></a>` +
     `</td></tr>`;
 
   const hero = welcome

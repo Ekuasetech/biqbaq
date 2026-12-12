@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
 export const BLOG_FILTERS = ["all", "draft", "scheduled", "published", "archived"] as const;
-export const LIMITS = { title: 200, excerpt: 300, body: 50000, author: 100, seoTitle: 70, seoDescription: 160, tags: 10, tag: 40 } as const;
+export const LIMITS = { title: 200, excerpt: 300, body: 50000, author: 100, seoTitle: 70, seoDescription: 160, tags: 10, tag: 40, videoSummary: 700, videoPoints: 4 } as const;
 
 // Error values are keys into the blogAdmin.errors messages. The database applies the same rules.
 export const postSchema = z.object({
@@ -14,6 +14,13 @@ export const postSchema = z.object({
   author: z.string().trim().max(LIMITS.author, "tooLong"),
   seoTitle: z.string().trim().max(LIMITS.seoTitle, "tooLong"),
   seoDescription: z.string().trim().max(LIMITS.seoDescription, "tooLong"),
+  // The post's video (Q-85): up to 4 short points, one per line. Empty: summarised automatically.
+  videoSummary: z
+    .string()
+    .trim()
+    .max(LIMITS.videoSummary, "tooLong")
+    .refine((text) => text.split(/\n/).filter((line) => line.trim()).length <= LIMITS.videoPoints, "tooManyPoints")
+    .default(""),
 });
 export type PostForm = z.infer<typeof postSchema>;
 
@@ -62,6 +69,7 @@ export interface EditablePost {
   author_name: string;
   seo_title: string;
   seo_description: string;
+  video_summary: string | null;
   status: string;
   publish_at: string | null;
   cover_url: string | null;
