@@ -2056,7 +2056,7 @@ test.describe("public marketplace", () => {
             await editor.getByRole("button", { name: "Save draft" }).click();
             await expect(editor.getByText("Enter a title.")).toBeVisible();
             await editor.getByLabel("Title", { exact: true }).fill(title);
-            await editor.getByLabel("Summary").fill("A short summary.");
+            await editor.getByLabel("Summary", { exact: true }).fill("A short summary.");
             // Typed in the Tiptap editor, with a heading, bold text and a link from its toolbar.
             const article = editor.getByRole("textbox", { name: "Article" });
             await article.click();

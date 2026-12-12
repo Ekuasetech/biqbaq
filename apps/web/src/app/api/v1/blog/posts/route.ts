@@ -5,6 +5,7 @@ import { destroyAsset } from "@/modules/media-management/cloudinary";
 import { currentUser, fail, failFromDatabase } from "@/modules/media-management/server";
 import { postSchema } from "@/modules/blog/admin";
 import { docImages, docText, tryCleanDoc } from "@/modules/blog/rich-text";
+import { saveBlogPost } from "@/modules/blog/save";
 
 const requestSchema = postSchema.omit({ body: true }).extend({ id: z.uuid().nullable(), content: z.unknown() });
 
@@ -33,7 +34,7 @@ export async function POST(request: Request) {
   if (used.some((url) => !images.some((image) => image.url === url))) return fail(400, "IMAGE_NOT_UPLOADED");
 
   const body = docText(doc);
-  const { data, error } = await supabase.rpc("save_blog_post", {
+  const { data, error } = await saveBlogPost(supabase, {
     p_id: id,
     p_title: form.title,
     p_excerpt: form.excerpt,
