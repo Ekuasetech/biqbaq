@@ -2437,7 +2437,8 @@
       "emailTemplates": "Modèles de courriels",
       "rewards": "Points de récompense",
       "rewardsReview": "Points de récompense",
-      "blogVideos": "Vos vidéos"
+      "blogVideos": "Vos vidéos",
+      "publicLinks": "Liens publics"
     },
     "overview": {
       "today": "Aujourd'hui",
@@ -3444,5 +3445,34 @@
     "computerYoutube": "Sur un ordinateur, téléchargez la vidéo, puis publiez-la sur YouTube.",
     "openInstagram": "Ouvrir Instagram",
     "openYoutube": "Ouvrir la mise en ligne YouTube"
+  },
+  "publicLinks": {
+    "title": "Liens publics",
+    "intro": "Le lien développeur de chaque boutique et de chaque rédacteur de blogue. Un développeur s'en sert pour afficher leurs produits ou leurs articles sur leur propre site.",
+    "search": "Rechercher par nom, courriel ou adresse",
+    "kind": "Type",
+    "allKinds": "Tous les liens",
+    "searchButton": "Rechercher",
+    "kinds": {
+      "shop": "Boutique",
+      "writer": "Rédacteur de blogue"
+    },
+    "working": "Actif",
+    "notWorking": "Inactif",
+    "owner": "{name} · {email}",
+    "noName": "Sans nom",
+    "link": "Lien développeur",
+    "copy": "Copier le lien",
+    "copied": "Copié",
+    "open": "Ouvrir",
+    "shopOff": "La boutique n'est pas active : ce lien répond « introuvable » jusqu'à ce qu'elle le soit.",
+    "writerOff": "Le rôle ou le compte de ce rédacteur n'est pas actif : ce lien répond « introuvable » jusqu'à ce qu'il le soit.",
+    "count": "{count, plural, one {# lien} other {# liens}}",
+    "empty": "Aucun lien ne correspond à cette recherche.",
+    "loadError": "Les liens n'ont pas pu être chargés. Actualisez la page pour réessayer.",
+    "pagination": "Pages",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "page": "Page {page} sur {pages}"
   }
 }

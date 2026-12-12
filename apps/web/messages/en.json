@@ -2437,7 +2437,8 @@
       "emailTemplates": "Email templates",
       "rewards": "Reward points",
       "rewardsReview": "Reward points",
-      "blogVideos": "Your videos"
+      "blogVideos": "Your videos",
+      "publicLinks": "Public links"
     },
     "overview": {
       "today": "Today",
@@ -3444,5 +3445,34 @@
     "computerYoutube": "On a computer, download the video, then upload it on YouTube.",
     "openInstagram": "Open Instagram",
     "openYoutube": "Open YouTube upload"
+  },
+  "publicLinks": {
+    "title": "Public links",
+    "intro": "The developer link of every shop and Blog Writer. A developer uses it to load their products or posts into their own website.",
+    "search": "Search by name, email or address",
+    "kind": "Kind",
+    "allKinds": "All links",
+    "searchButton": "Search",
+    "kinds": {
+      "shop": "Shop",
+      "writer": "Blog Writer"
+    },
+    "working": "Working",
+    "notWorking": "Not working",
+    "owner": "{name} · {email}",
+    "noName": "No name",
+    "link": "Developer link",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "open": "Open",
+    "shopOff": "The shop isn't active, so this link answers \"not found\" until it is.",
+    "writerOff": "This writer's role or account isn't active, so this link answers \"not found\" until it is.",
+    "count": "{count, plural, one {# link} other {# links}}",
+    "empty": "No links match this search.",
+    "loadError": "The links could not be loaded. Refresh the page to try again.",
+    "pagination": "Pages",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {page} of {pages}"
   }
 }

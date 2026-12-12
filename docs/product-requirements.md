@@ -636,6 +636,10 @@ Status: requested by the owner on 2026-12-02, inspired by tools such as ShortsCr
 * English posts only for now; every published post gets a video, Blog Writers' included.
 * Quiet royalty-free background music from YouTube's Audio Library, credited in the video description where a track asks.
 
+11.6 Public Links for Super Admin (built on the local copy, not live, Q-88)
+* A Super Admin-only "Public links" page lists every developer link Biqbaq gives out: each shop's product link and each Blog Writer's posts link (portfolio links once built), with the owner's name and email and whether the link works now.
+* Search by name, email or address; filter by kind; copy or open each link. Members without a link are not listed.
+
 12. Advertisement Management
 Super Admin must be able to create and manage advertisements displayed across the frontend.
 Features:

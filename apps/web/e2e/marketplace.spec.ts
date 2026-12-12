@@ -4023,6 +4023,46 @@ test.describe("public marketplace", () => {
           await writer.context.close();
         });
 
+        // Q-88: Super Admin sees every shop's and Blog Writer's developer link, and whether it works.
+        test("Super Admin lists every developer link under Public links", async ({ page, browser, request }) => {
+          test.setTimeout(90000);
+          const admin = await confirmedAccount(page, request);
+          makeSuperAdmin(admin);
+          const writer = await newApplicant(browser, request);
+          const name = `Links ${Date.now()}${Math.floor(Math.random() * 1e6)}`;
+          sql(`update public.profiles set display_name = '${name}' where id = (select id from auth.users where email = '${writer.email}'); insert into public.user_roles (user_id, role_key) select id, 'blog_writer' from auth.users where email = '${writer.email}'`);
+          const slug = sql(`select slug from public.blog_writers w join auth.users u on u.id = w.user_id where u.email = '${writer.email}'`);
+
+          await page.goto("/account");
+          await openNavGroup(page, "People");
+          await page.getByRole("navigation", { name: "Dashboard" }).getByRole("link", { name: "Public links" }).click({ timeout: 15000 });
+          await expect(page).toHaveURL(/\/admin\/public-links$/);
+          await page.getByLabel("Search by name, email or address").fill(name);
+          await page.getByRole("button", { name: "Search", exact: true }).click();
+          const card = page.getByRole("article", { name });
+          await expect(card).toBeVisible({ timeout: 15000 });
+          await expect(card).toContainText("Blog Writer");
+          await expect(card).toContainText("Working");
+          await expect(card).toContainText(writer.email);
+          const link = await card.getByLabel("Developer link").inputValue();
+          expect(link).toMatch(new RegExp(`/api/v1/writers/${slug}/posts$`));
+          expect((await request.get(new URL(link).pathname)).status()).toBe(200);
+
+          // Suspended: still listed, marked as not working.
+          sql(`update public.user_roles set status = 'suspended' where role_key = 'blog_writer' and user_id = (select id from auth.users where email = '${writer.email}')`);
+          await page.reload();
+          await page.getByLabel("Search by name, email or address").fill(name);
+          await page.getByRole("button", { name: "Search", exact: true }).click();
+          await expect(page.getByRole("article", { name })).toContainText("Not working", { timeout: 15000 });
+
+          // A member without Super Admin gets nothing.
+          await writer.page.goto("/admin/public-links");
+          await expect(writer.page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 15000 });
+          await writer.page.waitForTimeout(1500);
+          await expect(writer.page.getByRole("article")).toHaveCount(0);
+          await writer.context.close();
+        });
+
         // Q-86: a writer's post video is emailed to them, and waits on "Your videos" for 2 days, for
         // them alone to post to their Instagram or YouTube, or download; the bell says so too.
         test("a Blog Writer finds their post's video under Your videos", async ({ page, browser, request }) => {

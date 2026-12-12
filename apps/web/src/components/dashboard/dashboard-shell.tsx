@@ -17,6 +17,7 @@ import {
   Images,
   Info,
   LayoutDashboard,
+  Link2,
   LogOut,
   Mail,
   MailOpen,
@@ -184,6 +185,8 @@ function useNavigation(data: DashboardData | null, pathname: string) {
       { href: "/admin/role-applications", label: t("applications"), icon: ClipboardCheck, badge: data?.admin?.pending_applications },
       { href: "/admin/verification", label: t("verification"), icon: ShieldCheck, badge: data?.admin?.pending_verifications },
       { href: "/admin/people", label: t("people"), icon: Users },
+      // Every shop's and Blog Writer's developer link (Q-88).
+      { href: "/admin/public-links", label: t("publicLinks"), icon: Link2 },
     );
   } else if (a?.applications === "blog_writer") {
     people.push({ href: "/admin/role-applications", label: t("applications"), icon: ClipboardCheck, badge: a.pending_blog_applications ?? undefined });
