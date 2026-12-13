@@ -10,7 +10,7 @@ const PAGE_SIZE = 20;
 const secondaryButton =
   "inline-flex h-10 items-center justify-center rounded-lg border border-border px-4 text-sm font-semibold hover:bg-muted disabled:opacity-60";
 
-type Kind = "shop" | "writer";
+type Kind = "shop" | "writer" | "portfolio";
 
 interface LinkRow {
   kind: Kind;
@@ -24,10 +24,13 @@ interface LinkRow {
 
 /** The developer link for each kind, as the public API serves it. */
 export function publicLinkPath(kind: Kind, slug: string) {
-  return kind === "shop" ? `/api/v1/sellers/${encodeURIComponent(slug)}/products` : `/api/v1/writers/${encodeURIComponent(slug)}/posts`;
+  const id = encodeURIComponent(slug);
+  if (kind === "shop") return `/api/v1/sellers/${id}/products`;
+  if (kind === "writer") return `/api/v1/writers/${id}/posts`;
+  return `/api/v1/portfolios/${id}`;
 }
 
-/** Every shop's and Blog Writer's developer link, for Super Admin (Q-88). */
+/** Every shop's, Blog Writer's and portfolio's developer link, for Super Admin (Q-88, Q-87). */
 export function PublicLinksScreen() {
   const t = useTranslations("publicLinks");
   const [typed, setTyped] = useState("");
@@ -86,6 +89,7 @@ export function PublicLinksScreen() {
             <option value="">{t("allKinds")}</option>
             <option value="shop">{t("kinds.shop")}</option>
             <option value="writer">{t("kinds.writer")}</option>
+            <option value="portfolio">{t("kinds.portfolio")}</option>
           </select>
         </label>
         <button type="submit" className={secondaryButton}>
@@ -154,7 +158,7 @@ function LinkCard({ row, url }: { row: LinkRow; url: string }) {
           {t("open")}
         </a>
       </div>
-      {!row.working && <p className="text-xs text-muted-foreground">{t(row.kind === "shop" ? "shopOff" : "writerOff")}</p>}
+      {!row.working && <p className="text-xs text-muted-foreground">{t(`${row.kind}Off`)}</p>}
     </article>
   );
 }

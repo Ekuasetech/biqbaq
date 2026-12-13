@@ -106,6 +106,11 @@ export const SETTING_GROUPS: { id: string; settings: SettingDefinition[] }[] = [
     settings: [{ key: "blog.videos_enabled", id: "blogVideos", kind: "toggle" }],
   },
   {
+    // Portfolios for every member (Q-87): a developer link and a simple page, off until launch.
+    id: "portfolio",
+    settings: [{ key: "portfolio.enabled", id: "portfolioEnabled", kind: "toggle" }],
+  },
+  {
     // Marketer referral bonus (Q-82): points for referred shops that become verified.
     id: "marketerBonus",
     settings: [

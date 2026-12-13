@@ -637,8 +637,20 @@ Status: requested by the owner on 2026-12-02, inspired by tools such as ShortsCr
 * Quiet royalty-free background music from YouTube's Audio Library, credited in the video description where a track asks.
 
 11.6 Public Links for Super Admin (built on the local copy, not live, Q-88)
-* A Super Admin-only "Public links" page lists every developer link Biqbaq gives out: each shop's product link and each Blog Writer's posts link (portfolio links once built), with the owner's name and email and whether the link works now.
+* A Super Admin-only "Public links" page lists every developer link Biqbaq gives out: each shop's product link, each Blog Writer's posts link and each portfolio's link (§11.7), with the owner's name and email and whether the link works now.
 * Search by name, email or address; filter by kind; copy or open each link. Members without a link are not listed.
+
+11.7 Portfolios for Members (profile and links built on the local copy, not live; resume upload to come, Q-87)
+Requested by the owner on 2026-12-10 for students in Canada. Biqbaq supplies the data and one simple page; it does not build or host the member's own website.
+* Any account holder can make one portfolio. No approval and no proof of being a student.
+* What it holds: headline, about, school and program, city and province (no street address), links, education, experience, projects, certificates and skills. Web addresses must use https. Everything is shown as plain text.
+* Nothing is public until the member publishes. Publishing needs their account name and a headline. Unpublishing takes the page and the link down at once.
+* Publishing gives a developer link, `/api/v1/portfolios/{slug}` (JSON, no key, the usual hourly limit per visitor), and a page on Biqbaq, `/portfolio/{slug}`, kept out of search engines.
+* Email and phone are shown only when the member ticks each one; both are off by default. The form says never to enter a SIN, permit, passport or student number.
+* Super Admin switch "Members can make portfolios" on Settings, off by default. Off hides every page and link and the menu item; portfolios are kept.
+* Super Admin can hide or restore a portfolio with a reason, on Administration → People → Portfolios. The member sees the reason, and each action is audited. A suspended account's portfolio is not public.
+* Still to come (step 3): a resume upload (PDF, up to 2 MB), private unless the member chooses to make it public after a warning; public downloads go through a link that expires after 60 seconds.
+* Before switching it on: the owner approves Privacy Notice wording for portfolios and resumes, and decides whether a minimum age applies.
 
 12. Advertisement Management
 Super Admin must be able to create and manage advertisements displayed across the frontend.

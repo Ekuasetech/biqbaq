@@ -820,6 +820,10 @@
       "blogVideos": {
         "title": "Blog videos",
         "help": "Turns each newly published blog post into a vertical YouTube Short (free tools: the post's own text and photo, a free voice and music), uploaded unlisted to Biqbaq's YouTube channel. English posts."
+      },
+      "portfolio": {
+        "title": "Portfolios",
+        "help": "Lets every member describe their studies and work and publish it as a simple Biqbaq page and a developer link, for whoever builds their personal website. Pages stay out of search engines."
       }
     },
     "items": {
@@ -1018,6 +1022,10 @@
       "blogVideos": {
         "label": "Make YouTube Shorts from new posts",
         "help": "On makes a Short for every post published from now on, after the channel is connected below. Posts already published are not affected."
+      },
+      "portfolioEnabled": {
+        "label": "Members can make portfolios",
+        "help": "Off hides every portfolio page and developer link, and the My portfolio menu item. Portfolios are kept and come back when it is on again."
       }
     },
     "history": {
@@ -2438,7 +2446,9 @@
       "rewards": "Reward points",
       "rewardsReview": "Reward points",
       "blogVideos": "Your videos",
-      "publicLinks": "Public links"
+      "publicLinks": "Public links",
+      "portfolio": "My portfolio",
+      "portfolios": "Portfolios"
     },
     "overview": {
       "today": "Today",
@@ -3448,14 +3458,15 @@
   },
   "publicLinks": {
     "title": "Public links",
-    "intro": "The developer link of every shop and Blog Writer. A developer uses it to load their products or posts into their own website.",
+    "intro": "The developer link of every shop, Blog Writer and published portfolio. A developer uses it to load their products, posts or portfolio into their own website.",
     "search": "Search by name, email or address",
     "kind": "Kind",
     "allKinds": "All links",
     "searchButton": "Search",
     "kinds": {
       "shop": "Shop",
-      "writer": "Blog Writer"
+      "writer": "Blog Writer",
+      "portfolio": "Portfolio"
     },
     "working": "Working",
     "notWorking": "Not working",
@@ -3470,6 +3481,160 @@
     "count": "{count, plural, one {# link} other {# links}}",
     "empty": "No links match this search.",
     "loadError": "The links could not be loaded. Refresh the page to try again.",
+    "pagination": "Pages",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {page} of {pages}",
+    "portfolioOff": "The portfolio isn't published, is hidden, or the account isn't active, so this link answers \"not found\" until it is."
+  },
+  "portfolio": {
+    "pageTitle": "My portfolio",
+    "intro": "Describe your studies and work. Once you publish, you get a simple page on Biqbaq and a developer link that anyone building your personal website can use.",
+    "loadError": "Your portfolio could not be loaded. Refresh the page to try again.",
+    "off": "Portfolios aren't available right now. Anything you saved is kept, and nobody else can see it.",
+    "statusTitle": "Publishing",
+    "statusHelp": "Nothing is public until you publish, and unpublishing takes your page and developer link down at once.",
+    "public": "Public",
+    "draft": "Not published",
+    "notSaved": "Not saved yet",
+    "hidden": "Hidden by Biqbaq",
+    "hiddenBy": "Biqbaq has hidden your portfolio: {reason}. Contact Biqbaq if you think this is a mistake.",
+    "saveFirst": "Save your portfolio first, then publish it.",
+    "publish": "Publish",
+    "unpublish": "Unpublish",
+    "publishedNow": "Published. Your page and developer link are live.",
+    "unpublishedNow": "Unpublished. Your page and developer link are no longer public.",
+    "pageLink": "Your page on Biqbaq",
+    "apiLink": "Developer link",
+    "apiHelp": "Give this to whoever builds your website. It returns your published portfolio as JSON, and changes as soon as you save.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "open": "Open",
+    "delete": "Delete portfolio",
+    "deleteConfirm": "Delete your portfolio? Your page and developer link stop working, and this can't be undone.",
+    "aboutTitle": "About you",
+    "privacyWarning": "Everything here becomes public when you publish. Never enter your SIN, study or work permit, passport or student number, or your street address.",
+    "noName": "No name yet",
+    "changeName": "Change your name in your account",
+    "noProvince": "Choose a province",
+    "contactTitle": "Contact details",
+    "contactHelp": "Your email and phone number stay private unless you tick the boxes below.",
+    "showEmail": "Show my email ({email}) on my portfolio",
+    "showPhone": "Show this phone number on my portfolio",
+    "emptyList": "Nothing added yet.",
+    "itemLegend": "{list} {position}",
+    "removeItem": "Remove",
+    "datePlaceholder": "For example, Sept 2024",
+    "save": "Save portfolio",
+    "saving": "Saving...",
+    "saved": "Saved. If your portfolio is published, the change is live.",
+    "problem": "{field}{position, plural, =0 {} other {, item #}}: {reason}",
+    "fields": {
+      "form": "Portfolio",
+      "name": "Name",
+      "headline": "Headline",
+      "about": "About",
+      "school": "School",
+      "program": "Program",
+      "city": "City",
+      "province": "Province or territory",
+      "phone": "Phone",
+      "skills": "Skills",
+      "links": "Links",
+      "education": "Education",
+      "experience": "Experience",
+      "projects": "Projects",
+      "certificates": "Certificates"
+    },
+    "help": {
+      "headline": "One line, for example \"Computer science student at York University\". Needed to publish.",
+      "skills": "Separate skills with commas, for example: TypeScript, SQL, Public speaking."
+    },
+    "itemFields": {
+      "url": "Web address",
+      "label": "Label",
+      "school": "School",
+      "program": "Program",
+      "start": "Start",
+      "end": "End",
+      "details": "Details",
+      "title": "Title",
+      "organisation": "Organisation",
+      "name": "Name",
+      "issuer": "Issued by",
+      "year": "Year"
+    },
+    "add": {
+      "links": "Add a link",
+      "education": "Add education",
+      "experience": "Add experience",
+      "projects": "Add a project",
+      "certificates": "Add a certificate"
+    },
+    "reasons": {
+      "required": "the first field is required",
+      "tooLong": "too long",
+      "tooMany": "too many",
+      "https": "web addresses must start with https://",
+      "phone": "enter a valid phone number",
+      "phoneRequired": "enter a phone number to show one",
+      "invalid": "check what you entered"
+    },
+    "errors": {
+      "PORTFOLIO_OFF": "Portfolios aren't available right now.",
+      "NAME_REQUIRED": "Add your name in your account before publishing.",
+      "HEADLINE_REQUIRED": "Add a headline and save before publishing.",
+      "PORTFOLIO_NOT_FOUND": "Save your portfolio first.",
+      "REASON_REQUIRED": "Give a reason.",
+      "INVALID_PORTFOLIO": "Something you entered isn't accepted. Check the web addresses and lengths, then try again.",
+      "GENERIC": "Something went wrong. Please try again."
+    },
+    "provinces": {
+      "AB": "Alberta",
+      "BC": "British Columbia",
+      "MB": "Manitoba",
+      "NB": "New Brunswick",
+      "NL": "Newfoundland and Labrador",
+      "NS": "Nova Scotia",
+      "NT": "Northwest Territories",
+      "NU": "Nunavut",
+      "ON": "Ontario",
+      "PE": "Prince Edward Island",
+      "QC": "Quebec",
+      "SK": "Saskatchewan",
+      "YT": "Yukon"
+    }
+  },
+  "portfolioPage": {
+    "about": "About",
+    "education": "Education",
+    "experience": "Experience",
+    "projects": "Projects",
+    "certificates": "Certificates",
+    "skills": "Skills",
+    "footer": "Portfolio published on Biqbaq by its owner.",
+    "notFoundTitle": "Portfolio not found",
+    "notFoundBody": "This portfolio doesn't exist or isn't public.",
+    "home": "Go to Biqbaq"
+  },
+  "portfoliosAdmin": {
+    "title": "Portfolios",
+    "intro": "Every member's portfolio. Hide one that breaks the rules: its page and developer link stop at once, the member sees your reason, and it is recorded in the audit log.",
+    "search": "Search by name, email or address",
+    "searchButton": "Search",
+    "count": "{count, plural, one {# portfolio} other {# portfolios}}",
+    "empty": "No portfolios match this search.",
+    "loadError": "The portfolios could not be loaded. Refresh the page to try again.",
+    "noName": "No name",
+    "published": "Published",
+    "draft": "Not published",
+    "hidden": "Hidden",
+    "updated": "Updated {date}",
+    "view": "View page",
+    "reason": "Reason for hiding",
+    "hide": "Hide",
+    "restore": "Restore",
+    "hiddenBecause": "Hidden: {reason}",
     "pagination": "Pages",
     "previous": "Previous",
     "next": "Next",

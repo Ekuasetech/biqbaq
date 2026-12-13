@@ -23,6 +23,7 @@ import {
   type SettingDefinition,
 } from "@/modules/platform-configuration";
 import { refreshCatalog } from "@/modules/product-catalog/actions";
+import { refreshPortfolios } from "@/modules/portfolio/actions";
 import { YouTubeConnection } from "@/components/admin/youtube-connection";
 
 const secondaryButton =
@@ -82,6 +83,7 @@ function SettingRow({ setting, value, onSaved }: { setting: SettingDefinition; v
     }
     // Some settings change public pages. If this refresh fails, they catch up within about a minute.
     await refreshCatalog().catch(() => undefined);
+    if (setting.key === "portfolio.enabled") await refreshPortfolios().catch(() => undefined);
     await onSaved();
     setSaving(false);
     setEditing(false);
@@ -196,7 +198,8 @@ function Settings() {
 
   return (
     <div className="grid gap-4">
-      {SETTING_GROUPS.map((group) => (
+      {/* A group whose settings the database doesn't have yet (a newer feature) is left out. */}
+      {SETTING_GROUPS.filter((group) => group.settings.some((setting) => values.has(setting.key))).map((group) => (
         <section key={group.id} aria-labelledby={`settings-${group.id}`} className={cardClass}>
           <h2 id={`settings-${group.id}`} className={headingClass}>{t(`groups.${group.id}.title`)}</h2>
           <p className="mt-1 mb-4 text-sm text-muted-foreground">{t(`groups.${group.id}.help`)}</p>

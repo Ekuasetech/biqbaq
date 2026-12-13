@@ -820,6 +820,10 @@
       "blogVideos": {
         "title": "Vidéos du blogue",
         "help": "Transforme chaque nouvel article publié en YouTube Short vertical (outils gratuits : le texte et la photo de l'article, une voix et une musique gratuites), téléversé en non répertorié sur la chaîne YouTube de Biqbaq. Articles en anglais."
+      },
+      "portfolio": {
+        "title": "Portfolios",
+        "help": "Permet à chaque membre de décrire ses études et son expérience, puis de les publier sous forme d’une page Biqbaq simple et d’un lien développeur, pour la personne qui crée son site personnel. Les pages restent hors des moteurs de recherche."
       }
     },
     "items": {
@@ -1018,6 +1022,10 @@
       "blogVideos": {
         "label": "Créer des YouTube Shorts à partir des nouveaux articles",
         "help": "Activé, un Short est créé pour chaque article publié à partir de maintenant, une fois la chaîne connectée ci-dessous. Les articles déjà publiés ne sont pas touchés."
+      },
+      "portfolioEnabled": {
+        "label": "Les membres peuvent créer un portfolio",
+        "help": "Désactivé masque toutes les pages de portfolio, les liens développeur et le menu Mon portfolio. Les portfolios sont conservés et reviennent une fois réactivé."
       }
     },
     "history": {
@@ -2438,7 +2446,9 @@
       "rewards": "Points de récompense",
       "rewardsReview": "Points de récompense",
       "blogVideos": "Vos vidéos",
-      "publicLinks": "Liens publics"
+      "publicLinks": "Liens publics",
+      "portfolio": "Mon portfolio",
+      "portfolios": "Portfolios"
     },
     "overview": {
       "today": "Aujourd'hui",
@@ -3448,14 +3458,15 @@
   },
   "publicLinks": {
     "title": "Liens publics",
-    "intro": "Le lien développeur de chaque boutique et de chaque rédacteur de blogue. Un développeur s'en sert pour afficher leurs produits ou leurs articles sur leur propre site.",
+    "intro": "Le lien développeur de chaque boutique, Blog Writer et portfolio publié. Un développeur s’en sert pour afficher ses produits, articles ou portfolio sur son propre site.",
     "search": "Rechercher par nom, courriel ou adresse",
     "kind": "Type",
     "allKinds": "Tous les liens",
     "searchButton": "Rechercher",
     "kinds": {
       "shop": "Boutique",
-      "writer": "Rédacteur de blogue"
+      "writer": "Rédacteur de blogue",
+      "portfolio": "Portfolio"
     },
     "working": "Actif",
     "notWorking": "Inactif",
@@ -3470,6 +3481,160 @@
     "count": "{count, plural, one {# lien} other {# liens}}",
     "empty": "Aucun lien ne correspond à cette recherche.",
     "loadError": "Les liens n'ont pas pu être chargés. Actualisez la page pour réessayer.",
+    "pagination": "Pages",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "page": "Page {page} sur {pages}",
+    "portfolioOff": "Le portfolio n’est pas publié, est masqué, ou le compte n’est pas actif : ce lien répond « introuvable » d’ici là."
+  },
+  "portfolio": {
+    "pageTitle": "Mon portfolio",
+    "intro": "Décrivez vos études et votre expérience. Une fois publié, vous obtenez une page simple sur Biqbaq et un lien développeur pour la personne qui crée votre site personnel.",
+    "loadError": "Votre portfolio n’a pas pu être chargé. Actualisez la page pour réessayer.",
+    "off": "Les portfolios ne sont pas disponibles pour le moment. Ce que vous avez enregistré est conservé, et personne d’autre ne peut le voir.",
+    "statusTitle": "Publication",
+    "statusHelp": "Rien n’est public avant que vous publiiez, et le retrait de la publication met fin à votre page et à votre lien développeur immédiatement.",
+    "public": "Public",
+    "draft": "Non publié",
+    "notSaved": "Pas encore enregistré",
+    "hidden": "Masqué par Biqbaq",
+    "hiddenBy": "Biqbaq a masqué votre portfolio : {reason}. Contactez Biqbaq si vous pensez que c’est une erreur.",
+    "saveFirst": "Enregistrez d’abord votre portfolio, puis publiez-le.",
+    "publish": "Publier",
+    "unpublish": "Retirer la publication",
+    "publishedNow": "Publié. Votre page et votre lien développeur sont en ligne.",
+    "unpublishedNow": "Publication retirée. Votre page et votre lien développeur ne sont plus publics.",
+    "pageLink": "Votre page sur Biqbaq",
+    "apiLink": "Lien développeur",
+    "apiHelp": "Donnez-le à la personne qui crée votre site. Il renvoie votre portfolio publié en JSON, et change dès que vous enregistrez.",
+    "copy": "Copier",
+    "copied": "Copié",
+    "open": "Ouvrir",
+    "delete": "Supprimer le portfolio",
+    "deleteConfirm": "Supprimer votre portfolio ? Votre page et votre lien développeur cesseront de fonctionner, et c’est définitif.",
+    "aboutTitle": "À propos de vous",
+    "privacyWarning": "Tout ce qui figure ici devient public quand vous publiez. N’indiquez jamais votre NAS, votre permis d’études ou de travail, votre numéro de passeport ou d’étudiant, ni votre adresse.",
+    "noName": "Pas encore de nom",
+    "changeName": "Modifier votre nom dans votre compte",
+    "noProvince": "Choisissez une province",
+    "contactTitle": "Coordonnées",
+    "contactHelp": "Votre courriel et votre numéro de téléphone restent privés, sauf si vous cochez les cases ci-dessous.",
+    "showEmail": "Afficher mon courriel ({email}) sur mon portfolio",
+    "showPhone": "Afficher ce numéro de téléphone sur mon portfolio",
+    "emptyList": "Rien d’ajouté pour l’instant.",
+    "itemLegend": "{list} {position}",
+    "removeItem": "Retirer",
+    "datePlaceholder": "Par exemple, sept. 2024",
+    "save": "Enregistrer le portfolio",
+    "saving": "Enregistrement...",
+    "saved": "Enregistré. Si votre portfolio est publié, la modification est en ligne.",
+    "problem": "{field}{position, plural, =0 {} other {, élément #}} : {reason}",
+    "fields": {
+      "form": "Portfolio",
+      "name": "Nom",
+      "headline": "Titre",
+      "about": "À propos",
+      "school": "Établissement",
+      "program": "Programme",
+      "city": "Ville",
+      "province": "Province ou territoire",
+      "phone": "Téléphone",
+      "skills": "Compétences",
+      "links": "Liens",
+      "education": "Formation",
+      "experience": "Expérience",
+      "projects": "Projets",
+      "certificates": "Certificats"
+    },
+    "help": {
+      "headline": "Une ligne, par exemple « Étudiante en informatique à l’Université York ». Requis pour publier.",
+      "skills": "Séparez les compétences par des virgules, par exemple : TypeScript, SQL, Prise de parole."
+    },
+    "itemFields": {
+      "url": "Adresse web",
+      "label": "Libellé",
+      "school": "Établissement",
+      "program": "Programme",
+      "start": "Début",
+      "end": "Fin",
+      "details": "Détails",
+      "title": "Poste",
+      "organisation": "Organisation",
+      "name": "Nom",
+      "issuer": "Délivré par",
+      "year": "Année"
+    },
+    "add": {
+      "links": "Ajouter un lien",
+      "education": "Ajouter une formation",
+      "experience": "Ajouter une expérience",
+      "projects": "Ajouter un projet",
+      "certificates": "Ajouter un certificat"
+    },
+    "reasons": {
+      "required": "le premier champ est requis",
+      "tooLong": "trop long",
+      "tooMany": "trop d’éléments",
+      "https": "les adresses web doivent commencer par https://",
+      "phone": "entrez un numéro de téléphone valide",
+      "phoneRequired": "entrez un numéro de téléphone pour l’afficher",
+      "invalid": "vérifiez votre saisie"
+    },
+    "errors": {
+      "PORTFOLIO_OFF": "Les portfolios ne sont pas disponibles pour le moment.",
+      "NAME_REQUIRED": "Ajoutez votre nom dans votre compte avant de publier.",
+      "HEADLINE_REQUIRED": "Ajoutez un titre et enregistrez avant de publier.",
+      "PORTFOLIO_NOT_FOUND": "Enregistrez d’abord votre portfolio.",
+      "REASON_REQUIRED": "Indiquez une raison.",
+      "INVALID_PORTFOLIO": "Une saisie n’est pas acceptée. Vérifiez les adresses web et les longueurs, puis réessayez.",
+      "GENERIC": "Une erreur s’est produite. Veuillez réessayer."
+    },
+    "provinces": {
+      "AB": "Alberta",
+      "BC": "Colombie-Britannique",
+      "MB": "Manitoba",
+      "NB": "Nouveau-Brunswick",
+      "NL": "Terre-Neuve-et-Labrador",
+      "NS": "Nouvelle-Écosse",
+      "NT": "Territoires du Nord-Ouest",
+      "NU": "Nunavut",
+      "ON": "Ontario",
+      "PE": "Île-du-Prince-Édouard",
+      "QC": "Québec",
+      "SK": "Saskatchewan",
+      "YT": "Yukon"
+    }
+  },
+  "portfolioPage": {
+    "about": "À propos",
+    "education": "Formation",
+    "experience": "Expérience",
+    "projects": "Projets",
+    "certificates": "Certificats",
+    "skills": "Compétences",
+    "footer": "Portfolio publié sur Biqbaq par son titulaire.",
+    "notFoundTitle": "Portfolio introuvable",
+    "notFoundBody": "Ce portfolio n’existe pas ou n’est pas public.",
+    "home": "Aller sur Biqbaq"
+  },
+  "portfoliosAdmin": {
+    "title": "Portfolios",
+    "intro": "Le portfolio de chaque membre. Masquez-en un qui enfreint les règles : sa page et son lien développeur s’arrêtent aussitôt, le membre voit votre raison, et c’est consigné dans le journal d’audit.",
+    "search": "Rechercher par nom, courriel ou adresse",
+    "searchButton": "Rechercher",
+    "count": "{count, plural, one {# portfolio} other {# portfolios}}",
+    "empty": "Aucun portfolio ne correspond à cette recherche.",
+    "loadError": "Les portfolios n’ont pas pu être chargés. Actualisez la page pour réessayer.",
+    "noName": "Sans nom",
+    "published": "Publié",
+    "draft": "Non publié",
+    "hidden": "Masqué",
+    "updated": "Mis à jour le {date}",
+    "view": "Voir la page",
+    "reason": "Raison du masquage",
+    "hide": "Masquer",
+    "restore": "Rétablir",
+    "hiddenBecause": "Masqué : {reason}",
     "pagination": "Pages",
     "previous": "Précédent",
     "next": "Suivant",

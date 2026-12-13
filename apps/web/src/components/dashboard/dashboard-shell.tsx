@@ -14,6 +14,7 @@ import {
   FileText,
   Gavel,
   Gift,
+  GraduationCap,
   Images,
   Info,
   LayoutDashboard,
@@ -61,6 +62,8 @@ export interface DashboardData {
     blog: boolean;
     /** Reward points (PRD §13A, Q-79): whether the programme is on, and whether this person has points. */
     rewards_enabled?: boolean;
+    /** Portfolios (Q-87): whether members can make one. */
+    portfolio_enabled?: boolean;
     rewards_member?: boolean;
     /** A marketer, while the referral bonus is on (Q-82). */
     marketer_bonus?: boolean;
@@ -173,6 +176,8 @@ function useNavigation(data: DashboardData | null, pathname: string) {
     for (const shop of workShops) main.push({ href: `/account/shop?seller=${shop.id}`, label: shop.name, icon: Store, sub: true });
   }
   if (data?.access.referrals) main.push({ href: "/account/referrals", label: t("referrals"), icon: Share2 });
+  // Any member can make a portfolio while Super Admin has it switched on (Q-87).
+  if (data?.access.portfolio_enabled) main.push({ href: "/account/portfolio", label: t("portfolio"), icon: GraduationCap });
 
   // Administration, in small groups (owner's choice, 2026-11-08).
   const a = data?.access;
@@ -187,6 +192,8 @@ function useNavigation(data: DashboardData | null, pathname: string) {
       { href: "/admin/people", label: t("people"), icon: Users },
       // Every shop's and Blog Writer's developer link (Q-88).
       { href: "/admin/public-links", label: t("publicLinks"), icon: Link2 },
+      // Hiding or restoring members' portfolios (Q-87).
+      { href: "/admin/portfolios", label: t("portfolios"), icon: GraduationCap },
     );
   } else if (a?.applications === "blog_writer") {
     people.push({ href: "/admin/role-applications", label: t("applications"), icon: ClipboardCheck, badge: a.pending_blog_applications ?? undefined });
