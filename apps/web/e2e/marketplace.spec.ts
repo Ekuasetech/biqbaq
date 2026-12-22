@@ -3686,6 +3686,46 @@ test.describe("public marketplace", () => {
               await expect(shop.getByLabel("Your shop's cargo cars address")).toHaveValue(new RegExp(`/api/v1/sellers/${shopSlug}/vehicles$`), { timeout: 15000 });
             });
 
+            test("a car can be listed with every detail left empty, and visitors are told to ask the dealer (2026-12-22)", async ({ page, browser, request }) => {
+              test.setTimeout(150000);
+              const seller = await approvedSeller(page, browser, request);
+              const shop = seller.page;
+              sql(`update public.sellers set verification_status = 'manually_verified' where owner_user_id = (select id from auth.users where email = '${seller.email}')`);
+              await shop.goto("/account/shop/cargo-cars");
+              const cars = shop.getByRole("region", { name: "Cargo cars" });
+              await cars.getByRole("button", { name: "Add a cargo car" }).click({ timeout: 15000 });
+              const form = shop.getByRole("form", { name: "New cargo car" });
+              await expect(form).toContainText("Every detail is optional");
+              // Only the cities, so the name falls back to the route.
+              const origin = `Halifax ${unique()}`;
+              await form.getByLabel("Leaving from").fill(origin);
+              await form.getByLabel("Going to").fill("Enugu");
+              await form.getByRole("button", { name: "Save" }).click();
+              const name = `Cargo car: ${origin} → Enugu`;
+              await expect(item(shop, name)).toContainText("Draft", { timeout: 15000 });
+              await expect(item(shop, name)).toContainText("No departure date");
+              await item(shop, name).getByRole("button", { name: "Publish" }).click();
+              await expect(item(shop, name)).toContainText("Add at least one photo before publishing.");
+              await photoInput(shop, name).setInputFiles({ name: "car.png", mimeType: "image/png", buffer: png(800, 600) });
+              await expect(item(shop, name)).toContainText("1 of 5 photos", { timeout: 30000 });
+              await item(shop, name).getByRole("button", { name: "Publish" }).click();
+              await expect(item(shop, name)).toContainText("Live");
+
+              const slug = sql(`select slug from public.vehicle_listings where origin_city = '${origin}'`);
+              const visitor = await (await browser.newContext()).newPage();
+              await visitor.goto(`/cargo-cars/${slug}`);
+              await expect(visitor.getByRole("heading", { level: 1 })).toHaveText(name);
+              const details = visitor.getByRole("main");
+              await expect(details).toContainText("Estimated departure");
+              await expect(details.getByText("Ask the dealer")).toHaveCount(2);
+              await expect(details).not.toContainText("Cargo restrictions");
+              await visitor.goto(`/cargo-cars?from=${encodeURIComponent(origin)}`);
+              const card = visitor.getByRole("list", { name: "Cars going to Nigeria" });
+              await expect(card).toContainText(name);
+              await expect(card).toContainText("Departure date: ask the dealer");
+              await expect(card).toContainText("Space: ask the dealer");
+            });
+
             test("a file that is not an image is refused, with an explanation", async ({ page, browser, request }) => {
               test.setTimeout(90000);
               const { page: shop } = await approvedSeller(page, browser, request);

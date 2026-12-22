@@ -223,6 +223,13 @@
     "videoCaption": "Regardez cet article en courte vidéo."
   },
   "cargoCars": {
+    "untitled": "Voiture cargo",
+    "fromUnknown": "Canada",
+    "toUnknown": "Nigeria",
+    "departsAsk": "Date de départ : demandez au vendeur",
+    "spaceAsk": "Place : demandez au vendeur",
+    "askDealer": "Demandez au vendeur",
+    "metaDescriptionShort": "{name}, en route vers le Nigeria avec de la place pour vos marchandises. Écrivez au vendeur pour les détails.",
     "title": "Voitures cargo",
     "sectionTitle": "Voitures cargo en partance pour le Nigeria",
     "to": "vers",
@@ -1842,6 +1849,9 @@
     "loadFailed": "Les boutiques n'ont pas pu être chargées. Veuillez actualiser la page."
   },
   "shopVehicles": {
+    "untitled": "Voiture cargo",
+    "allOptional": "Tous les détails sont facultatifs : les acheteurs peuvent vous écrire pour ce que vous laissez vide. Il faut tout de même une photo avant de publier.",
+    "noDeparture": "Sans date de départ : elle reste en ligne jusqu'à ce que vous la retiriez",
     "title": "Voitures cargo",
     "add": "Ajouter une voiture cargo",
     "intro": "Annoncez les voitures que vous envoyez au Nigeria avec de la place pour les marchandises d'autres personnes. Chacune a besoin d'une photo avant d'être en ligne, et quitte le site après sa date de départ.",

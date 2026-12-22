@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
+import { vehicleTitle } from "@/modules/vehicle-marketplace/title";
 
 // The public contract (PRD §10). Additions are fine in v1; anything that changes or removes
 // a field needs /api/v2, because independent websites depend on it.
@@ -192,30 +193,33 @@ export function parseVehiclesQuery(params: URLSearchParams) {
 export interface PublicVehicleRow {
   id: string;
   slug: string;
-  make: string;
-  model: string;
-  year: number;
-  origin_city: string;
-  destination_city: string;
-  departure_date: string;
-  available_kg: number;
+  make: string | null;
+  model: string | null;
+  year: number | null;
+  origin_city: string | null;
+  destination_city: string | null;
+  departure_date: string | null;
+  available_kg: number | null;
   restrictions: string[] | null;
   cargo_status: string;
   images: unknown;
   first_published_at: string | null;
 }
 
+/** Every detail but the name may be null: the dealer left it out (owner, 2026-12-22). */
 export interface ApiVehicle {
   id: string;
   slug: string;
+  /** Whatever of year, make and model is known; otherwise "Cargo car" and the route. */
   name: string;
-  make: string;
-  model: string;
-  year: number;
-  origin: string;
-  destination: string;
-  departureDate: string;
-  availableKg: number;
+  make: string | null;
+  model: string | null;
+  year: number | null;
+  origin: string | null;
+  destination: string | null;
+  /** Null: no date given, so the car stays listed until the dealer takes it down. */
+  departureDate: string | null;
+  availableKg: number | null;
   restrictions: string[];
   /** "accepting_cargo" or "full". */
   cargoStatus: string;
@@ -235,7 +239,7 @@ export function toApiVehicle(row: PublicVehicleRow, siteUrl: string, locale: "en
   return {
     id: row.id,
     slug: row.slug,
-    name: `${row.year} ${row.make} ${row.model}`,
+    name: vehicleTitle({ year: row.year, make: row.make, model: row.model, origin: row.origin_city, destination: row.destination_city }, locale === "fr" ? "Voiture cargo" : "Cargo car"),
     make: row.make,
     model: row.model,
     year: row.year,

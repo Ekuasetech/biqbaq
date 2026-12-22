@@ -127,6 +127,7 @@ A shop's live cargo cars, for its own website (owner's request, 2026-12-22, Q-90
 }
 ```
 
+- **Optional details (Q-91):** every field but `id`, `slug`, `name`, `restrictions` (possibly empty), `cargoStatus`, `images`, `url` and `publishedAt` may be `null` when the dealer left it out. `name` is then whatever of year, make and model is known, otherwise "Cargo car" ("Voiture cargo" with `locale=fr`) and the route. A car with no `departureDate` stays listed, after the dated ones, until the dealer takes it down.
 - **Included:** the shop's published cars whose departure has not passed, soonest departure first, read from the `public_vehicle_listings` view, so it never shows more than the Cargo Cars page. `cargoStatus` is `accepting_cargo` or `full`.
 - **Excluded:** drafts, unpublished, suspended and deleted cars, trips that have left, every car while the shop is unverified (the list is empty) or suspended (`404`), and the dealer's email or phone: people contact the dealer through the car's Biqbaq page (Q-33).
 

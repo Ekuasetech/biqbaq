@@ -223,6 +223,13 @@
     "videoCaption": "Watch this post as a short video."
   },
   "cargoCars": {
+    "untitled": "Cargo car",
+    "fromUnknown": "Canada",
+    "toUnknown": "Nigeria",
+    "departsAsk": "Departure date: ask the dealer",
+    "spaceAsk": "Space: ask the dealer",
+    "askDealer": "Ask the dealer",
+    "metaDescriptionShort": "{name}, going to Nigeria with space for your goods. Message the dealer for the details.",
     "title": "Cargo Cars",
     "sectionTitle": "Cargo cars going to Nigeria",
     "to": "to",
@@ -1842,6 +1849,9 @@
     "loadFailed": "The shops couldn't be loaded. Please refresh the page."
   },
   "shopVehicles": {
+    "untitled": "Cargo car",
+    "allOptional": "Every detail is optional: buyers can message you about anything you leave out. You still need a photo before publishing.",
+    "noDeparture": "No departure date, so it stays live until you take it down",
     "title": "Cargo cars",
     "add": "Add a cargo car",
     "intro": "List cars you are sending to Nigeria with room for other people's goods. Each one needs a photo before it can go live, and leaves the site once its departure date has passed.",

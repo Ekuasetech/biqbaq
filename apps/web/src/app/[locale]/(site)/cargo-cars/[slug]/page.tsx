@@ -14,6 +14,7 @@ import { ViewCount } from "@/components/product/view-count";
 import { CargoVehicleCard } from "@/components/vehicle/cargo-vehicle-card";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
+import { vehicleTitle } from "@/modules/vehicle-marketplace/title";
 import {
   getCargoVehicleBySlug,
   listCargoVehicleSlugs,
@@ -38,10 +39,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const vehicle = await getCargoVehicleBySlug(slug);
   if (!vehicle) return {};
   const t = await getTranslations({ locale, namespace: "cargoCars" });
-  const name = `${vehicle.year} ${vehicle.make} ${vehicle.model}`;
+  const name = vehicleTitle(vehicle, t("untitled"));
   return {
     title: name,
-    description: t("metaDescription", { name, origin: vehicle.origin, destination: vehicle.destination }),
+    description:
+      vehicle.origin && vehicle.destination
+        ? t("metaDescription", { name, origin: vehicle.origin, destination: vehicle.destination })
+        : t("metaDescriptionShort", { name }),
   };
 }
 
@@ -53,11 +57,12 @@ export default async function CargoVehiclePage({ params }: Props) {
 
   const t = await getTranslations({ locale });
   const related = await listRelatedCargoVehicles(vehicle, 4);
-  const name = `${vehicle.year} ${vehicle.make} ${vehicle.model}`;
-  const departure = new Intl.DateTimeFormat(locale === "fr" ? "fr-CA" : "en-CA", {
-    dateStyle: "long",
-    timeZone: "UTC",
-  }).format(new Date(vehicle.estimatedDeparture));
+  const name = vehicleTitle(vehicle, t("cargoCars.untitled"));
+  // Every detail is optional: what's missing, people ask the dealer (owner, 2026-12-22).
+  const ask = t("cargoCars.askDealer");
+  const departure = vehicle.estimatedDeparture
+    ? new Intl.DateTimeFormat(locale === "fr" ? "fr-CA" : "en-CA", { dateStyle: "long", timeZone: "UTC" }).format(new Date(vehicle.estimatedDeparture))
+    : ask;
 
   return (
     <PageTransition>
@@ -80,11 +85,13 @@ export default async function CargoVehiclePage({ params }: Props) {
         <div className="flex flex-col gap-5">
           <div>
             <h1 className="font-heading text-3xl font-extrabold tracking-tight text-balance">{name}</h1>
-            <p className="mt-3 flex flex-wrap items-center gap-x-2 text-2xl font-bold">
-              {vehicle.origin}
-              <MoveRight className="size-6 text-brand-red" aria-label={t("cargoCars.to")} />
-              {vehicle.destination}
-            </p>
+            {(vehicle.origin || vehicle.destination) && (
+              <p className="mt-3 flex flex-wrap items-center gap-x-2 text-2xl font-bold">
+                {vehicle.origin ?? t("cargoCars.fromUnknown")}
+                <MoveRight className="size-6 text-brand-red" aria-label={t("cargoCars.to")} />
+                {vehicle.destination ?? t("cargoCars.toUnknown")}
+              </p>
+            )}
             <p className="mt-2 text-sm font-medium">{t(`cargoCars.status.${vehicle.status}`)}</p>
             <ViewCount count={vehicle.views} className="mt-1" />
             <RecordView path={`/api/v1/vehicles/${vehicle.id}/view`} />
@@ -104,14 +111,14 @@ export default async function CargoVehiclePage({ params }: Props) {
                 <MapPin className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
                 <div>
                   <dt className="text-xs text-muted-foreground">{t("cargoCars.goingTo")}</dt>
-                  <dd className="text-sm font-medium">{vehicle.destination}, Nigeria</dd>
+                  <dd className="text-sm font-medium">{vehicle.destination ? `${vehicle.destination}, Nigeria` : ask}</dd>
                 </div>
               </div>
               <div className="flex gap-2 sm:col-span-2">
                 <Package className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
                 <div className="flex-1">
                   <dt className="text-xs text-muted-foreground">{t("cargoCars.spaceLabel")}</dt>
-                  <dd className="text-sm font-medium">{t("cargoCars.space", { kg: vehicle.availableKg })}</dd>
+                  <dd className="text-sm font-medium">{vehicle.availableKg === null ? ask : t("cargoCars.space", { kg: vehicle.availableKg })}</dd>
                 </div>
               </div>
             </dl>
@@ -140,6 +147,7 @@ export default async function CargoVehiclePage({ params }: Props) {
           <ContactForm endpoint={`/api/v1/vehicles/${vehicle.id}/contact`} />
         </section>
 
+        {vehicle.restrictions.length > 0 && (
         <section aria-labelledby="restrictions-title">
           <h2 id="restrictions-title" className="font-heading text-2xl font-bold tracking-tight">
             {t("cargoCars.restrictions")}
@@ -153,6 +161,7 @@ export default async function CargoVehiclePage({ params }: Props) {
             ))}
           </ul>
         </section>
+        )}
       </div>
 
       <section className="mt-12" aria-labelledby="related-title">

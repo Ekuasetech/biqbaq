@@ -6,6 +6,7 @@ import { reveal } from "@/components/layout/reveal";
 import { SellerBadge } from "@/components/product/seller-badge";
 import { ViewCount } from "@/components/product/view-count";
 import { Link } from "@/i18n/navigation";
+import { vehicleTitle } from "@/modules/vehicle-marketplace/title";
 import type { CargoVehicle } from "@/modules/vehicle-marketplace";
 
 export function CargoVehicleCard({ vehicle, delay = 0 }: { vehicle: CargoVehicle; delay?: number }) {
@@ -13,10 +14,10 @@ export function CargoVehicleCard({ vehicle, delay = 0 }: { vehicle: CargoVehicle
   const t = useTranslations("cargoCars");
   const image = vehicle.images[0];
   const href = `/cargo-cars/${vehicle.slug}`;
-  const departure = new Intl.DateTimeFormat(locale === "fr" ? "fr-CA" : "en-CA", {
-    dateStyle: "medium",
-    timeZone: "UTC",
-  }).format(new Date(vehicle.estimatedDeparture));
+  // Every detail is optional: what's missing, people ask the dealer (owner, 2026-12-22).
+  const departure = vehicle.estimatedDeparture
+    ? new Intl.DateTimeFormat(locale === "fr" ? "fr-CA" : "en-CA", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(vehicle.estimatedDeparture))
+    : null;
 
   return (
     <article className="group relative flex h-full flex-col gap-2 rounded-2xl focus-within:ring-2 focus-within:ring-ring">
@@ -39,21 +40,23 @@ export function CargoVehicleCard({ vehicle, delay = 0 }: { vehicle: CargoVehicle
         <h3 className="text-sm leading-snug font-semibold">
           {/* The link covers the whole card, photo included, through the ::after overlay. */}
           <Link href={href} className="outline-none after:absolute after:inset-0">
-            {vehicle.year} {vehicle.make} {vehicle.model}
+            {vehicleTitle(vehicle, t("untitled"))}
           </Link>
         </h3>
-        <p className="flex flex-wrap items-center gap-x-1.5 font-bold">
-          {vehicle.origin}
-          <MoveRight className="size-4 text-brand-red" aria-label={t("to")} />
-          {vehicle.destination}
-        </p>
+        {(vehicle.origin || vehicle.destination) && (
+          <p className="flex flex-wrap items-center gap-x-1.5 font-bold">
+            {vehicle.origin ?? t("fromUnknown")}
+            <MoveRight className="size-4 text-brand-red" aria-label={t("to")} />
+            {vehicle.destination ?? t("toUnknown")}
+          </p>
+        )}
         <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <CalendarDays className="size-3.5 shrink-0" aria-hidden />
-          {t("departs", { date: departure })}
+          {departure ? t("departs", { date: departure }) : t("departsAsk")}
         </p>
         <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <Package className="size-3.5 shrink-0" aria-hidden />
-          {t("space", { kg: vehicle.availableKg })}
+          {vehicle.availableKg === null ? t("spaceAsk") : t("space", { kg: vehicle.availableKg })}
         </p>
         <div className="mt-auto pt-1 text-xs text-muted-foreground">
           <p className="truncate">{vehicle.dealer.name}</p>

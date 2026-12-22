@@ -495,6 +495,7 @@ Listing information should support:
 * Listing status.
 Users should be able to discover these listings and contact dealers.
 Open decision: Whether dealers will also advertise vehicles for sale has not yet been confirmed.
+Every listing detail is optional (owner, 2026-12-22, Q-91): buyers can always message the dealer for more. A car with no departure date stays live until the dealer takes it down, listed after dated cars; a dated car still leaves the site once its date has passed. Its name is whatever of year, make and model is given, otherwise "Cargo car" and the route if known. Missing details show as "Ask the dealer". A photo is still required before publishing.
 Cargo cars on behalf of a shop (owner, 2026-12-22, Q-90): Super Admin, and Admins or Co-admins holding the products on-behalf permissions, can add, edit, publish, unpublish and delete a shop's cargo cars and their photos from Admin › Shops ("Cargo cars" beside "Manage products"). The same permissions apply as for products (create, edit, publish on behalf), as does the "Publishing on behalf of sellers" switch. Only active, verified shops can have cars, whoever posts them. The car stays the shop's; the audit log records the person who acted and the shop separately, and the shop owner is told by bell, phone and email when Biqbaq publishes a car for them, naming Biqbaq rather than the person.
 
 9. Messaging and Seller Contact

@@ -1,5 +1,6 @@
 import { listProducts, searchSellers, type Money, type Product, type PublicSeller } from "@/modules/product-catalog";
 import { listCargoVehicles, type CargoVehicle } from "@/modules/vehicle-marketplace";
+import { vehicleRoute, vehicleTitle } from "@/modules/vehicle-marketplace/title";
 
 export const SUGGESTION_MIN_LENGTH = 2;
 const MAX_PRODUCTS = 5;
@@ -31,13 +32,13 @@ const productSuggestion = (product: Product): SearchSuggestion => ({
   price: product.price,
 });
 
-const carTitle = (car: CargoVehicle) => `${car.year} ${car.make} ${car.model}`;
+const carTitle = (car: CargoVehicle) => vehicleTitle(car, "Cargo car");
 
 const carSuggestion = (car: CargoVehicle): SearchSuggestion => ({
   type: "car",
   id: car.id,
   title: carTitle(car),
-  detail: `${car.origin} → ${car.destination}`,
+  detail: vehicleRoute(car),
   imageUrl: car.images[0]?.url ?? null,
   href: `/cargo-cars/${car.slug}`,
 });
@@ -58,7 +59,7 @@ export async function suggest(rawQuery: string): Promise<SearchSuggestion[]> {
 
   const { data: products } = await listProducts({ q, sort: "newest", page: 1, pageSize: 100 });
   const cars = (await listCargoVehicles()).filter((car) =>
-    [carTitle(car), car.origin, car.destination].some((text) => text.toLowerCase().includes(needle)),
+    [carTitle(car), car.origin, car.destination].some((text) => text?.toLowerCase().includes(needle)),
   );
 
   const sellers = await searchSellers(q, MAX_SELLERS * 5);

@@ -3,15 +3,22 @@ import { z } from "zod";
 
 export const MAX_RESTRICTIONS = 10;
 
+// Every detail is optional: buyers can always message the dealer (owner, 2026-12-22). Left
+// empty, a field is saved as nothing; filled in, it must still make sense.
+const blankToNull = (value: unknown) => (value === undefined || (typeof value === "string" && value.trim() === "") ? null : value);
+const optionalText = (max: number) => z.preprocess(blankToNull, z.string().trim().max(max, "tooLong").nullable());
+const optionalWhole = (error: string, min: number, max: number) =>
+  z.preprocess(blankToNull, z.coerce.number({ error }).int(error).min(min, error).max(max, error).nullable());
+
 // Error values are keys into the shopVehicles.errors messages. The database applies the same rules.
 export const vehicleSchema = z.object({
-  make: z.string().trim().min(1, "required").max(40, "tooLong"),
-  model: z.string().trim().min(1, "required").max(60, "tooLong"),
-  year: z.coerce.number({ error: "yearInvalid" }).int("yearInvalid").min(1980, "yearInvalid").max(new Date().getFullYear() + 1, "yearInvalid"),
-  origin: z.string().trim().min(1, "required").max(80, "tooLong"),
-  destination: z.string().trim().min(1, "required").max(80, "tooLong"),
-  departure: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "departureInvalid"),
-  availableKg: z.coerce.number({ error: "kgInvalid" }).int("kgInvalid").min(0, "kgInvalid").max(100000, "kgInvalid"),
+  make: optionalText(40),
+  model: optionalText(60),
+  year: optionalWhole("yearInvalid", 1980, new Date().getFullYear() + 1),
+  origin: optionalText(80),
+  destination: optionalText(80),
+  departure: z.preprocess(blankToNull, z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "departureInvalid").nullable()),
+  availableKg: optionalWhole("kgInvalid", 0, 100000),
   restrictions: z.array(z.string().trim().min(1).max(120, "tooLong")).max(MAX_RESTRICTIONS, "tooManyRestrictions"),
   cargoStatus: z.enum(["accepting_cargo", "full"]),
 });
@@ -25,13 +32,13 @@ export interface MyVehicle {
   total: number;
   id: string;
   slug: string;
-  make: string;
-  model: string;
-  year: number;
-  origin_city: string;
-  destination_city: string;
-  departure_date: string;
-  available_kg: number;
+  make: string | null;
+  model: string | null;
+  year: number | null;
+  origin_city: string | null;
+  destination_city: string | null;
+  departure_date: string | null;
+  available_kg: number | null;
   restrictions: string[];
   cargo_status: "accepting_cargo" | "full";
   status: "draft" | "published" | "unpublished" | "archived" | "suspended";

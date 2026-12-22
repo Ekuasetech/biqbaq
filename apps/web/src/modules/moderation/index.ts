@@ -54,9 +54,9 @@ export interface ModerationVehicle {
   slug: string;
   name: string;
   status: "published" | "unpublished" | "suspended";
-  origin_city: string;
-  destination_city: string;
-  departure_date: string;
+  origin_city: string | null;
+  destination_city: string | null;
+  departure_date: string | null;
   seller_name: string;
   is_public: boolean;
   total: number;

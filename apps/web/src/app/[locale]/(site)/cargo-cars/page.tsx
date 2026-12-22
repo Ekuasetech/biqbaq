@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: t("sectionTitle"), description: t("body") };
 }
 
-const uniqueSorted = (values: string[]) => [...new Set(values)].sort((a, b) => a.localeCompare(b));
+const uniqueSorted = (values: (string | null)[]) => [...new Set(values.filter((value): value is string => Boolean(value)))].sort((a, b) => a.localeCompare(b));
 
 async function Results({ locale, searchParams }: { locale: string; searchParams: Props["searchParams"] }) {
   const t = await getTranslations({ locale, namespace: "cargoCars" });

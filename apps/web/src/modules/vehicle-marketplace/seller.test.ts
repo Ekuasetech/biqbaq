@@ -8,8 +8,12 @@ describe("vehicleSchema", () => {
   it("accepts a complete trip", () => {
     expect(vehicleSchema.parse(valid)).toMatchObject({ year: 2021, availableKg: 300 });
   });
+  it("lets every detail be left empty, saved as nothing (2026-12-22)", () => {
+    const empty = { make: " ", model: "", year: "", origin: "", destination: " ", departure: "", availableKg: "", restrictions: [], cargoStatus: "accepting_cargo" };
+    expect(vehicleSchema.parse(empty)).toEqual({ ...empty, make: null, model: null, year: null, origin: null, destination: null, departure: null, availableKg: null });
+  });
   it("refuses what the database would", () => {
-    expect(first({ make: " " })).toBe("required");
+    expect(first({ make: "x".repeat(41) })).toBe("tooLong");
     expect(first({ year: "1970" })).toBe("yearInvalid");
     expect(first({ availableKg: "-1" })).toBe("kgInvalid");
     expect(first({ availableKg: "2.5" })).toBe("kgInvalid");

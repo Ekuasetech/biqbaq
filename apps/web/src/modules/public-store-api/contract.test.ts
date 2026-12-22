@@ -186,4 +186,10 @@ describe("the cargo cars endpoint (Q-90)", () => {
     });
     expect(canonicalVehicleUrl("https://biqbaq.com", "a b", "en")).toBe("https://biqbaq.com/cargo-cars/a%20b");
   });
+
+  it("gives empty details as null, and still a name (2026-12-22)", () => {
+    const bare = { ...car, make: null, model: null, year: null, departure_date: null, available_kg: null, restrictions: null };
+    const api = toApiVehicle(bare, "https://biqbaq.com", "fr");
+    expect(api).toMatchObject({ name: "Voiture cargo: Toronto → Lagos", make: null, year: null, departureDate: null, availableKg: null, restrictions: [] });
+  });
 });

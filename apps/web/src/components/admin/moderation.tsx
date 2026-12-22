@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
+import { vehicleRoute } from "@/modules/vehicle-marketplace/title";
 import { Link } from "@/i18n/navigation";
 import { formatPrice } from "@/lib/format";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -419,7 +420,7 @@ function VehiclesPanel() {
                     <h3 className="break-words font-semibold">
                       {vehicle.is_public ? <Link href={`/cargo-cars/${vehicle.slug}`} prefetch={false} className="underline underline-offset-4">{vehicle.name}</Link> : vehicle.name}
                     </h3>
-                    <p className="break-words text-sm text-muted-foreground">{vehicle.seller_name} · {vehicle.origin_city} → {vehicle.destination_city}</p>
+                    <p className="break-words text-sm text-muted-foreground">{[vehicle.seller_name, vehicleRoute({ origin: vehicle.origin_city, destination: vehicle.destination_city })].filter(Boolean).join(" · ")}</p>
                   </div>
                   <StatusPill tone={vehicle.status === "published" ? "good" : vehicle.status === "suspended" ? "bad" : "neutral"}>{t(`vehicles.status.${vehicle.status}`)}</StatusPill>
                 </div>

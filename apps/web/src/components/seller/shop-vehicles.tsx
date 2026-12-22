@@ -13,6 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Link } from "@/i18n/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { removeVehiclePhoto, uploadVehiclePhoto } from "@/modules/media-management/client";
+import { vehicleRoute, vehicleTitle } from "@/modules/vehicle-marketplace/title";
 import { refreshCatalog } from "@/modules/product-catalog/actions";
 import {
   deleteVehicle,
@@ -48,11 +49,11 @@ function Editor({ sellerId, vehicle, onDone, onCancel }: { sellerId: string; veh
   const [form, setForm] = useState({
     make: vehicle?.make ?? "",
     model: vehicle?.model ?? "",
-    year: vehicle ? String(vehicle.year) : String(new Date().getFullYear()),
+    year: vehicle?.year ? String(vehicle.year) : "",
     origin: vehicle?.origin_city ?? "",
     destination: vehicle?.destination_city ?? "",
     departure: vehicle?.departure_date ?? "",
-    availableKg: vehicle ? String(vehicle.available_kg) : "",
+    availableKg: vehicle?.available_kg != null ? String(vehicle.available_kg) : "",
     restrictions: (vehicle?.restrictions ?? []).join("\n"),
     cargoStatus: vehicle?.cargo_status ?? "accepting_cargo",
   });
@@ -83,6 +84,8 @@ function Editor({ sellerId, vehicle, onDone, onCancel }: { sellerId: string; veh
   return (
     <form onSubmit={save} noValidate aria-label={t(vehicle ? "editTitle" : "newTitle")} className="grid gap-4">
       {failure && <Notice kind="error">{t.has(`errors.${failure}`) ? t(`errors.${failure}`) : t("errors.generic")}</Notice>}
+      {/* Every detail is optional (owner, 2026-12-22); a photo is still needed to publish. */}
+      <p className="text-sm text-muted-foreground">{t("allOptional")}</p>
       <div className="grid gap-4 sm:grid-cols-3">
         <Field id={`${key}-make`} label={t("fields.make")}><Input id={`${key}-make`} value={form.make} maxLength={40} onChange={set("make")} className="h-11 text-base md:text-sm" /></Field>
         <Field id={`${key}-model`} label={t("fields.model")}><Input id={`${key}-model`} value={form.model} maxLength={60} onChange={set("model")} className="h-11 text-base md:text-sm" /></Field>
@@ -116,9 +119,12 @@ function VehicleItem({ sellerId, vehicle, photoLimit, canPublish, onChanged }: {
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
-  const name = `${vehicle.year} ${vehicle.make} ${vehicle.model}`;
+  const name = vehicleTitle({ year: vehicle.year, make: vehicle.make, model: vehicle.model, origin: vehicle.origin_city, destination: vehicle.destination_city }, t("untitled"));
   const suspended = vehicle.status === "suspended";
-  const departure = new Intl.DateTimeFormat(locale === "fr" ? "fr-CA" : "en-CA", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(vehicle.departure_date));
+  const route = vehicleRoute({ origin: vehicle.origin_city, destination: vehicle.destination_city });
+  const departure = vehicle.departure_date
+    ? t("departs", { date: new Intl.DateTimeFormat(locale === "fr" ? "fr-CA" : "en-CA", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(vehicle.departure_date)) })
+    : t("noDeparture");
 
   async function run(action: () => PromiseLike<{ error: { code?: string; message?: string } | null }>) {
     setBusy(true);
@@ -143,7 +149,7 @@ function VehicleItem({ sellerId, vehicle, photoLimit, canPublish, onChanged }: {
               <div className="min-w-0">
                 <h3 className="break-words font-semibold">{name}</h3>
                 <p className="text-sm text-muted-foreground">
-                  {vehicle.origin_city} → {vehicle.destination_city} · {t("departs", { date: departure })} · {t("space", { kg: vehicle.available_kg })}
+                  {[route, departure, vehicle.available_kg === null ? null : t("space", { kg: vehicle.available_kg })].filter(Boolean).join(" · ")}
                 </p>
               </div>
               <StatusPill tone={vehicle.status === "published" ? (vehicle.is_public ? "good" : "waiting") : suspended ? "bad" : vehicle.status === "draft" ? "waiting" : "neutral"}>

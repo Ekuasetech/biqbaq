@@ -2,20 +2,25 @@ import { cacheLife, cacheTag } from "next/cache";
 import { getSupabasePublicClient } from "@/lib/supabase/public";
 import { CATALOG_CACHE_TAG } from "@/modules/product-catalog/types";
 
-/** Public fields of a vehicle going to Nigeria with room for cargo (PRD §8). */
+export { vehicleRoute, vehicleTitle } from "./title";
+
+/**
+ * Public fields of a vehicle going to Nigeria with room for cargo (PRD §8). Every detail may be
+ * missing: people ask the dealer (owner, 2026-12-22).
+ */
 export interface CargoVehicle {
   id: string;
   slug: string;
-  year: number;
-  make: string;
-  model: string;
+  year: number | null;
+  make: string | null;
+  model: string | null;
   images: { url: string; alt: string }[];
-  origin: string;
-  destination: string;
-  /** ISO date. An estimate supplied by the dealer. */
-  estimatedDeparture: string;
+  origin: string | null;
+  destination: string | null;
+  /** ISO date. An estimate supplied by the dealer; none means the car stays until taken down. */
+  estimatedDeparture: string | null;
   /** The weight of goods it can still take (owner's decision, 2026-11-07). */
-  availableKg: number;
+  availableKg: number | null;
   restrictions: string[];
   status: "accepting_cargo" | "full";
   views: number;
@@ -25,13 +30,13 @@ export interface CargoVehicle {
 interface VehicleRow {
   id: string;
   slug: string;
-  make: string;
-  model: string;
-  year: number;
-  origin_city: string;
-  destination_city: string;
-  departure_date: string;
-  available_kg: number;
+  make: string | null;
+  model: string | null;
+  year: number | null;
+  origin_city: string | null;
+  destination_city: string | null;
+  departure_date: string | null;
+  available_kg: number | null;
   restrictions: string[];
   cargo_status: CargoVehicle["status"];
   view_count: number;
@@ -58,7 +63,9 @@ export const toCargoVehicle = (row: VehicleRow): CargoVehicle => ({
   dealer: { name: row.seller_name, slug: row.seller_slug, verified: row.seller_verified },
 });
 
-const bySoonestDeparture = (a: CargoVehicle, b: CargoVehicle) => a.estimatedDeparture.localeCompare(b.estimatedDeparture);
+// Dated cars first, soonest first; cars with no date after them.
+const bySoonestDeparture = (a: CargoVehicle, b: CargoVehicle) =>
+  a.estimatedDeparture && b.estimatedDeparture ? a.estimatedDeparture.localeCompare(b.estimatedDeparture) : a.estimatedDeparture ? -1 : b.estimatedDeparture ? 1 : 0;
 
 /**
  * Every trip the public may see. Cached with the catalogue, so a seller's change clears it, and
@@ -86,7 +93,7 @@ export interface CargoFilters {
 
 /** Reads filters from untrusted URL params. Anything not in the options is ignored. */
 export function parseCargoFilters(params: Record<string, string | string[] | undefined>, vehicles: CargoVehicle[]): CargoFilters {
-  const pick = (value: string | string[] | undefined, options: string[]) => {
+  const pick = (value: string | string[] | undefined, options: (string | null)[]) => {
     const single = Array.isArray(value) ? value[0] : value;
     return single && options.includes(single) ? single : undefined;
   };
