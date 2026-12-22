@@ -2735,10 +2735,11 @@ test.describe("public marketplace", () => {
             await coAdmin.getByRole("link", { name: `Manage products: ${shopName}` }).click();
             await expect(coAdmin.getByText(`You are working on behalf of ${shopName}.`)).toBeVisible();
             await expect(item(coAdmin, sellerDraft)).toContainText("Draft");
-            // Only products: none of the owner's other pages.
+            // Only products and cargo cars: none of the owner's other pages.
             const tabs = coAdmin.getByRole("navigation", { name: "Shop pages" });
             await expect(tabs.getByRole("link", { name: "Products", exact: true })).toBeVisible();
-            await expect(tabs.getByRole("link")).toHaveCount(2);
+            await expect(tabs.getByRole("link", { name: "Cargo cars", exact: true })).toBeVisible();
+            await expect(tabs.getByRole("link")).toHaveCount(3);
             await expect(coAdmin.getByRole("button", { name: "Delete" })).toHaveCount(0);
 
             // They publish the seller's draft, and add and publish one of their own for the shop.
@@ -3615,6 +3616,76 @@ test.describe("public marketplace", () => {
               expect(sql(`select count(*) from public.audit_logs where target_id = '${id}' and action like 'vehicle.%'`)).toBe("5");
             });
 
+            test("a Co-admin posts a cargo car for a verified shop, which is told, with the audit keeping them apart (2026-12-22)", async ({ page, browser, request }) => {
+              test.setTimeout(150000);
+              const { page: shop, email } = await approvedSeller(page, browser, request);
+              const id = unique();
+              const shopName = `Car Shop ${id}`;
+              sql(`update public.sellers set name = '${shopName}' where owner_user_id = (select id from auth.users where email = '${email}')`);
+
+              const coAdmin = await (await browser.newContext()).newPage();
+              const coAdminEmail = await confirmedAccount(coAdmin, request);
+              sql(`insert into public.user_roles (user_id, role_key) select id, 'co_admin' from auth.users where email = '${coAdminEmail}'`);
+              sql(`insert into public.user_role_permissions (user_role_id, permission_key) select r.id, p from public.user_roles r join auth.users u on u.id = r.user_id,
+                   unnest(array['products.create_on_behalf', 'products.edit_on_behalf', 'products.publish_on_behalf']) p where u.email = '${coAdminEmail}' and r.role_key = 'co_admin'`);
+              await coAdmin.goto("/admin/shops");
+              await coAdmin.getByLabel("Search shops").fill(shopName);
+              await expect(coAdmin.getByText("1 shop", { exact: true })).toBeVisible();
+              await coAdmin.getByRole("link", { name: `Cargo cars: ${shopName}` }).click();
+              await expect(coAdmin).toHaveURL(/\/account\/shop\/cargo-cars\?seller=/);
+              await expect(coAdmin.getByText(`You are working on behalf of ${shopName}.`)).toBeVisible();
+              const cars = coAdmin.getByRole("region", { name: "Cargo cars" });
+              // An unverified shop has no cars, whoever asks (Q-05).
+              await expect(cars).toContainText("This shop isn't verified, so it can't list cargo cars.");
+              await expect(cars.getByRole("button", { name: "Add a cargo car" })).toHaveCount(0);
+
+              sql(`update public.sellers set verification_status = 'manually_verified' where name = '${shopName}'`);
+              await coAdmin.reload();
+              const model = `Odyssey ${id}`;
+              const name = `2019 Honda ${model}`;
+              await cars.getByRole("button", { name: "Add a cargo car" }).click({ timeout: 15000 });
+              const form = coAdmin.getByRole("form", { name: "New cargo car" });
+              await form.getByLabel("Make").fill("Honda");
+              await form.getByLabel("Model").fill(model);
+              await form.getByLabel("Year").fill("2019");
+              await form.getByLabel("Leaving from").fill("Toronto");
+              await form.getByLabel("Going to").fill("Lagos");
+              await form.getByLabel("Estimated departure").fill(new Date(Date.now() + 45 * 86400000).toISOString().slice(0, 10));
+              await form.getByLabel("Weight it can still take (kg)").fill("250");
+              await form.getByRole("button", { name: "Save" }).click();
+              await expect(item(coAdmin, name)).toContainText("Draft", { timeout: 15000 });
+              await photoInput(coAdmin, name).setInputFiles({ name: "car.png", mimeType: "image/png", buffer: png(800, 600) });
+              await expect(item(coAdmin, name)).toContainText("1 of 5 photos", { timeout: 30000 });
+              await item(coAdmin, name).getByRole("button", { name: "Publish" }).click();
+              await expect(item(coAdmin, name)).toContainText("Live");
+
+              // The car is the shop's, the actor is recorded apart, and the seller is told.
+              const sellerId = sql(`select s.id from public.sellers s join auth.users u on u.id = s.owner_user_id where u.email = '${email}'`);
+              const coAdminId = sql(`select id from auth.users where email = '${coAdminEmail}'`);
+              const carId = sql(`select id from public.vehicle_listings where model = '${model}'`);
+              expect(sql(`select seller_id || ' ' || created_by from public.vehicle_listings where id = '${carId}'`)).toBe(`${sellerId} ${coAdminId}`);
+              expect(sql(`select count(*) from public.audit_logs where target_id = '${carId}' and actor_id = '${coAdminId}' and on_behalf_of_seller_id = '${sellerId}'`)).toBe("3");
+              expect(sql(`select count(*) from public.notifications n join auth.users u on u.id = n.user_id where u.email = '${email}' and n.type = 'vehicle_published_for_you'`)).toBe("1");
+
+              // The shop's cargo car developer link lists it, with no contact details (Q-90).
+              const shopSlug = sql(`select slug from public.sellers where id = '${sellerId}'`);
+              const api = await request.get(`/api/v1/sellers/${shopSlug}/vehicles`);
+              expect(api.status()).toBe(200);
+              const body = await api.json();
+              expect(body.data.map((car: { name: string }) => car.name)).toEqual([name]);
+              expect(body.data[0].url).toMatch(/\/cargo-cars\/[a-z0-9-]+$/);
+              expect(JSON.stringify(body)).not.toContain(email);
+              // Super Admin finds it on Public links, working; the owner finds it in Shop settings.
+              await page.goto("/admin/public-links");
+              await page.getByLabel("Search by name, email or address").fill(shopName);
+              await page.getByRole("button", { name: "Search", exact: true }).click();
+              const card = page.getByRole("article", { name: shopName });
+              await expect(card.getByLabel("Cargo cars developer link", { exact: true })).toHaveValue(new RegExp(`/api/v1/sellers/${shopSlug}/vehicles$`), { timeout: 15000 });
+              await expect(card.getByText("Working")).toHaveCount(2);
+              await shop.goto("/account/shop/settings");
+              await expect(shop.getByLabel("Your shop's cargo cars address")).toHaveValue(new RegExp(`/api/v1/sellers/${shopSlug}/vehicles$`), { timeout: 15000 });
+            });
+
             test("a file that is not an image is refused, with an explanation", async ({ page, browser, request }) => {
               test.setTimeout(90000);
               const { page: shop } = await approvedSeller(page, browser, request);
@@ -4063,97 +4134,167 @@ test.describe("public marketplace", () => {
           await writer.context.close();
         });
 
-        // Q-87: any member fills in a portfolio, publishes it, and gets a page and a developer link;
-        // contact details only when chosen; unpublishing and hiding take both down at once.
-        test("a member publishes a portfolio, and Super Admin can hide it", async ({ page, browser, request }) => {
-          test.setTimeout(120000);
-          sql(`update public.platform_settings set value = 'true' where key = 'portfolio.enabled'`);
-          try {
-            const member = await confirmedAccount(page, request);
-            const name = `Folio ${Date.now()}${Math.floor(Math.random() * 1e6)}`;
-            sql(`update public.profiles set display_name = '${name}' where id = (select id from auth.users where email = '${member}')`);
+        // Both switch portfolios on and off for everyone, so they run one at a time.
+        test.describe("portfolios", () => {
+          test.describe.configure({ mode: "serial" });
 
-            await page.goto("/account");
-            await page.getByRole("navigation", { name: "Dashboard" }).getByRole("link", { name: "My portfolio" }).click({ timeout: 15000 });
-            await expect(page).toHaveURL(/\/account\/portfolio$/);
-            await expect(page.getByText("Save your portfolio first, then publish it.")).toBeVisible({ timeout: 15000 });
+          // Q-87: any member fills in a portfolio, publishes it, and gets a page and a developer link;
+          // contact details only when chosen; unpublishing and hiding take both down at once.
+          test("a member publishes a portfolio, and Super Admin can hide it", async ({ page, browser, request }) => {
+            test.setTimeout(120000);
+            sql(`update public.platform_settings set value = 'true' where key = 'portfolio.enabled'`);
+            try {
+              const member = await confirmedAccount(page, request);
+              const name = `Folio ${Date.now()}${Math.floor(Math.random() * 1e6)}`;
+              sql(`update public.profiles set display_name = '${name}' where id = (select id from auth.users where email = '${member}')`);
 
-            await page.getByLabel("Headline").fill("Computer science student");
-            await page.getByLabel("School", { exact: true }).fill("York University");
-            await page.getByLabel("City").fill("Toronto");
-            await page.getByLabel("Province or territory").selectOption("ON");
-            await page.getByLabel("Skills").fill("TypeScript, SQL");
-            await page.getByRole("button", { name: "Add a link" }).click();
-            await page.getByLabel("Web address *").fill("http://github.com/folio");
-            await page.getByRole("button", { name: "Save portfolio" }).click();
-            await expect(page.getByText("web addresses must start with https://")).toBeVisible();
-            await page.getByLabel("Web address *").fill("https://github.com/folio");
-            await page.getByLabel("Label").fill("GitHub");
-            await page.getByLabel("Phone", { exact: true }).fill("+1 416 555 0100");
-            await page.getByRole("button", { name: "Save portfolio" }).click();
-            await expect(page.getByText("Saved. If your portfolio is published, the change is live.")).toBeVisible({ timeout: 15000 });
+              await page.goto("/account");
+              await page.getByRole("navigation", { name: "Dashboard" }).getByRole("link", { name: "My portfolio" }).click({ timeout: 15000 });
+              await expect(page).toHaveURL(/\/account\/portfolio$/);
+              await expect(page.getByText("Save your portfolio first, then publish it.")).toBeVisible({ timeout: 15000 });
 
-            // Not public until published.
-            const slug = sql(`select slug from public.portfolios f join auth.users u on u.id = f.user_id where u.email = '${member}'`);
-            expect((await request.get(`/api/v1/portfolios/${slug}`)).status()).toBe(404);
+              await page.getByLabel("Headline").fill("Computer science student");
+              await page.getByLabel("School", { exact: true }).fill("York University");
+              await page.getByLabel("City").fill("Toronto");
+              await page.getByLabel("Province or territory").selectOption("ON");
+              await page.getByLabel("Skills").fill("TypeScript, SQL");
+              await page.getByRole("button", { name: "Add a link" }).click();
+              await page.getByLabel("Web address *").fill("http://github.com/folio");
+              await page.getByRole("button", { name: "Save portfolio" }).click();
+              await expect(page.getByText("web addresses must start with https://")).toBeVisible();
+              await page.getByLabel("Web address *").fill("https://github.com/folio");
+              await page.getByLabel("Label").fill("GitHub");
+              await page.getByLabel("Phone", { exact: true }).fill("+1 416 555 0100");
+              await page.getByRole("button", { name: "Save portfolio" }).click();
+              await expect(page.getByText("Saved. If your portfolio is published, the change is live.")).toBeVisible({ timeout: 15000 });
 
-            await page.getByRole("button", { name: "Publish", exact: true }).click();
-            await expect(page.getByText("Published. Your page and developer link are live.")).toBeVisible({ timeout: 15000 });
-            const apiLink = await page.getByLabel("Developer link").inputValue();
-            expect(apiLink).toMatch(new RegExp(`/api/v1/portfolios/${slug}$`));
-            const response = await request.get(`/api/v1/portfolios/${slug}`);
-            expect(response.status()).toBe(200);
-            const body = await response.json();
-            expect(body.data).toMatchObject({ name, headline: "Computer science student", skills: ["TypeScript", "SQL"], contact: { email: null, phone: null } });
-            expect(body.data.links).toEqual([{ url: "https://github.com/folio", label: "GitHub" }]);
+              // Not public until published.
+              const slug = sql(`select slug from public.portfolios f join auth.users u on u.id = f.user_id where u.email = '${member}'`);
+              expect((await request.get(`/api/v1/portfolios/${slug}`)).status()).toBe(404);
 
-            // The page, signed out, stays out of search engines.
-            const visitor = await browser.newContext();
-            const visitorPage = await visitor.newPage();
-            await visitorPage.goto(`/portfolio/${slug}`);
-            await expect(visitorPage.getByRole("heading", { level: 1, name })).toBeVisible({ timeout: 15000 });
-            await expect(visitorPage.getByText("York University")).toBeVisible();
-            await expect(visitorPage.getByText("+1 416 555 0100")).toHaveCount(0);
-            await expect(visitorPage.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+              await page.getByRole("button", { name: "Publish", exact: true }).click();
+              await expect(page.getByText("Published. Your page and developer link are live.")).toBeVisible({ timeout: 15000 });
+              const apiLink = await page.getByLabel("Developer link").inputValue();
+              expect(apiLink).toMatch(new RegExp(`/api/v1/portfolios/${slug}$`));
+              const response = await request.get(`/api/v1/portfolios/${slug}`);
+              expect(response.status()).toBe(200);
+              const body = await response.json();
+              expect(body.data).toMatchObject({ name, headline: "Computer science student", skills: ["TypeScript", "SQL"], contact: { email: null, phone: null } });
+              expect(body.data.links).toEqual([{ url: "https://github.com/folio", label: "GitHub" }]);
 
-            // The phone number appears only once chosen.
-            await page.getByLabel("Show this phone number on my portfolio").check();
-            await page.getByRole("button", { name: "Save portfolio" }).click();
-            await expect(page.getByText("Saved. If your portfolio is published, the change is live.")).toBeVisible({ timeout: 15000 });
-            expect((await (await request.get(`/api/v1/portfolios/${slug}`)).json()).data.contact.phone).toBe("+1 416 555 0100");
+              // The page, signed out, stays out of search engines.
+              const visitor = await browser.newContext();
+              const visitorPage = await visitor.newPage();
+              await visitorPage.goto(`/portfolio/${slug}`);
+              await expect(visitorPage.getByRole("heading", { level: 1, name })).toBeVisible({ timeout: 15000 });
+              await expect(visitorPage.getByText("York University")).toBeVisible();
+              await expect(visitorPage.getByText("+1 416 555 0100")).toHaveCount(0);
+              await expect(visitorPage.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
 
-            // Unpublishing takes both down at once.
-            await page.getByRole("button", { name: "Unpublish" }).click();
-            await expect(page.getByText("Unpublished. Your page and developer link are no longer public.")).toBeVisible({ timeout: 15000 });
-            expect((await request.get(`/api/v1/portfolios/${slug}`)).status()).toBe(404);
-            await visitorPage.goto(`/portfolio/${slug}`);
-            await expect(visitorPage.getByRole("heading", { name: "Portfolio not found" })).toBeVisible({ timeout: 15000 });
+              // The phone number appears only once chosen.
+              await page.getByLabel("Show this phone number on my portfolio").check();
+              await page.getByRole("button", { name: "Save portfolio" }).click();
+              await expect(page.getByText("Saved. If your portfolio is published, the change is live.")).toBeVisible({ timeout: 15000 });
+              expect((await (await request.get(`/api/v1/portfolios/${slug}`)).json()).data.contact.phone).toBe("+1 416 555 0100");
 
-            // Super Admin hides it with a reason; the member sees why.
-            await page.getByRole("button", { name: "Publish", exact: true }).click();
-            await expect(page.getByText("Published. Your page and developer link are live.")).toBeVisible({ timeout: 15000 });
-            const adminPage = await visitor.newPage();
-            const admin = await confirmedAccount(adminPage, request);
-            makeSuperAdmin(admin);
-            await adminPage.goto("/admin/portfolios");
-            await adminPage.getByLabel("Search by name, email or address").fill(name);
-            await adminPage.getByRole("button", { name: "Search", exact: true }).click();
-            const card = adminPage.getByRole("article", { name });
-            await expect(card).toContainText("Published", { timeout: 15000 });
-            await card.getByLabel("Reason for hiding").fill("Personal details of someone else");
-            await card.getByRole("button", { name: "Hide" }).click();
-            await expect(card).toContainText("Hidden: Personal details of someone else", { timeout: 15000 });
-            expect((await request.get(`/api/v1/portfolios/${slug}`)).status()).toBe(404);
-            expect(sql(`select count(*) from public.audit_logs where action = 'portfolio.hide' and target_id = (select id::text from auth.users where email = '${member}')`)).toBe("1");
-            await page.reload();
-            await expect(page.getByText("Biqbaq has hidden your portfolio: Personal details of someone else")).toBeVisible({ timeout: 15000 });
-            await card.getByRole("button", { name: "Restore" }).click();
-            await expect(card).toContainText("Published", { timeout: 15000 });
-            expect((await request.get(`/api/v1/portfolios/${slug}`)).status()).toBe(200);
-            await visitor.close();
-          } finally {
-            sql(`update public.platform_settings set value = 'false' where key = 'portfolio.enabled'`);
-          }
+              // Unpublishing takes both down at once.
+              await page.getByRole("button", { name: "Unpublish" }).click();
+              await expect(page.getByText("Unpublished. Your page and developer link are no longer public.")).toBeVisible({ timeout: 15000 });
+              expect((await request.get(`/api/v1/portfolios/${slug}`)).status()).toBe(404);
+              await visitorPage.goto(`/portfolio/${slug}`);
+              await expect(visitorPage.getByRole("heading", { name: "Portfolio not found" })).toBeVisible({ timeout: 15000 });
+
+              // Super Admin hides it with a reason; the member sees why.
+              await page.getByRole("button", { name: "Publish", exact: true }).click();
+              await expect(page.getByText("Published. Your page and developer link are live.")).toBeVisible({ timeout: 15000 });
+              const adminPage = await visitor.newPage();
+              const admin = await confirmedAccount(adminPage, request);
+              makeSuperAdmin(admin);
+              await adminPage.goto("/admin/portfolios");
+              await adminPage.getByLabel("Search by name, email or address").fill(name);
+              await adminPage.getByRole("button", { name: "Search", exact: true }).click();
+              const card = adminPage.getByRole("article", { name });
+              await expect(card).toContainText("Published", { timeout: 15000 });
+              await card.getByLabel("Reason for hiding").fill("Personal details of someone else");
+              await card.getByRole("button", { name: "Hide" }).click();
+              await expect(card).toContainText("Hidden: Personal details of someone else", { timeout: 15000 });
+              expect((await request.get(`/api/v1/portfolios/${slug}`)).status()).toBe(404);
+              expect(sql(`select count(*) from public.audit_logs where action = 'portfolio.hide' and target_id = (select id::text from auth.users where email = '${member}')`)).toBe("1");
+              await page.reload();
+              await expect(page.getByText("Biqbaq has hidden your portfolio: Personal details of someone else")).toBeVisible({ timeout: 15000 });
+              await card.getByRole("button", { name: "Restore" }).click();
+              await expect(card).toContainText("Published", { timeout: 15000 });
+              expect((await request.get(`/api/v1/portfolios/${slug}`)).status()).toBe(200);
+              await visitor.close();
+            } finally {
+              sql(`update public.platform_settings set value = 'false' where key = 'portfolio.enabled'`);
+            }
+          });
+
+          // Q-87, step 3: a resume is a checked PDF, private until the member makes it public after a
+          // warning; public downloads go through a short-lived link and stop when made private.
+          test("a member uploads a resume and chooses whether it is public", async ({ page, request }) => {
+            test.setTimeout(120000);
+            sql(`update public.platform_settings set value = 'true' where key = 'portfolio.enabled'`);
+            try {
+              const member = await confirmedAccount(page, request);
+              const slug = `resume-${Date.now()}${Math.floor(Math.random() * 1e6)}`;
+              sql(
+                `update public.profiles set display_name = 'Resume Tester' where id = (select id from auth.users where email = '${member}'); ` +
+                  `insert into public.portfolios (user_id, slug, headline, published, published_at) select id, '${slug}', 'Student', true, now() from auth.users where email = '${member}'`,
+              );
+              await page.goto("/account/portfolio");
+              await expect(page.getByRole("heading", { name: "Resume" })).toBeVisible({ timeout: 15000 });
+
+              // A file that only pretends to be a PDF is refused and not kept.
+              await page.getByLabel("Upload a PDF").setInputFiles({ name: "cv.pdf", mimeType: "application/pdf", buffer: Buffer.from("<html>not a pdf</html>") });
+              await expect(page.getByText("That file isn't a real PDF, so it was not kept.")).toBeVisible({ timeout: 15000 });
+              // The refusal's 400 reply shows in the console; it is expected here.
+              (page as unknown as { problems: string[] }).problems.length = 0;
+
+              const pdf = Buffer.from("%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n");
+              await page.getByLabel("Upload a PDF").setInputFiles({ name: "cv.pdf", mimeType: "application/pdf", buffer: pdf });
+              await expect(page.getByText("Resume uploaded. It is private until you make it public.")).toBeVisible({ timeout: 15000 });
+              const section = page.getByRole("region", { name: "Resume" });
+              await expect(section).toContainText("Private");
+              expect(sql(`select count(*) from storage.objects where bucket_id = 'portfolio-resumes' and name like (select id::text from auth.users where email = '${member}') || '/%'`)).toBe("1");
+
+              // Private: visitors cannot download it, and the developer link does not offer it.
+              expect((await request.get(`/api/v1/portfolios/${slug}/resume`, { maxRedirects: 0 })).status()).toBe(404);
+              expect((await (await request.get(`/api/v1/portfolios/${slug}`)).json()).data.resume).toBeNull();
+
+              // Public, after the warning.
+              page.once("dialog", (dialog) => {
+                expect(dialog.message()).toContain("home address");
+                void dialog.accept();
+              });
+              await section.getByRole("button", { name: "Make public" }).click();
+              await expect(page.getByText("Your resume is public.")).toBeVisible({ timeout: 15000 });
+              const api = (await (await request.get(`/api/v1/portfolios/${slug}`)).json()).data;
+              expect(api.resume.url).toMatch(new RegExp(`/api/v1/portfolios/${slug}/resume$`));
+              const redirect = await request.get(`/api/v1/portfolios/${slug}/resume`, { maxRedirects: 0 });
+              expect(redirect.status()).toBe(302);
+              expect(redirect.headers()["location"]).toContain("/storage/v1/object/sign/portfolio-resumes/");
+              const file = await request.get(redirect.headers()["location"]);
+              expect((await file.body()).subarray(0, 5).toString()).toBe("%PDF-");
+              await page.goto(`/portfolio/${slug}`);
+              await expect(page.getByRole("link", { name: "Download resume" })).toBeVisible({ timeout: 15000 });
+
+              // Private again: new downloads stop at once.
+              await page.goto("/account/portfolio");
+              await page.getByRole("region", { name: "Resume" }).getByRole("button", { name: "Make private" }).click();
+              await expect(page.getByText("Your resume is private again.")).toBeVisible({ timeout: 15000 });
+              expect((await request.get(`/api/v1/portfolios/${slug}/resume`, { maxRedirects: 0 })).status()).toBe(404);
+
+              // Removing it deletes the file.
+              page.once("dialog", (dialog) => void dialog.accept());
+              await page.getByRole("region", { name: "Resume" }).getByRole("button", { name: "Remove" }).click();
+              await expect(page.getByText("Resume removed.")).toBeVisible({ timeout: 15000 });
+              expect(sql(`select count(*) from storage.objects where bucket_id = 'portfolio-resumes' and name like (select id::text from auth.users where email = '${member}') || '/%'`)).toBe("0");
+            } finally {
+              sql(`update public.platform_settings set value = 'false' where key = 'portfolio.enabled'`);
+            }
+          });
         });
 
         // Q-86: a writer's post video is emailed to them, and waits on "Your videos" for 2 days, for

@@ -14,8 +14,8 @@ const SITE = "https://biqbaq.test";
 describe("the email catalogue", () => {
   const catalog = emailCatalog();
   it("lists every email once, each with its original wording in both languages", () => {
-    expect(catalog.length).toBe(60);
-    expect(new Set(catalog.map((item) => item.template)).size).toBe(60);
+    expect(catalog.length).toBe(61);
+    expect(new Set(catalog.map((item) => item.template)).size).toBe(61);
     for (const item of catalog) {
       expect(item.fields.length).toBeGreaterThan(0);
       for (const field of item.fields) {

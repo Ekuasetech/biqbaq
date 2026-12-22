@@ -1441,7 +1441,7 @@
   },
   "shopApi": {
     "title": "Show your products and reviews on your own website",
-    "intro": "If you have your own website, give these addresses to whoever builds it. They let your website list your published products and your customers' reviews from Biqbaq. Biqbaq doesn't build or host your website.",
+    "intro": "If you have your own website, give these addresses to whoever builds it. They let your website list your published products, your customers' reviews and, once your shop is verified, your cargo cars from Biqbaq. Biqbaq doesn't build or host your website.",
     "copy": "Copy address",
     "open": "Open it",
     "copied": "Copied.",
@@ -1466,6 +1466,17 @@
         "what": "It returns your shop's published reviews as JSON, newest first: reviews of your products, and reviews of your shop from buyers you sent a review link to. Each has its rating (1 to 5), words, the reviewer's name as Biqbaq shows it, its type (product or shop), whether it's a verified purchase or an invited shop review, its date, and the product it's about, if any. A summary gives your average rating and number of reviews. Hidden reviews are never included, and there are none while Biqbaq has reviews switched off.",
         "options": "Add ?type=product or ?type=shop for one kind only, ?product= with a product's slug for one product's reviews, ?page= and ?pageSize= (up to 100), or ?locale=fr for French product links.",
         "links": "Each product review's product has a url; shop reviews have none. When a visitor clicks a product on your website, send them to that Biqbaq page.",
+        "limits": "No key is needed, and it can be called from a visitor's browser. Each visitor can make up to the hourly limit Biqbaq sets, and answers are cached for a minute."
+      }
+    },
+    "vehicles": {
+      "address": "Your shop's cargo cars address",
+      "copy": "Copy the cargo cars address",
+      "open": "Open the cargo cars address",
+      "developer": {
+        "what": "It returns your live cargo cars as JSON, soonest departure first, with make, model, year, from and to cities, departure date, space left in kg, cargo restrictions, whether it's still accepting cargo, and photos. Drafts, unpublished cars and trips that have already left are never included, and neither is your email or phone number.",
+        "options": "Add ?page= and ?pageSize= (up to 100), or ?locale=fr for French links.",
+        "links": "Each car has a url. When a visitor clicks a car on your website, send them to that Biqbaq page, where they can contact you through Biqbaq.",
         "limits": "No key is needed, and it can be called from a visitor's browser. Each visitor can make up to the hourly limit Biqbaq sets, and answers are cached for a minute."
       }
     }
@@ -1814,13 +1825,14 @@
   },
   "shopsAdmin": {
     "title": "Shops",
-    "intro": "Open a shop to work on its products for the seller. You can do only what your permissions allow, and every action is recorded.",
+    "intro": "Open a shop to work on its products or cargo cars for the seller. You can do only what your permissions allow, and every action is recorded.",
     "searchLabel": "Search shops",
     "searchPlaceholder": "Shop name or city",
     "searchButton": "Search",
     "empty": "No shops found.",
     "count": "{count, plural, one {# shop} other {# shops}}",
     "open": "Manage products",
+    "openCars": "Cargo cars",
     "suspended": "Suspended",
     "publishingSuspended": "Publishing suspended",
     "verified": "Verified",
@@ -1834,6 +1846,7 @@
     "add": "Add a cargo car",
     "intro": "List cars you are sending to Nigeria with room for other people's goods. Each one needs a photo before it can go live, and leaves the site once its departure date has passed.",
     "needsVerification": "Cargo cars are for verified sellers. Ask for verification above, and you can list cars once it is approved.",
+    "needsVerificationOnBehalf": "This shop isn't verified, so it can't list cargo cars. Cars can be added once its verification is approved.",
     "newTitle": "New cargo car",
     "editTitle": "Edit cargo car",
     "departs": "Departs {date}",
@@ -1893,6 +1906,7 @@
       "publishingSuspended": "Publishing is suspended for your shop.",
       "notEditable": "This listing can't be changed right now.",
       "lastPhoto": "A live listing needs at least one photo. Add another before removing this one.",
+      "onBehalfOff": "Publishing on behalf of sellers is switched off in Platform settings.",
       "notAllowed": "You don't have permission to do this.",
       "changed": "This has already changed. Showing the latest.",
       "generic": "That didn't work. Please try again."
@@ -2041,6 +2055,7 @@
       "product_suspended": "Biqbaq suspended your listing “{product}”.",
       "product_restored": "Biqbaq lifted the suspension on “{product}”. You can publish it again.",
       "product_published_for_you": "Biqbaq published “{product}” for you. It's now on the site.",
+      "vehicle_published_for_you": "Biqbaq published your cargo car “{product}” for you. It's now on the site.",
       "shop_suspended": "Your shop was suspended.",
       "shop_restored": "Your shop is active again.",
       "publishing_suspended": "Publishing was suspended for your shop.",
@@ -2867,6 +2882,7 @@
       "product_suspended": "Product suspended",
       "product_restored": "Product restored",
       "product_published_for_you": "Product published for you",
+      "vehicle_published_for_you": "Cargo car published for you",
       "shop_suspended": "Shop suspended",
       "shop_restored": "Shop restored",
       "publishing_suspended": "Publishing suspended",
@@ -3458,7 +3474,7 @@
   },
   "publicLinks": {
     "title": "Public links",
-    "intro": "The developer link of every shop, Blog Writer and published portfolio. A developer uses it to load their products, posts or portfolio into their own website.",
+    "intro": "The developer links of every shop (products and cargo cars), Blog Writer and published portfolio. A developer uses them to load their products, cars, posts or portfolio into their own website.",
     "search": "Search by name, email or address",
     "kind": "Kind",
     "allKinds": "All links",
@@ -3485,7 +3501,12 @@
     "previous": "Previous",
     "next": "Next",
     "page": "Page {page} of {pages}",
-    "portfolioOff": "The portfolio isn't published, is hidden, or the account isn't active, so this link answers \"not found\" until it is."
+    "portfolioOff": "The portfolio isn't published, is hidden, or the account isn't active, so this link answers \"not found\" until it is.",
+    "carsCopy": "Copy the cargo cars link",
+    "carsOpen": "Open the cargo cars link",
+    "carsTitle": "Cargo cars",
+    "carsLink": "Cargo cars developer link",
+    "carsOff": "Only active, verified shops' cargo cars are public, so this link lists no cars until the shop is both."
   },
   "portfolio": {
     "pageTitle": "My portfolio",
@@ -3587,7 +3608,11 @@
       "PORTFOLIO_NOT_FOUND": "Save your portfolio first.",
       "REASON_REQUIRED": "Give a reason.",
       "INVALID_PORTFOLIO": "Something you entered isn't accepted. Check the web addresses and lengths, then try again.",
-      "GENERIC": "Something went wrong. Please try again."
+      "GENERIC": "Something went wrong. Please try again.",
+      "RESUME_FIRST": "Remove your resume first, then delete the portfolio.",
+      "RESUME_NOT_FOUND": "Upload a resume first.",
+      "NOT_PDF": "That file isn't a real PDF, so it was not kept.",
+      "RATE_LIMITED": "Too many tries. Please wait an hour and try again."
     },
     "provinces": {
       "AB": "Alberta",
@@ -3603,6 +3628,29 @@
       "QC": "Quebec",
       "SK": "Saskatchewan",
       "YT": "Yukon"
+    },
+    "resume": {
+      "title": "Resume",
+      "help": "One PDF, up to 2 MB. It stays private, visible only to you, unless you make it public. Uploading a new file replaces the old one and makes it private again.",
+      "public": "Public",
+      "private": "Private",
+      "uploadedOn": "Uploaded {date}.",
+      "view": "View",
+      "upload": "Upload a PDF",
+      "replace": "Replace",
+      "working": "Working...",
+      "makePublic": "Make public",
+      "makePrivate": "Make private",
+      "remove": "Remove",
+      "removeConfirm": "Remove your resume? The file is deleted.",
+      "publicWarning": "Anyone with your portfolio link will be able to download your resume. Before you continue, make sure it doesn't show your home address, your phone number (unless you want it public), your SIN, or a permit, passport or student number. Make it public?",
+      "notPdf": "Choose a PDF file.",
+      "tooBig": "The file must be 2 MB or less.",
+      "uploadFailed": "The file could not be uploaded. Check that it is a PDF of 2 MB or less, then try again.",
+      "uploaded": "Resume uploaded. It is private until you make it public.",
+      "nowPublic": "Your resume is public. Anyone with your portfolio link can download it.",
+      "nowPrivate": "Your resume is private again.",
+      "removed": "Resume removed."
     }
   },
   "portfolioPage": {
@@ -3615,7 +3663,8 @@
     "footer": "Portfolio published on Biqbaq by its owner.",
     "notFoundTitle": "Portfolio not found",
     "notFoundBody": "This portfolio doesn't exist or isn't public.",
-    "home": "Go to Biqbaq"
+    "home": "Go to Biqbaq",
+    "downloadResume": "Download resume"
   },
   "portfoliosAdmin": {
     "title": "Portfolios",

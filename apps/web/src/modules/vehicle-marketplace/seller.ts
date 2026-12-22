@@ -43,11 +43,14 @@ export interface MyVehicle {
 // Every function here is also checked by the database, whatever this code or the page does.
 
 export const MY_VEHICLES_PAGE_SIZE = 20;
-export const listMyVehicles = (supabase: SupabaseClient, page = 1) =>
-  supabase.rpc("my_vehicle_listings", { p_limit: MY_VEHICLES_PAGE_SIZE, p_offset: (Math.max(page, 1) - 1) * MY_VEHICLES_PAGE_SIZE });
-export const saveVehicle = (supabase: SupabaseClient, id: string | null, form: VehicleForm) =>
+/** One shop's cars, for its owner or an Admin or Co-admin working on behalf of the seller. */
+export const listShopVehicles = (supabase: SupabaseClient, sellerId: string, page = 1) =>
+  supabase.rpc("shop_vehicle_listings", { p_seller: sellerId, p_limit: MY_VEHICLES_PAGE_SIZE, p_offset: (Math.max(page, 1) - 1) * MY_VEHICLES_PAGE_SIZE });
+/** A new car goes into the named shop; an edit stays in the car's own shop. */
+export const saveVehicle = (supabase: SupabaseClient, id: string | null, form: VehicleForm, sellerId: string) =>
   supabase.rpc("save_vehicle_listing", {
     p_id: id,
+    p_seller: sellerId,
     p_make: form.make,
     p_model: form.model,
     p_year: form.year,
@@ -76,6 +79,7 @@ export function vehicleErrorKey(error: { code?: string; message?: string }): str
     LISTING_NOT_EDITABLE: "notEditable",
     LISTING_SUSPENDED: "notEditable",
     LAST_PHOTO: "lastPhoto",
+    ON_BEHALF_DISABLED: "onBehalfOff",
   };
   if (error.message && known[error.message]) return known[error.message];
   return error.code === "42501" ? "notAllowed" : "generic";

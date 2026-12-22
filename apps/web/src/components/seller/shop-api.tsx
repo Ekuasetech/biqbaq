@@ -8,11 +8,11 @@ const secondaryButton =
   "inline-flex h-10 items-center justify-center rounded-lg border border-border px-4 text-sm font-semibold hover:bg-muted";
 
 /** The addresses a seller gives their own website's developer (PRD §10). */
-export function shopApiUrl(siteUrl: string, slug: string, what: "products" | "reviews" = "products") {
+export function shopApiUrl(siteUrl: string, slug: string, what: "products" | "reviews" | "vehicles" = "products") {
   return `${siteUrl.replace(/\/$/, "")}/api/v1/sellers/${encodeURIComponent(slug)}/${what}`;
 }
 
-function Address({ id, url, what }: { id: string; url: string; what: "products" | "reviews" }) {
+function Address({ id, url, what }: { id: string; url: string; what: "products" | "reviews" | "vehicles" }) {
   const t = useTranslations("shopApi");
   const [copied, setCopied] = useState<"yes" | "no" | null>(null);
 
@@ -53,7 +53,8 @@ function Address({ id, url, what }: { id: string; url: string; what: "products" 
   );
 }
 
-export function ShopApi({ slug }: { slug: string }) {
+/** Verified shops also get their cargo cars' address, as only their cars are public (Q-05, Q-90). */
+export function ShopApi({ slug, verified }: { slug: string; verified: boolean }) {
   const t = useTranslations("shopApi");
   const site = process.env.NEXT_PUBLIC_SITE_URL ?? (typeof window === "undefined" ? "" : window.location.origin);
 
@@ -64,6 +65,7 @@ export function ShopApi({ slug }: { slug: string }) {
       <div className="mt-4 grid gap-6">
         <Address id="shop-api-url" url={shopApiUrl(site, slug, "products")} what="products" />
         <Address id="shop-api-reviews-url" url={shopApiUrl(site, slug, "reviews")} what="reviews" />
+        {verified && <Address id="shop-api-vehicles-url" url={shopApiUrl(site, slug, "vehicles")} what="vehicles" />}
       </div>
     </section>
   );

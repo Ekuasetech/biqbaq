@@ -103,6 +103,33 @@ Response `200`:
 - **Included:** published reviews on the shop's live products and published shop reviews from invited buyers, together newest first, read from the `public_api_reviews` and `public_api_review_stats` views (which combine `public_shop_reviews` and `public_seller_reviews`). A shop review has `type: "shop"`, `invited: true` and `product: null`; the name is the one the buyer typed. The reviewer's name is shown as Biqbaq shows it (owner's choice), or `null` when they have none. `averageRating` is to one decimal place, `null` with no reviews.
 - **Excluded:** hidden reviews, reviews on drafts or removed products, suspended shops, and everything while Super Admin has reviews switched off (§7.3).
 
+### `GET /api/v1/sellers/{sellerSlug}/vehicles`
+
+A shop's live cargo cars, for its own website (owner's request, 2026-12-22, Q-90). Same rules as the products endpoint: no key, open CORS, the same cache headers and `ETag`, the same hourly limit per IP (one allowance shared by every public endpoint), `400`, `404`, `405` and `304` as above. Verified shops find the address in Shop settings; Super Admin sees every shop's on Public links.
+
+| Query | Values | Notes |
+| --- | --- | --- |
+| `page` | 1–1000, default 1 | |
+| `pageSize` | 1–100, default 20 | |
+| `locale` | `en` (default), `fr` | Language of each car's `url` |
+
+```json
+{
+  "seller": { "name": "Ada's Shop", "slug": "adas-shop", "city": "Toronto", "verified": true, "url": "https://www.biqbaq.com/sellers/adas-shop" },
+  "data": [{
+    "id": "uuid", "slug": "2019-honda-odyssey", "name": "2019 Honda Odyssey", "make": "Honda", "model": "Odyssey", "year": 2019,
+    "origin": "Toronto", "destination": "Lagos", "departureDate": "2027-01-15", "availableKg": 250,
+    "restrictions": ["No liquids"], "cargoStatus": "accepting_cargo",
+    "images": [{ "url": "https://res.cloudinary.com/...", "alt": "2019 Honda Odyssey" }],
+    "url": "https://www.biqbaq.com/cargo-cars/2019-honda-odyssey", "publishedAt": "2026-12-22T10:00:00Z"
+  }],
+  "meta": { "page": 1, "pageSize": 20, "total": 1, "totalPages": 1 }
+}
+```
+
+- **Included:** the shop's published cars whose departure has not passed, soonest departure first, read from the `public_vehicle_listings` view, so it never shows more than the Cargo Cars page. `cargoStatus` is `accepting_cargo` or `full`.
+- **Excluded:** drafts, unpublished, suspended and deleted cars, trips that have left, every car while the shop is unverified (the list is empty) or suspended (`404`), and the dealer's email or phone: people contact the dealer through the car's Biqbaq page (Q-33).
+
 ## Public writer API (Q-73): a Blog Writer's posts
 
 ### `GET /api/v1/writers/{writerSlug}/posts`

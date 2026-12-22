@@ -48,6 +48,7 @@ delete from public.blog_read_totals where post_id in (select id from public.blog
 -- Test accounts' post videos (Q-86): stored-file rows made by tests have no real file behind them.
 set storage.allow_delete_query = 'true';
 delete from storage.objects where bucket_id = 'blog-videos' and split_part(name, '/', 1) in (select id::text from public.blog_posts where author_id in (select id from t));
+delete from storage.objects where bucket_id = 'portfolio-resumes' and split_part(name, '/', 1) in (select id::text from t);
 reset storage.allow_delete_query;
 delete from public.blog_posts where author_id in (select id from t);
 delete from public.role_applications where applicant_id in (select id from t);

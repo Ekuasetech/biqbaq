@@ -3,7 +3,7 @@ import { getSupabasePublicClient } from "@/lib/supabase/public";
 import { PORTFOLIO_CACHE_TAG, toApiPortfolio, type ApiPortfolio, type PublicPortfolioRow } from "./contract";
 
 const COLUMNS =
-  "slug, name, headline, about, school, program, city, province, email, phone, links, education, experience, projects, certificates, skills, published_at, updated_at";
+  "slug, name, headline, about, school, program, city, province, email, phone, links, education, experience, projects, certificates, skills, published_at, updated_at, resume";
 
 /**
  * A published portfolio, read from the public view as a signed-out visitor, so it can never show

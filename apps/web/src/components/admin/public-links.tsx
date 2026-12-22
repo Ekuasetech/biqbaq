@@ -20,6 +20,8 @@ interface LinkRow {
   owner_email: string;
   working: boolean;
   total: number;
+  /** Shops only: whether the cargo car link lists anything (an active, verified shop; Q-90). */
+  cars_working: boolean | null;
 }
 
 /** The developer link for each kind, as the public API serves it. */
@@ -29,6 +31,9 @@ export function publicLinkPath(kind: Kind, slug: string) {
   if (kind === "writer") return `/api/v1/writers/${id}/posts`;
   return `/api/v1/portfolios/${id}`;
 }
+
+/** A shop's cargo car developer link (Q-90). */
+export const shopCarsPath = (slug: string) => `/api/v1/sellers/${encodeURIComponent(slug)}/vehicles`;
 
 /** Every shop's, Blog Writer's and portfolio's developer link, for Super Admin (Q-88, Q-87). */
 export function PublicLinksScreen() {
@@ -103,7 +108,7 @@ export function PublicLinksScreen() {
 
       <div className="grid gap-3">
         {rows?.map((row) => (
-          <LinkCard key={`${row.kind}:${row.slug}`} row={row} url={`${origin}${publicLinkPath(row.kind, row.slug)}`} />
+          <LinkCard key={`${row.kind}:${row.slug}`} row={row} origin={origin} />
         ))}
       </div>
 
@@ -122,28 +127,58 @@ export function PublicLinksScreen() {
   );
 }
 
-function LinkCard({ row, url }: { row: LinkRow; url: string }) {
+function LinkCard({ row, origin }: { row: LinkRow; origin: string }) {
   const t = useTranslations("publicLinks");
-  const [copied, setCopied] = useState(false);
   return (
     <article aria-label={row.name} className="grid gap-2 rounded-2xl border border-border p-4">
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="font-heading text-lg font-bold">{row.name}</h2>
         <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold">{t(`kinds.${row.kind}`)}</span>
-        <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${row.working ? "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-200" : "bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-200"}`}>
-          {t(row.working ? "working" : "notWorking")}
-        </span>
+        <StatusPill working={row.working} />
       </div>
       <p className="text-sm text-muted-foreground">
         {t("owner", { name: row.owner_name?.trim() || t("noName"), email: row.owner_email })}
       </p>
+      <LinkField label={t("link")} url={`${origin}${publicLinkPath(row.kind, row.slug)}`} />
+      {!row.working && <p className="text-xs text-muted-foreground">{t(`${row.kind}Off`)}</p>}
+      {/* A shop's cargo cars have a link of their own (Q-90). */}
+      {row.kind === "shop" && (
+        <div className="mt-2 grid gap-2 border-t border-border pt-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-sm font-semibold">{t("carsTitle")}</span>
+            <StatusPill working={Boolean(row.cars_working)} />
+          </div>
+          <LinkField label={t("carsLink")} url={`${origin}${shopCarsPath(row.slug)}`} names={{ copy: t("carsCopy"), open: t("carsOpen") }} />
+          {!row.cars_working && <p className="text-xs text-muted-foreground">{t("carsOff")}</p>}
+        </div>
+      )}
+    </article>
+  );
+}
+
+function StatusPill({ working }: { working: boolean }) {
+  const t = useTranslations("publicLinks");
+  return (
+    <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${working ? "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-200" : "bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-200"}`}>
+      {t(working ? "working" : "notWorking")}
+    </span>
+  );
+}
+
+/** Names for the buttons, when a card has a second link and they need telling apart. */
+function LinkField({ label, url, names }: { label: string; url: string; names?: { copy: string; open: string } }) {
+  const t = useTranslations("publicLinks");
+  const [copied, setCopied] = useState(false);
+  return (
+    <>
       <label className="grid gap-1 text-sm font-semibold">
-        {t("link")}
+        {label}
         <input readOnly value={url} className="h-10 rounded-lg border border-border bg-muted/40 px-3 font-mono text-xs font-normal" />
       </label>
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
+          aria-label={names?.copy}
           onClick={() =>
             void navigator.clipboard?.writeText(url).then(
               () => setCopied(true),
@@ -154,11 +189,10 @@ function LinkCard({ row, url }: { row: LinkRow; url: string }) {
         >
           {copied ? t("copied") : t("copy")}
         </button>
-        <a href={url} target="_blank" rel="noopener noreferrer" className={secondaryButton}>
+        <a href={url} target="_blank" rel="noopener noreferrer" aria-label={names?.open} className={secondaryButton}>
           {t("open")}
         </a>
       </div>
-      {!row.working && <p className="text-xs text-muted-foreground">{t(`${row.kind}Off`)}</p>}
-    </article>
+    </>
   );
 }

@@ -434,7 +434,8 @@ export function MyShop({ section = "overview" }: { section?: ShopSection }) {
     points: active && (isOwner || can(access, "orders.manage")) && Boolean(dashboard.data?.access.rewards_enabled) && shop.category === "food",
     // Asking buyers for reviews (Q-67): the owner.
     reviews: active && isOwner,
-    "cargo-cars": active && isOwner,
+    // Cargo cars: the owner, and an Admin or Co-admin working for the seller (2026-12-22).
+    "cargo-cars": active && (isOwner || Boolean(access?.on_behalf)),
     clients: active && isOwner,
     invoices: active && isOwner,
     staff: active && can(access, "staff.manage"),
@@ -575,7 +576,7 @@ export function MyShop({ section = "overview" }: { section?: ShopSection }) {
           )}
           <VerificationCard status={shop.verification_status} request={verificationRequest} shopActive={active} onChanged={reload} />
           {active && <OnlinePayments sellerId={shop.id} />}
-          {active && <ShopApi slug={shop.slug} />}
+          {active && <ShopApi slug={shop.slug} verified={shop.verification_status === "provider_verified" || shop.verification_status === "manually_verified"} />}
         </>
       )}
 
@@ -622,7 +623,14 @@ export function MyShop({ section = "overview" }: { section?: ShopSection }) {
       {section === "reviews" && <ShopReviews sellerId={shop.id} shopSlug={shop.slug} />}
 
       {section === "cargo-cars" && (
-        <ShopVehicles verified={shop.verification_status === "provider_verified" || shop.verification_status === "manually_verified"} photoLimit={photoLimit} />
+        <ShopVehicles
+          sellerId={shop.id}
+          isOwner={isOwner}
+          verified={shop.verification_status === "provider_verified" || shop.verification_status === "manually_verified"}
+          photoLimit={photoLimit}
+          canCreate={isOwner || can(access, "products.create")}
+          canPublish={isOwner || can(access, "products.publish")}
+        />
       )}
     </div>
   );

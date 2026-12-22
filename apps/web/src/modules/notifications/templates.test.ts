@@ -15,6 +15,7 @@ const TEMPLATES = [
   "product_suspended",
   "product_restored",
   "product_published_for_you",
+  "vehicle_published_for_you",
   "message_to_seller",
   "message_to_buyer",
   "bulk_email_enabled",

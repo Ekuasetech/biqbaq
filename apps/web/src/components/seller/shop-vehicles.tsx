@@ -16,7 +16,7 @@ import { removeVehiclePhoto, uploadVehiclePhoto } from "@/modules/media-manageme
 import { refreshCatalog } from "@/modules/product-catalog/actions";
 import {
   deleteVehicle,
-  listMyVehicles,
+  listShopVehicles,
   MY_VEHICLES_PAGE_SIZE,
   makeMainVehiclePhoto,
   parseRestrictions,
@@ -42,7 +42,7 @@ function Field({ id, label, hint, children }: { id: string; label: string; hint?
   );
 }
 
-function Editor({ vehicle, onDone, onCancel }: { vehicle: MyVehicle | null; onDone: () => Promise<void>; onCancel: () => void }) {
+function Editor({ sellerId, vehicle, onDone, onCancel }: { sellerId: string; vehicle: MyVehicle | null; onDone: () => Promise<void>; onCancel: () => void }) {
   const t = useTranslations("shopVehicles");
   const key = vehicle?.id ?? "new";
   const [form, setForm] = useState({
@@ -70,7 +70,7 @@ function Editor({ vehicle, onDone, onCancel }: { vehicle: MyVehicle | null; onDo
     }
     setWorking(true);
     setFailure(null);
-    const { error } = await saveVehicle(getSupabaseBrowserClient(), vehicle?.id ?? null, parsed.data);
+    const { error } = await saveVehicle(getSupabaseBrowserClient(), vehicle?.id ?? null, parsed.data, sellerId);
     setWorking(false);
     if (error) {
       setFailure(vehicleErrorKey(error));
@@ -109,7 +109,7 @@ function Editor({ vehicle, onDone, onCancel }: { vehicle: MyVehicle | null; onDo
   );
 }
 
-function VehicleItem({ vehicle, photoLimit, onChanged }: { vehicle: MyVehicle; photoLimit: number; onChanged: () => Promise<void> }) {
+function VehicleItem({ sellerId, vehicle, photoLimit, canPublish, onChanged }: { sellerId: string; vehicle: MyVehicle; photoLimit: number; canPublish: boolean; onChanged: () => Promise<void> }) {
   const t = useTranslations("shopVehicles");
   const locale = useLocale();
   const [editing, setEditing] = useState(false);
@@ -136,7 +136,7 @@ function VehicleItem({ vehicle, photoLimit, onChanged }: { vehicle: MyVehicle; p
     <li>
       <article id={`vehicle-${vehicle.id}`} aria-label={name} className={cn(cardClass, "scroll-mt-24 transition-shadow")}>
         {editing ? (
-          <Editor vehicle={vehicle} onCancel={() => setEditing(false)} onDone={() => onChanged().then(() => setEditing(false))} />
+          <Editor sellerId={sellerId} vehicle={vehicle} onCancel={() => setEditing(false)} onDone={() => onChanged().then(() => setEditing(false))} />
         ) : (
           <>
             <div className="flex flex-wrap items-start justify-between gap-2">
@@ -188,7 +188,7 @@ function VehicleItem({ vehicle, photoLimit, onChanged }: { vehicle: MyVehicle; p
                     <button type="button" disabled={busy} onClick={() => void run(() => unpublishVehicle(supabase, vehicle.id))} className={secondaryButton}>{t("unpublish")}</button>
                   </>
                 ) : (
-                  <button type="button" disabled={busy} onClick={() => void run(() => publishVehicle(supabase, vehicle.id))} className={secondaryButton}>{t("publish")}</button>
+                  canPublish && <button type="button" disabled={busy} onClick={() => void run(() => publishVehicle(supabase, vehicle.id))} className={secondaryButton}>{t("publish")}</button>
                 )}
                 <button type="button" onClick={() => setEditing(true)} className={secondaryButton}>{t("edit")}</button>
                 <button type="button" onClick={() => setConfirming(true)} className={secondaryButton}>{t("delete")}</button>
@@ -201,8 +201,19 @@ function VehicleItem({ vehicle, photoLimit, onChanged }: { vehicle: MyVehicle; p
   );
 }
 
-/** A shop owner's cargo cars. Only verified sellers can list them (owner's decision, 2026-11-07). */
-export function ShopVehicles({ verified, photoLimit }: { verified: boolean; photoLimit: number }) {
+/**
+ * A shop's cargo cars. Only verified sellers can list them (owner's decision, 2026-11-07). The
+ * owner does everything; an Admin or Co-admin working for the seller (2026-12-22) adds and
+ * publishes only with those permissions. The database checks each action again.
+ */
+export function ShopVehicles({ sellerId, isOwner, verified, photoLimit, canCreate, canPublish }: {
+  sellerId: string;
+  isOwner: boolean;
+  verified: boolean;
+  photoLimit: number;
+  canCreate: boolean;
+  canPublish: boolean;
+}) {
   const t = useTranslations("shopVehicles");
   const [vehicles, setVehicles] = useState<MyVehicle[] | null>(null);
   const [adding, setAdding] = useState(false);
@@ -210,14 +221,14 @@ export function ShopVehicles({ verified, photoLimit }: { verified: boolean; phot
   const seek = useSeekHash("vehicle-");
 
   const load = useCallback(async () => {
-    const { data } = await listMyVehicles(getSupabaseBrowserClient(), page);
+    const { data } = await listShopVehicles(getSupabaseBrowserClient(), sellerId, page);
     const found = (data ?? []) as MyVehicle[];
     // The last car on a later page was deleted: show the page before.
     if (found.length === 0 && page > 1) setPage(page - 1);
     // A search result names a car on a later page: look there.
     else if (seek(found.map((vehicle) => vehicle.id), page, MY_VEHICLES_PAGE_SIZE, found[0]?.total ?? 0)) setPage(page + 1);
     else setVehicles(found);
-  }, [page, seek]);
+  }, [sellerId, page, seek]);
 
   useEffect(() => {
     const timer = setTimeout(() => void load(), 0);
@@ -229,17 +240,17 @@ export function ShopVehicles({ verified, photoLimit }: { verified: boolean; phot
     <section aria-labelledby="shop-vehicles" className="grid gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="shop-vehicles" className={headingClass}>{t("title")}</h2>
-        {verified && !adding && <button type="button" onClick={() => setAdding(true)} className={primaryButton}>{t("add")}</button>}
+        {verified && canCreate && !adding && <button type="button" onClick={() => setAdding(true)} className={primaryButton}>{t("add")}</button>}
       </div>
-      <p className="text-sm text-muted-foreground">{t(verified ? "intro" : "needsVerification")}</p>
+      <p className="text-sm text-muted-foreground">{t(verified ? "intro" : isOwner ? "needsVerification" : "needsVerificationOnBehalf")}</p>
       {adding && (
         <div className={cardClass}>
-          <Editor vehicle={null} onCancel={() => setAdding(false)} onDone={() => load().then(() => setAdding(false))} />
+          <Editor sellerId={sellerId} vehicle={null} onCancel={() => setAdding(false)} onDone={() => load().then(() => setAdding(false))} />
         </div>
       )}
       {vehicles && vehicles.length > 0 && (
         <ul className="grid gap-3">
-          {vehicles.map((vehicle) => <VehicleItem key={vehicle.id} vehicle={vehicle} photoLimit={photoLimit} onChanged={load} />)}
+          {vehicles.map((vehicle) => <VehicleItem key={vehicle.id} sellerId={sellerId} vehicle={vehicle} photoLimit={photoLimit} canPublish={canPublish} onChanged={load} />)}
         </ul>
       )}
       {vehicles && vehicles.length > 0 && <Pager page={page} total={vehicles[0].total} pageSize={MY_VEHICLES_PAGE_SIZE} onPage={setPage} label={t("pages")} />}

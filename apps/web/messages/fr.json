@@ -1441,7 +1441,7 @@
   },
   "shopApi": {
     "title": "Affichez vos produits et vos avis sur votre propre site web",
-    "intro": "Si vous avez votre propre site web, donnez ces adresses à la personne qui le construit. Elles permettent à votre site d'afficher vos produits publiés et les avis de vos clients sur Biqbaq. Biqbaq ne construit ni n'héberge votre site.",
+    "intro": "Si vous avez votre propre site web, donnez ces adresses à la personne qui le construit. Elles permettent à votre site d'afficher vos produits publiés, les avis de vos clients et, une fois votre boutique vérifiée, vos voitures cargo sur Biqbaq. Biqbaq ne construit ni n'héberge votre site.",
     "copy": "Copier l'adresse",
     "open": "L'ouvrir",
     "copied": "Copiée.",
@@ -1467,6 +1467,17 @@
         "options": "Ajoutez ?type=product ou ?type=shop pour un seul type, ?product= avec le slug d'un produit pour ses seuls avis, ?page= et ?pageSize= (jusqu'à 100), ou ?locale=fr pour des liens de produits en français.",
         "links": "Le produit de chaque avis sur un produit a une url ; les avis sur la boutique n'en ont pas. Quand un visiteur clique sur un produit de votre site, envoyez-le vers cette page Biqbaq.",
         "limits": "Aucune clé n'est nécessaire, et elle peut être appelée depuis le navigateur d'un visiteur. Chaque visiteur peut faire jusqu'à la limite horaire fixée par Biqbaq, et les réponses sont mises en cache pendant une minute."
+      }
+    },
+    "vehicles": {
+      "address": "L'adresse des voitures cargo de votre boutique",
+      "copy": "Copier l'adresse des voitures cargo",
+      "open": "Ouvrir l'adresse des voitures cargo",
+      "developer": {
+        "what": "Elle renvoie vos voitures cargo en ligne au format JSON, du départ le plus proche au plus lointain : marque, modèle, année, villes de départ et d'arrivée, date de départ, place restante en kg, restrictions, si elle accepte encore des marchandises, et photos. Les brouillons, les voitures retirées et les trajets déjà partis n'y figurent jamais, pas plus que votre courriel ou votre numéro de téléphone.",
+        "options": "Ajoutez ?page= et ?pageSize= (jusqu'à 100), ou ?locale=fr pour des liens en français.",
+        "links": "Chaque voiture a une url. Quand un visiteur clique sur une voiture sur votre site, envoyez-le vers cette page Biqbaq, où il peut vous contacter par Biqbaq.",
+        "limits": "Aucune clé n'est nécessaire, et elle peut être appelée depuis le navigateur d'un visiteur. Chaque visiteur peut faire jusqu'à la limite horaire fixée par Biqbaq, et les réponses sont gardées en cache une minute."
       }
     }
   },
@@ -1814,13 +1825,14 @@
   },
   "shopsAdmin": {
     "title": "Boutiques",
-    "intro": "Ouvrez une boutique pour gérer ses produits au nom du vendeur. Vous ne pouvez faire que ce que vos autorisations permettent, et chaque action est consignée.",
+    "intro": "Ouvrez une boutique pour gérer ses produits ou ses voitures cargo au nom du vendeur. Vous ne pouvez faire que ce que vos autorisations permettent, et chaque action est consignée.",
     "searchLabel": "Rechercher des boutiques",
     "searchPlaceholder": "Nom de la boutique ou ville",
     "searchButton": "Rechercher",
     "empty": "Aucune boutique trouvée.",
     "count": "{count, plural, one {# boutique} other {# boutiques}}",
     "open": "Gérer les produits",
+    "openCars": "Voitures cargo",
     "suspended": "Suspendue",
     "publishingSuspended": "Publication suspendue",
     "verified": "Vérifiée",
@@ -1834,6 +1846,7 @@
     "add": "Ajouter une voiture cargo",
     "intro": "Annoncez les voitures que vous envoyez au Nigeria avec de la place pour les marchandises d'autres personnes. Chacune a besoin d'une photo avant d'être en ligne, et quitte le site après sa date de départ.",
     "needsVerification": "Les voitures cargo sont réservées aux vendeurs vérifiés. Demandez la vérification ci-dessus, et vous pourrez annoncer des voitures une fois approuvée.",
+    "needsVerificationOnBehalf": "Cette boutique n'est pas vérifiée : elle ne peut pas annoncer de voitures cargo. Vous pourrez en ajouter une fois sa vérification approuvée.",
     "newTitle": "Nouvelle voiture cargo",
     "editTitle": "Modifier la voiture cargo",
     "departs": "Départ le {date}",
@@ -1893,6 +1906,7 @@
       "publishingSuspended": "La publication est suspendue pour votre boutique.",
       "notEditable": "Cette annonce ne peut pas être modifiée pour le moment.",
       "lastPhoto": "Une annonce en ligne a besoin d'au moins une photo. Ajoutez-en une autre avant de retirer celle-ci.",
+      "onBehalfOff": "La publication au nom des vendeurs est désactivée dans les paramètres de la plateforme.",
       "notAllowed": "Vous n'avez pas la permission de faire ceci.",
       "changed": "Ceci a déjà changé. Voici la dernière version.",
       "generic": "Cela n'a pas fonctionné. Veuillez réessayer."
@@ -2041,6 +2055,7 @@
       "product_suspended": "Biqbaq a suspendu votre annonce « {product} ».",
       "product_restored": "Biqbaq a levé la suspension de « {product} ». Vous pouvez la republier.",
       "product_published_for_you": "Biqbaq a publié « {product} » pour vous. Il est maintenant sur le site.",
+      "vehicle_published_for_you": "Biqbaq a publié votre voiture cargo « {product} » pour vous. Elle est maintenant sur le site.",
       "shop_suspended": "Votre boutique a été suspendue.",
       "shop_restored": "Votre boutique est de nouveau active.",
       "publishing_suspended": "La publication a été suspendue pour votre boutique.",
@@ -2867,6 +2882,7 @@
       "product_suspended": "Produit suspendu",
       "product_restored": "Produit rétabli",
       "product_published_for_you": "Produit publié pour vous",
+      "vehicle_published_for_you": "Voiture cargo publiée pour vous",
       "shop_suspended": "Boutique suspendue",
       "shop_restored": "Boutique rétablie",
       "publishing_suspended": "Publication suspendue",
@@ -3458,7 +3474,7 @@
   },
   "publicLinks": {
     "title": "Liens publics",
-    "intro": "Le lien développeur de chaque boutique, Blog Writer et portfolio publié. Un développeur s’en sert pour afficher ses produits, articles ou portfolio sur son propre site.",
+    "intro": "Les liens développeur de chaque boutique (produits et voitures cargo), Blog Writer et portfolio publié. Un développeur s’en sert pour afficher ses produits, voitures, articles ou portfolio sur son propre site.",
     "search": "Rechercher par nom, courriel ou adresse",
     "kind": "Type",
     "allKinds": "Tous les liens",
@@ -3485,7 +3501,12 @@
     "previous": "Précédent",
     "next": "Suivant",
     "page": "Page {page} sur {pages}",
-    "portfolioOff": "Le portfolio n’est pas publié, est masqué, ou le compte n’est pas actif : ce lien répond « introuvable » d’ici là."
+    "portfolioOff": "Le portfolio n’est pas publié, est masqué, ou le compte n’est pas actif : ce lien répond « introuvable » d’ici là.",
+    "carsCopy": "Copier le lien des voitures cargo",
+    "carsOpen": "Ouvrir le lien des voitures cargo",
+    "carsTitle": "Voitures cargo",
+    "carsLink": "Lien développeur des voitures cargo",
+    "carsOff": "Seules les voitures cargo des boutiques actives et vérifiées sont publiques : ce lien n’affiche aucune voiture d’ici là."
   },
   "portfolio": {
     "pageTitle": "Mon portfolio",
@@ -3587,7 +3608,11 @@
       "PORTFOLIO_NOT_FOUND": "Enregistrez d’abord votre portfolio.",
       "REASON_REQUIRED": "Indiquez une raison.",
       "INVALID_PORTFOLIO": "Une saisie n’est pas acceptée. Vérifiez les adresses web et les longueurs, puis réessayez.",
-      "GENERIC": "Une erreur s’est produite. Veuillez réessayer."
+      "GENERIC": "Une erreur s’est produite. Veuillez réessayer.",
+      "RESUME_FIRST": "Retirez d’abord votre CV, puis supprimez le portfolio.",
+      "RESUME_NOT_FOUND": "Téléversez d’abord un CV.",
+      "NOT_PDF": "Ce fichier n’est pas un vrai PDF, il n’a donc pas été conservé.",
+      "RATE_LIMITED": "Trop de tentatives. Patientez une heure, puis réessayez."
     },
     "provinces": {
       "AB": "Alberta",
@@ -3603,6 +3628,29 @@
       "QC": "Québec",
       "SK": "Saskatchewan",
       "YT": "Yukon"
+    },
+    "resume": {
+      "title": "CV",
+      "help": "Un PDF de 2 Mo au plus. Il reste privé, visible par vous seul, sauf si vous le rendez public. Un nouveau fichier remplace l’ancien et redevient privé.",
+      "public": "Public",
+      "private": "Privé",
+      "uploadedOn": "Téléversé le {date}.",
+      "view": "Voir",
+      "upload": "Téléverser un PDF",
+      "replace": "Remplacer",
+      "working": "En cours...",
+      "makePublic": "Rendre public",
+      "makePrivate": "Rendre privé",
+      "remove": "Retirer",
+      "removeConfirm": "Retirer votre CV ? Le fichier sera supprimé.",
+      "publicWarning": "Toute personne ayant le lien de votre portfolio pourra télécharger votre CV. Avant de continuer, vérifiez qu’il n’indique pas votre adresse, votre numéro de téléphone (sauf si vous le voulez public), votre NAS, ni un numéro de permis, de passeport ou d’étudiant. Le rendre public ?",
+      "notPdf": "Choisissez un fichier PDF.",
+      "tooBig": "Le fichier doit faire 2 Mo au plus.",
+      "uploadFailed": "Le fichier n’a pas pu être téléversé. Vérifiez qu’il s’agit d’un PDF de 2 Mo au plus, puis réessayez.",
+      "uploaded": "CV téléversé. Il reste privé jusqu’à ce que vous le rendiez public.",
+      "nowPublic": "Votre CV est public. Toute personne ayant le lien de votre portfolio peut le télécharger.",
+      "nowPrivate": "Votre CV est de nouveau privé.",
+      "removed": "CV retiré."
     }
   },
   "portfolioPage": {
@@ -3615,7 +3663,8 @@
     "footer": "Portfolio publié sur Biqbaq par son titulaire.",
     "notFoundTitle": "Portfolio introuvable",
     "notFoundBody": "Ce portfolio n’existe pas ou n’est pas public.",
-    "home": "Aller sur Biqbaq"
+    "home": "Aller sur Biqbaq",
+    "downloadResume": "Télécharger le CV"
   },
   "portfoliosAdmin": {
     "title": "Portfolios",

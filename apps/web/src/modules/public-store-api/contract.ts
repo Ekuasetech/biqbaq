@@ -168,3 +168,87 @@ export function reviewSummary(rows: { review_count: number; rating_total: number
   const total = rows.reduce((sum, row) => sum + Number(row.rating_total), 0);
   return { reviewCount: count, averageRating: count ? Math.round((total / count) * 10) / 10 : null };
 }
+
+// A shop's live cargo cars, for its own website (owner's request, 2026-12-22, Q-90). Same rules
+// as the products: public data only, versioned, and each car links back to Biqbaq, where
+// people reach the dealer through Biqbaq, never a public number (Q-33).
+
+export const vehiclesQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).max(MAX_PAGE).default(1),
+  pageSize: z.coerce.number().int().min(1).max(MAX_PAGE_SIZE).default(20),
+  locale: z.enum(["en", "fr"]).default("en"),
+});
+export type VehiclesQuery = z.infer<typeof vehiclesQuerySchema>;
+
+export function parseVehiclesQuery(params: URLSearchParams) {
+  const raw: Record<string, string> = {};
+  for (const key of ["page", "pageSize", "locale"]) {
+    const value = params.get(key);
+    if (value !== null && value !== "") raw[key] = value;
+  }
+  return vehiclesQuerySchema.safeParse(raw);
+}
+
+export interface PublicVehicleRow {
+  id: string;
+  slug: string;
+  make: string;
+  model: string;
+  year: number;
+  origin_city: string;
+  destination_city: string;
+  departure_date: string;
+  available_kg: number;
+  restrictions: string[] | null;
+  cargo_status: string;
+  images: unknown;
+  first_published_at: string | null;
+}
+
+export interface ApiVehicle {
+  id: string;
+  slug: string;
+  name: string;
+  make: string;
+  model: string;
+  year: number;
+  origin: string;
+  destination: string;
+  departureDate: string;
+  availableKg: number;
+  restrictions: string[];
+  /** "accepting_cargo" or "full". */
+  cargoStatus: string;
+  images: { url: string; alt: string | null }[];
+  url: string;
+  publishedAt: string | null;
+}
+
+/** The car's page on Biqbaq, where visitors contact the dealer through Biqbaq. */
+export function canonicalVehicleUrl(siteUrl: string, slug: string, locale: "en" | "fr") {
+  return `${siteUrl.replace(/\/$/, "")}${locale === "fr" ? "/fr" : ""}/cargo-cars/${encodeURIComponent(slug)}`;
+}
+
+/** Built field by field, so nothing new in the database can leak out by accident. */
+export function toApiVehicle(row: PublicVehicleRow, siteUrl: string, locale: "en" | "fr"): ApiVehicle {
+  const images = Array.isArray(row.images) ? row.images : [];
+  return {
+    id: row.id,
+    slug: row.slug,
+    name: `${row.year} ${row.make} ${row.model}`,
+    make: row.make,
+    model: row.model,
+    year: row.year,
+    origin: row.origin_city,
+    destination: row.destination_city,
+    departureDate: row.departure_date,
+    availableKg: row.available_kg,
+    restrictions: Array.isArray(row.restrictions) ? row.restrictions.filter((item) => typeof item === "string") : [],
+    cargoStatus: row.cargo_status,
+    images: images
+      .filter((image): image is { url: string; alt?: unknown } => typeof image?.url === "string")
+      .map((image) => ({ url: image.url, alt: typeof image.alt === "string" ? image.alt : null })),
+    url: canonicalVehicleUrl(siteUrl, row.slug, locale),
+    publishedAt: row.first_published_at,
+  };
+}

@@ -139,6 +139,64 @@ set local role anon;
 select is((select count(*)::int from public_portfolios where slug = 'ada-student'), 0, 'and it is gone');
 reset role;
 
+-- Resumes (step 3): private until the member makes it public; only the server records files.
+select pg_temp.act_as('00000000-0000-4000-8000-0000000f9002');
+set local role authenticated;
+select lives_ok($$ select prepare_portfolio_resume() $$, 'a member with a portfolio may upload a resume');
+select throws_ok($$ select set_portfolio_resume_public(true) $$, 'P0002', 'RESUME_NOT_FOUND', 'there is no resume to make public yet');
+select throws_ok($$ select record_portfolio_resume('00000000-0000-4000-8000-0000000f9002', 'x') $$, '42501', null, 'members cannot record a file themselves');
+select throws_ok($$ select public_portfolio_resume('ada-student') $$, '42501', null, 'nor look up where resumes are stored');
+select set_portfolio_published(true);
+reset role;
+select pg_temp.act_as('00000000-0000-4000-8000-0000000f9003');
+set local role authenticated;
+select throws_ok($$ select prepare_portfolio_resume() $$, 'P0002', 'PORTFOLIO_NOT_FOUND', 'a member without a portfolio cannot upload one');
+reset role;
+set local role anon;
+select throws_ok($$ select forget_portfolio_resume('00000000-0000-4000-8000-0000000f9002') $$, '42501', null, 'visitors cannot run the server''s functions');
+reset role;
+
+insert into storage.objects (bucket_id, name) values
+  ('portfolio-resumes', '00000000-0000-4000-8000-0000000f9002/11111111-1111-4111-8111-111111111111.pdf'),
+  ('portfolio-resumes', '00000000-0000-4000-8000-0000000f9002/22222222-2222-4222-8222-222222222222.pdf'),
+  ('portfolio-resumes', '00000000-0000-4000-8000-0000000f9003/33333333-3333-4333-8333-333333333333.pdf');
+select throws_ok($$ select record_portfolio_resume('00000000-0000-4000-8000-0000000f9002', '00000000-0000-4000-8000-0000000f9003/33333333-3333-4333-8333-333333333333.pdf') $$,
+  'P0002', 'RESUME_NOT_FOUND', 'the server cannot record someone else''s file as a member''s resume');
+select throws_ok($$ select record_portfolio_resume('00000000-0000-4000-8000-0000000f9002', '00000000-0000-4000-8000-0000000f9002/missing.pdf') $$,
+  'P0002', 'RESUME_NOT_FOUND', 'nor a file that was never uploaded');
+select is(record_portfolio_resume('00000000-0000-4000-8000-0000000f9002', '00000000-0000-4000-8000-0000000f9002/11111111-1111-4111-8111-111111111111.pdf'), null, 'the server records the first resume');
+set local role anon;
+select is((select resume from public_portfolios where slug = 'ada-student'), false, 'a new resume is private');
+reset role;
+select is(public_portfolio_resume('ada-student'), null, 'and cannot be downloaded');
+
+select pg_temp.act_as('00000000-0000-4000-8000-0000000f9002');
+set local role authenticated;
+select lives_ok($$ select set_portfolio_resume_public(true) $$, 'the member makes it public');
+select is((select count(*)::int from storage.objects where bucket_id = 'portfolio-resumes'), 0, 'members never read the stored files directly');
+reset role;
+set local role anon;
+select is((select resume from public_portfolios where slug = 'ada-student'), true, 'visitors see that a resume exists');
+select is((select count(*)::int from information_schema.columns where table_name = 'public_portfolios' and column_name like 'resume_path'), 0, 'but never where it is stored');
+reset role;
+select is(public_portfolio_resume('ada-student'), '00000000-0000-4000-8000-0000000f9002/11111111-1111-4111-8111-111111111111.pdf', 'so the server can give out a download link');
+
+update portfolios set hidden_at = now(), hidden_reason = 'Test' where user_id = '00000000-0000-4000-8000-0000000f9002';
+select is(public_portfolio_resume('ada-student'), null, 'hiding the portfolio stops downloads at once');
+update portfolios set hidden_at = null, hidden_reason = null where user_id = '00000000-0000-4000-8000-0000000f9002';
+
+select is(record_portfolio_resume('00000000-0000-4000-8000-0000000f9002', '00000000-0000-4000-8000-0000000f9002/22222222-2222-4222-8222-222222222222.pdf'),
+  '00000000-0000-4000-8000-0000000f9002/11111111-1111-4111-8111-111111111111.pdf', 'a new file replaces the old, whose name goes back to the server to delete');
+select is(public_portfolio_resume('ada-student'), null, 'and starts private again');
+
+select pg_temp.act_as('00000000-0000-4000-8000-0000000f9002');
+set local role authenticated;
+select throws_ok($$ select delete_my_portfolio() $$, '55000', 'RESUME_FIRST', 'a portfolio with a resume is deleted through the server, file first');
+select lives_ok($$ select set_portfolio_resume_public(false) $$, 'making it private always works');
+reset role;
+select is(forget_portfolio_resume('00000000-0000-4000-8000-0000000f9002'), '00000000-0000-4000-8000-0000000f9002/22222222-2222-4222-8222-222222222222.pdf', 'removing the resume returns its file to delete');
+select is((select resume_path from portfolios where user_id = '00000000-0000-4000-8000-0000000f9002'), null, 'and forgets it');
+
 -- The member deletes it.
 select pg_temp.act_as('00000000-0000-4000-8000-0000000f9002');
 set local role authenticated;

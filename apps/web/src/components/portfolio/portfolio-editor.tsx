@@ -1,7 +1,7 @@
 "use client";
 
-import { Plus, Trash2 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { FileText, Plus, Trash2 } from "lucide-react";
+import { useFormatter, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { cardClass, headingClass, Notice, primaryButton, StatusPill } from "@/components/account/account-dashboard";
 import { Input } from "@/components/ui/input";
@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Link } from "@/i18n/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { refreshPortfolios } from "@/modules/portfolio/actions";
+import { RESUME_BUCKET, resumeFileProblem } from "@/modules/portfolio/resume";
 import {
   LIST_NAMES,
   LISTS,
@@ -84,7 +85,7 @@ export function PortfolioEditor() {
     return (
       <section className={cardClass}>
         <Notice kind="info">{t("off")}</Notice>
-        {saved ? <DeleteButton onDone={load} /> : null}
+        {saved ? <DeleteButton hasResume={Boolean(saved.resume_path)} onDone={load} /> : null}
       </section>
     );
   }
@@ -156,12 +157,14 @@ export function PortfolioEditor() {
                 {t("publish")}
               </button>
             )}
-            <DeleteButton onDone={load} />
+            <DeleteButton hasResume={Boolean(saved.resume_path)} onDone={load} />
           </div>
         ) : (
           <p className="text-sm">{t("saveFirst")}</p>
         )}
       </section>
+
+      {saved ? <ResumeSection saved={saved} onChanged={load} /> : null}
 
       <form onSubmit={(event) => void save(event)} className="grid gap-5" noValidate>
         <section className={`${cardClass} grid gap-4`} aria-labelledby="portfolio-about">
@@ -333,11 +336,19 @@ function CopyLink({ label, url, help }: { label: string; url: string; help?: str
   );
 }
 
-function DeleteButton({ onDone }: { onDone: () => Promise<void> }) {
+function DeleteButton({ hasResume, onDone }: { hasResume: boolean; onDone: () => Promise<void> }) {
   const t = useTranslations("portfolio");
   const [failed, setFailed] = useState(false);
   async function remove() {
     if (!window.confirm(t("deleteConfirm"))) return;
+    // The resume file goes first, through the server; the database refuses otherwise.
+    if (hasResume) {
+      const response = await fetch("/api/v1/portfolio/resume", { method: "DELETE" }).catch(() => null);
+      if (!response?.ok) {
+        setFailed(true);
+        return;
+      }
+    }
     const { error } = await getSupabaseBrowserClient().rpc("delete_my_portfolio");
     setFailed(Boolean(error));
     if (!error) {
@@ -352,5 +363,126 @@ function DeleteButton({ onDone }: { onDone: () => Promise<void> }) {
       </button>
       {failed ? <Notice kind="error">{t("errors.GENERIC")}</Notice> : null}
     </>
+  );
+}
+
+/** The member's resume: upload or replace it, look at it, make it public or private, remove it. */
+function ResumeSection({ saved, onChanged }: { saved: NonNullable<MyPortfolio["portfolio"]>; onChanged: () => Promise<void> }) {
+  const t = useTranslations("portfolio.resume");
+  const tErrors = useTranslations("portfolio.errors");
+  const format = useFormatter();
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<{ kind: "error" | "info"; text: string } | null>(null);
+  const hasResume = Boolean(saved.resume_path);
+
+  async function serverError(response: Response | null) {
+    const body = response ? ((await response.json().catch(() => null)) as { error?: { code?: string } } | null) : null;
+    const code = body?.error?.code ?? "";
+    return tErrors(["NOT_PDF", "RATE_LIMITED", "PORTFOLIO_OFF", "PORTFOLIO_NOT_FOUND"].includes(code) ? code : "GENERIC");
+  }
+
+  async function upload(file: File) {
+    const problem = resumeFileProblem(file);
+    if (problem) {
+      setMessage({ kind: "error", text: t(problem === "type" ? "notPdf" : "tooBig") });
+      return;
+    }
+    setBusy(true);
+    setMessage(null);
+    const post = (step: "start" | "finish") =>
+      fetch("/api/v1/portfolio/resume", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ step }) }).catch(() => null);
+    const started = await post("start");
+    if (!started?.ok) {
+      setBusy(false);
+      setMessage({ kind: "error", text: await serverError(started) });
+      return;
+    }
+    const { data } = (await started.json()) as { data: { path: string; token: string } };
+    const sent = await getSupabaseBrowserClient()
+      .storage.from(RESUME_BUCKET)
+      .uploadToSignedUrl(data.path, data.token, file, { contentType: "application/pdf", upsert: true });
+    if (sent.error) {
+      setBusy(false);
+      setMessage({ kind: "error", text: t("uploadFailed") });
+      return;
+    }
+    const finished = await post("finish");
+    setBusy(false);
+    if (!finished?.ok) {
+      setMessage({ kind: "error", text: await serverError(finished) });
+      return;
+    }
+    await refreshPortfolios().catch(() => undefined);
+    setMessage({ kind: "info", text: t("uploaded") });
+    await onChanged();
+  }
+
+  async function setPublic(value: boolean) {
+    if (value && !window.confirm(t("publicWarning"))) return;
+    setBusy(true);
+    const { error } = await getSupabaseBrowserClient().rpc("set_portfolio_resume_public", { p_public: value });
+    if (!error) await refreshPortfolios().catch(() => undefined);
+    setBusy(false);
+    setMessage(error ? { kind: "error", text: tErrors(portfolioErrorKey(error)) } : { kind: "info", text: t(value ? "nowPublic" : "nowPrivate") });
+    if (!error) await onChanged();
+  }
+
+  async function remove() {
+    if (!window.confirm(t("removeConfirm"))) return;
+    setBusy(true);
+    const response = await fetch("/api/v1/portfolio/resume", { method: "DELETE" }).catch(() => null);
+    if (response?.ok) await refreshPortfolios().catch(() => undefined);
+    setBusy(false);
+    setMessage(response?.ok ? { kind: "info", text: t("removed") } : { kind: "error", text: await serverError(response) });
+    if (response?.ok) await onChanged();
+  }
+
+  return (
+    <section className={`${cardClass} grid gap-3`} aria-labelledby="portfolio-resume">
+      <div className="flex flex-wrap items-center gap-2">
+        <h2 id="portfolio-resume" className={headingClass}>
+          {t("title")}
+        </h2>
+        {hasResume ? <StatusPill tone={saved.resume_public ? "good" : "neutral"}>{t(saved.resume_public ? "public" : "private")}</StatusPill> : null}
+      </div>
+      <p className="text-sm text-muted-foreground">{t("help")}</p>
+      {hasResume ? (
+        <p className="flex items-center gap-2 text-sm">
+          <FileText className="size-4 text-muted-foreground" aria-hidden />
+          {saved.resume_updated_at ? t("uploadedOn", { date: format.dateTime(new Date(saved.resume_updated_at), { dateStyle: "medium" }) }) : t("uploadedOn", { date: "" })}
+          <a href="/api/v1/portfolio/resume" target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline-offset-2 hover:underline">
+            {t("view")}
+          </a>
+        </p>
+      ) : null}
+      <div className="flex flex-wrap items-center gap-2">
+        <label className={`${secondaryButton} cursor-pointer ${busy ? "pointer-events-none opacity-60" : ""}`}>
+          {busy ? t("working") : t(hasResume ? "replace" : "upload")}
+          <input
+            type="file"
+            accept="application/pdf,.pdf"
+            className="sr-only"
+            disabled={busy}
+            aria-label={t(hasResume ? "replace" : "upload")}
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = "";
+              if (file) void upload(file);
+            }}
+          />
+        </label>
+        {hasResume ? (
+          <>
+            <button type="button" disabled={busy} onClick={() => void setPublic(!saved.resume_public)} className={secondaryButton}>
+              {t(saved.resume_public ? "makePrivate" : "makePublic")}
+            </button>
+            <button type="button" disabled={busy} onClick={() => void remove()} className={`${secondaryButton} text-destructive`}>
+              {t("remove")}
+            </button>
+          </>
+        ) : null}
+      </div>
+      {message ? <Notice kind={message.kind}>{message.text}</Notice> : null}
+    </section>
   );
 }

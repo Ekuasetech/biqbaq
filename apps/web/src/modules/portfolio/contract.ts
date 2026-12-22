@@ -86,6 +86,9 @@ export interface MyPortfolio {
         hidden_at: string | null;
         hidden_reason: string | null;
         updated_at: string;
+        resume_path?: string | null;
+        resume_public?: boolean;
+        resume_updated_at?: string | null;
       })
     | null;
 }
@@ -141,7 +144,7 @@ export function cleanItems(value: unknown, name: ListName): PortfolioItem[] {
 /** The database's error, as a message key under portfolio.errors. */
 export function portfolioErrorKey(error: { code?: string; message?: string } | null | undefined): string {
   const message = error?.message ?? "";
-  for (const known of ["PORTFOLIO_OFF", "NAME_REQUIRED", "HEADLINE_REQUIRED", "PORTFOLIO_NOT_FOUND", "REASON_REQUIRED"]) {
+  for (const known of ["PORTFOLIO_OFF", "NAME_REQUIRED", "HEADLINE_REQUIRED", "PORTFOLIO_NOT_FOUND", "REASON_REQUIRED", "RESUME_FIRST", "RESUME_NOT_FOUND", "NOT_PDF", "RATE_LIMITED"]) {
     if (message.includes(known)) return known;
   }
   if (error?.code === "23514" || error?.code === "22023") return "INVALID_PORTFOLIO";
@@ -169,6 +172,8 @@ export interface PublicPortfolioRow {
   skills: unknown;
   published_at: string | null;
   updated_at: string;
+  /** Whether a public resume exists. Where it is stored is never public. */
+  resume?: boolean | null;
 }
 
 export interface ApiPortfolio {
@@ -186,6 +191,8 @@ export interface ApiPortfolio {
   projects: { name: string; url: string | null; details: string }[];
   certificates: { name: string; issuer: string; year: string; url: string | null }[];
   skills: string[];
+  /** Only while the member has made their resume public. */
+  resume: { url: string } | null;
   publishedAt: string | null;
   updatedAt: string;
   /** The member's page on Biqbaq. */
@@ -237,6 +244,7 @@ export function toApiPortfolio(row: PublicPortfolioRow, siteUrl: string): ApiPor
       url: url(item),
     })),
     skills: Array.isArray(row.skills) ? row.skills.filter((skill): skill is string => typeof skill === "string") : [],
+    resume: row.resume ? { url: `${portfolioApiUrl(siteUrl, row.slug)}/resume` } : null,
     publishedAt: row.published_at,
     updatedAt: row.updated_at,
     url: portfolioPageUrl(siteUrl, row.slug),

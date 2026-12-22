@@ -32,14 +32,14 @@ select is((select value::text from platform_settings where key = 'rewards.phone_
 -- Off: a member claims without a phone.
 select pg_temp.act_as('00000000-0000-4000-8000-0000000f3001');
 set local role authenticated;
-select lives_ok($$ select claim_reward_points('00000000-0000-4000-8000-0000000f4001', 6000, current_date) $$, 'with the check off, no phone is needed');
+select lives_ok($$ select claim_reward_points('00000000-0000-4000-8000-0000000f4001', 6000, (now() at time zone 'America/Toronto')::date) $$, 'with the check off, no phone is needed');
 reset role;
 
 -- On: claims and spends wait for a verified phone.
 update platform_settings set value = 'true' where key = 'rewards.phone_required';
 select pg_temp.act_as('00000000-0000-4000-8000-0000000f3001');
 set local role authenticated;
-select throws_ok($$ select claim_reward_points('00000000-0000-4000-8000-0000000f4001', 6000, current_date) $$, '55000', 'PHONE_REQUIRED', 'with the check on, claiming needs a verified phone');
+select throws_ok($$ select claim_reward_points('00000000-0000-4000-8000-0000000f4001', 6000, (now() at time zone 'America/Toronto')::date) $$, '55000', 'PHONE_REQUIRED', 'with the check on, claiming needs a verified phone');
 select throws_ok($$ select spend_reward_points('00000000-0000-4000-8000-0000000f4001', 100) $$, '55000', 'PHONE_REQUIRED', 'and so does spending');
 select is((my_rewards() ->> 'phone_required')::boolean, true, 'the buyer is told a phone is needed');
 select is((my_rewards() ->> 'phone_verified')::boolean, false, 'and that theirs is not verified');
@@ -60,7 +60,7 @@ select is((select count(*)::int from audit_logs where action = 'phone.verify'), 
 select pg_temp.act_as('00000000-0000-4000-8000-0000000f3001');
 set local role authenticated;
 select is(my_rewards() ->> 'phone_last4', '1234', 'the buyer sees the last 4 digits');
-select lives_ok($$ select claim_reward_points('00000000-0000-4000-8000-0000000f4001', 6000, current_date) $$, 'and claims once verified');
+select lives_ok($$ select claim_reward_points('00000000-0000-4000-8000-0000000f4001', 6000, (now() at time zone 'America/Toronto')::date) $$, 'and claims once verified');
 reset role;
 
 -- At most 5 code requests an hour per person.

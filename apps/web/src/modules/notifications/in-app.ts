@@ -34,6 +34,7 @@ export const NOTIFICATION_PATHS: Record<string, string> = {
   product_suspended: "/account/shop",
   product_restored: "/account/shop",
   product_published_for_you: "/account/shop/products",
+  vehicle_published_for_you: "/account/shop/cargo-cars",
   shop_suspended: "/account/shop",
   shop_restored: "/account/shop",
   publishing_suspended: "/account/shop",

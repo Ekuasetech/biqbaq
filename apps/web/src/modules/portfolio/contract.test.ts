@@ -81,6 +81,8 @@ describe("toApiPortfolio", () => {
     expect(api.education).toEqual([{ school: "York", program: "", start: "", end: "", details: "" }]);
     expect(api.contact).toEqual({ email: null, phone: null });
     expect(api.location).toEqual({ city: "Toronto", province: "ON", country: "CA" });
+    expect(api.resume).toBeNull();
+    expect(toApiPortfolio(row({ resume: true }), "https://x").resume).toEqual({ url: "https://x/api/v1/portfolios/ada-student/resume" });
   });
 
   it("leaves out links that are not https", () => {

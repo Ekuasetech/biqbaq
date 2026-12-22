@@ -546,6 +546,22 @@ const TEMPLATES: Record<string, Record<EmailLocale, Build>> = {
       path: "/account/shop/products",
     }),
   },
+  // An Admin or Co-admin published one of the seller's cargo cars for them (owner's choice,
+  // 2026-12-22). Like products, it names Biqbaq, never the person who did it.
+  vehicle_published_for_you: {
+    en: (product) => ({
+      subject: "Biqbaq published a cargo car for you",
+      body: `Biqbaq's team published your cargo car "${product}" on your behalf, so it is now on the site. You can edit or unpublish it from My shop at any time.`,
+      action: "See your cargo cars",
+      path: "/account/shop/cargo-cars",
+    }),
+    fr: (product) => ({
+      subject: "Biqbaq a publié une voiture cargo pour vous",
+      body: `L'équipe de Biqbaq a publié votre voiture cargo « ${product} » en votre nom : elle est maintenant sur le site. Vous pouvez la modifier ou la retirer depuis votre boutique à tout moment.`,
+      action: "Voir vos voitures cargo",
+      path: "/account/shop/cargo-cars",
+    }),
+  },
   shop_suspended: {
     en: () => ({
       subject: "Your shop was suspended",
@@ -746,6 +762,7 @@ const PLACEHOLDER: Record<string, "role" | "shop" | "product"> = {
   product_suspended: "product",
   product_restored: "product",
   product_published_for_you: "product",
+  vehicle_published_for_you: "product",
   order_paid: "product",
   order_received: "product",
   order_refunded: "product",

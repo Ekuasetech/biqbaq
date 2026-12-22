@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canonicalProductUrl, etagFor, matchesEtag, parseApiQuery, parseReviewsQuery, reviewSummary, sellerSlugSchema, toApiProduct, toApiReview, type PublicProductRow } from "./contract";
+import { canonicalProductUrl, etagFor, matchesEtag, parseApiQuery, parseReviewsQuery, reviewSummary, sellerSlugSchema, toApiProduct, toApiReview, toApiVehicle, parseVehiclesQuery, canonicalVehicleUrl, type PublicProductRow, type PublicVehicleRow } from "./contract";
 
 const row: PublicProductRow = {
   id: "6f1c7a2e-0000-4000-8000-000000000000",
@@ -138,5 +138,52 @@ describe("the reviews endpoint", () => {
   it("averages ratings to one decimal place, and has none without reviews", () => {
     expect(reviewSummary([{ review_count: 2, rating_total: 7 }, { review_count: 1, rating_total: 4 }])).toEqual({ reviewCount: 3, averageRating: 3.7 });
     expect(reviewSummary([])).toEqual({ reviewCount: 0, averageRating: null });
+  });
+});
+
+describe("the cargo cars endpoint (Q-90)", () => {
+  const car: PublicVehicleRow = {
+    id: "7a1c7a2e-0000-4000-8000-000000000000",
+    slug: "2019-honda-odyssey",
+    make: "Honda",
+    model: "Odyssey",
+    year: 2019,
+    origin_city: "Toronto",
+    destination_city: "Lagos",
+    departure_date: "2027-01-15",
+    available_kg: 250,
+    restrictions: ["No liquids", 5 as unknown as string],
+    cargo_status: "accepting_cargo",
+    images: [{ url: "https://res.cloudinary.com/car.jpg", alt: "2019 Honda Odyssey" }, { alt: "no url" }],
+    first_published_at: "2026-12-22T10:00:00Z",
+  };
+
+  it("reads its options, with defaults, and refuses the rest", () => {
+    const parse = (query: string) => parseVehiclesQuery(new URLSearchParams(query));
+    expect(parse("").data).toEqual({ page: 1, pageSize: 20, locale: "en" });
+    expect(parse("page=2&pageSize=5&locale=fr&sort=ignored").data).toEqual({ page: 2, pageSize: 5, locale: "fr" });
+    for (const bad of ["page=0", "pageSize=101", "locale=de"]) expect(parse(bad).success, bad).toBe(false);
+  });
+
+  it("builds the documented shape, with no contact details, linking to Biqbaq", () => {
+    const leaky = { ...car, ...({ seller_slug: "shop", seller_email: "x@y.ca", view_count: 9 } as object) } as PublicVehicleRow;
+    expect(toApiVehicle(leaky, "https://biqbaq.com/", "fr")).toEqual({
+      id: car.id,
+      slug: "2019-honda-odyssey",
+      name: "2019 Honda Odyssey",
+      make: "Honda",
+      model: "Odyssey",
+      year: 2019,
+      origin: "Toronto",
+      destination: "Lagos",
+      departureDate: "2027-01-15",
+      availableKg: 250,
+      restrictions: ["No liquids"],
+      cargoStatus: "accepting_cargo",
+      images: [{ url: "https://res.cloudinary.com/car.jpg", alt: "2019 Honda Odyssey" }],
+      url: "https://biqbaq.com/fr/cargo-cars/2019-honda-odyssey",
+      publishedAt: "2026-12-22T10:00:00Z",
+    });
+    expect(canonicalVehicleUrl("https://biqbaq.com", "a b", "en")).toBe("https://biqbaq.com/cargo-cars/a%20b");
   });
 });

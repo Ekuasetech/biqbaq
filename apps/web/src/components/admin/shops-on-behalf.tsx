@@ -14,6 +14,8 @@ import { useLiveSearch } from "@/lib/use-live-search";
 import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 20;
+const secondaryButton =
+  "inline-flex h-11 items-center justify-center rounded-xl border border-border bg-card px-5 text-sm font-bold transition-colors outline-none hover:border-primary focus-visible:ring-2 focus-visible:ring-ring";
 
 interface ShopRow {
   id: string;
@@ -119,14 +121,25 @@ export function ShopsOnBehalfScreen() {
                         {shop.publishing_suspended && <StatusPill tone="bad">{t("publishingSuspended")}</StatusPill>}
                       </div>
                     </div>
-                    <Link
-                      href={`/account/shop/products?seller=${shop.id}`}
-                      prefetch={false}
-                      aria-label={`${t("open")}: ${shop.name}`}
-                      className={primaryButton}
-                    >
-                      {t("open")}
-                    </Link>
+                    <div className="flex flex-wrap gap-2">
+                      <Link
+                        href={`/account/shop/products?seller=${shop.id}`}
+                        prefetch={false}
+                        aria-label={`${t("open")}: ${shop.name}`}
+                        className={primaryButton}
+                      >
+                        {t("open")}
+                      </Link>
+                      {/* Cargo cars for the seller (2026-12-22); unverified shops are told why they can't have any. */}
+                      <Link
+                        href={`/account/shop/cargo-cars?seller=${shop.id}`}
+                        prefetch={false}
+                        aria-label={`${t("openCars")}: ${shop.name}`}
+                        className={secondaryButton}
+                      >
+                        {t("openCars")}
+                      </Link>
+                    </div>
                   </li>
                 );
               })}

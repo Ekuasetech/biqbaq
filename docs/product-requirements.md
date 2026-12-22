@@ -495,6 +495,7 @@ Listing information should support:
 * Listing status.
 Users should be able to discover these listings and contact dealers.
 Open decision: Whether dealers will also advertise vehicles for sale has not yet been confirmed.
+Cargo cars on behalf of a shop (owner, 2026-12-22, Q-90): Super Admin, and Admins or Co-admins holding the products on-behalf permissions, can add, edit, publish, unpublish and delete a shop's cargo cars and their photos from Admin › Shops ("Cargo cars" beside "Manage products"). The same permissions apply as for products (create, edit, publish on behalf), as does the "Publishing on behalf of sellers" switch. Only active, verified shops can have cars, whoever posts them. The car stays the shop's; the audit log records the person who acted and the shop separately, and the shop owner is told by bell, phone and email when Biqbaq publishes a car for them, naming Biqbaq rather than the person.
 
 9. Messaging and Seller Contact
 9.1 Authenticated Buyer-Seller Messaging
@@ -637,10 +638,10 @@ Status: requested by the owner on 2026-12-02, inspired by tools such as ShortsCr
 * Quiet royalty-free background music from YouTube's Audio Library, credited in the video description where a track asks.
 
 11.6 Public Links for Super Admin (built on the local copy, not live, Q-88)
-* A Super Admin-only "Public links" page lists every developer link Biqbaq gives out: each shop's product link, each Blog Writer's posts link and each portfolio's link (§11.7), with the owner's name and email and whether the link works now.
+* A Super Admin-only "Public links" page lists every developer link Biqbaq gives out: each shop's product link and cargo car link (Q-90), each Blog Writer's posts link and each portfolio's link (§11.7), with the owner's name and email and whether the link works now.
 * Search by name, email or address; filter by kind; copy or open each link. Members without a link are not listed.
 
-11.7 Portfolios for Members (profile and links built on the local copy, not live; resume upload to come, Q-87)
+11.7 Portfolios for Members (profile and links live but switched off; resume upload built on the local copy, Q-87)
 Requested by the owner on 2026-12-10 for students in Canada. Biqbaq supplies the data and one simple page; it does not build or host the member's own website.
 * Any account holder can make one portfolio. No approval and no proof of being a student.
 * What it holds: headline, about, school and program, city and province (no street address), links, education, experience, projects, certificates and skills. Web addresses must use https. Everything is shown as plain text.
@@ -649,7 +650,7 @@ Requested by the owner on 2026-12-10 for students in Canada. Biqbaq supplies the
 * Email and phone are shown only when the member ticks each one; both are off by default. The form says never to enter a SIN, permit, passport or student number.
 * Super Admin switch "Members can make portfolios" on Settings, off by default. Off hides every page and link and the menu item; portfolios are kept.
 * Super Admin can hide or restore a portfolio with a reason, on Administration → People → Portfolios. The member sees the reason, and each action is audited. A suspended account's portfolio is not public.
-* Still to come (step 3): a resume upload (PDF, up to 2 MB), private unless the member chooses to make it public after a warning; public downloads go through a link that expires after 60 seconds.
+* Resume (step 3, built on the local copy): one PDF per member, up to 2 MB, uploaded straight to Biqbaq's private storage. The server checks the file really is a PDF before keeping it. It is private until the member makes it public after a warning to remove their address, phone and ID numbers, and a new file starts private again. Public downloads (the page's Download resume button and the developer link's `resume.url`) are checked every time and go through a private link that expires after 60 seconds, so making it private, unpublishing or hiding stops new downloads at once. Removing the resume or deleting the portfolio deletes the file.
 * Before switching it on: the owner approves Privacy Notice wording for portfolios and resumes, and decides whether a minimum age applies.
 
 12. Advertisement Management
@@ -1002,6 +1003,8 @@ Provide weather information using an appropriate source with acceptable usage te
 * Avoid excessive API calls.
 * Handle provider outages gracefully.
 * Do not promise free services will remain free indefinitely.
+20.6 Nigerian News Headlines (postponed, Q-89)
+Requested by the owner on 2026-12-13: the latest Nigerian headlines in a homepage carousel, from publishers' feeds, linking to the original articles. The feeds and the publishers' terms were checked first (Q-89). Some publishers' terms need written permission for commercial use, and two block automated readers, so the owner postponed the feature. Nothing is built.
 
 21. Background Processing
 Background processing is required for:

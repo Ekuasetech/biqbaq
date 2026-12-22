@@ -34,7 +34,17 @@ select is((select count(*)::int from admin_list_public_links('pl-buyer')), 0, 'm
 select is((select count(*)::int from admin_list_public_links('zebra', 'writer')), 1, 'the list can show writers only');
 select is((select total from admin_list_public_links('zebra', 'shop') limit 1), 1::bigint, 'or shops only, with the total');
 select throws_ok($$ select * from admin_list_public_links(null, 'buyer') $$, '22023', 'INVALID_KIND', 'an unknown kind is refused');
+-- Shops also have a cargo car link, working while the shop is active and verified (Q-90).
+select results_eq($$ select kind, cars_working from admin_list_public_links('zebra') $$,
+  $$ values ('shop'::text, true), ('writer'::text, null::boolean) $$, 'a verified shop''s car link works; writers have none');
 reset role;
+update sellers set verification_status = 'unverified' where id = '00000000-0000-4000-8000-0000000f8001';
+select pg_temp.act_as('00000000-0000-4000-8000-0000000f7001');
+set local role authenticated;
+select results_eq($$ select working, cars_working from admin_list_public_links('zebra', 'shop') $$,
+  $$ values (true, false) $$, 'an unverified shop''s car link does not work, though its products link does');
+reset role;
+update sellers set verification_status = 'manually_verified' where id = '00000000-0000-4000-8000-0000000f8001';
 
 -- A suspended shop or writer is listed, marked as not working.
 update sellers set status = 'suspended' where id = '00000000-0000-4000-8000-0000000f8001';
@@ -42,6 +52,7 @@ update user_roles set status = 'suspended' where user_id = '00000000-0000-4000-8
 select pg_temp.act_as('00000000-0000-4000-8000-0000000f7001');
 set local role authenticated;
 select is((select count(*)::int from admin_list_public_links('zebra') where working), 0, 'suspended links show as not working');
+select is((select count(*)::int from admin_list_public_links('zebra') where cars_working), 0, 'a suspended shop''s car link does not work either');
 select is((select count(*)::int from admin_list_public_links('zebra')), 2, 'but are still listed');
 reset role;
 

@@ -5,12 +5,16 @@ import {
   reviewSummary,
   toApiProduct,
   toApiReview,
+  toApiVehicle,
   type ApiProduct,
   type ApiQuery,
   type ApiReview,
   type PublicProductRow,
   type PublicReviewRow,
   type ReviewsQuery,
+  type ApiVehicle,
+  type PublicVehicleRow,
+  type VehiclesQuery,
 } from "./contract";
 import { toApiWriterPost, type ApiWriterPost, type PublicWriterPostRow, type WriterPostsQuery } from "./writers";
 
@@ -160,6 +164,53 @@ export async function getWriterPosts(writerSlug: string, query: WriterPostsQuery
   return {
     writer: { name: writer.name, slug: writer.slug },
     posts: ((data ?? []) as PublicWriterPostRow[]).map((row) => toApiWriterPost(row, siteUrl, query.locale)),
+    total: count ?? 0,
+  };
+}
+
+export interface ShopVehicles {
+  seller: { name: string; slug: string; city: string; verified: boolean };
+  vehicles: ApiVehicle[];
+  total: number;
+}
+
+const VEHICLE_COLUMNS =
+  "id, slug, make, model, year, origin_city, destination_city, departure_date, available_kg, restrictions, cargo_status, images, first_published_at";
+
+/**
+ * A shop's live cargo cars, soonest departure first (Q-90), from the public views only, so it
+ * never shows more than the Cargo Cars page does: no drafts, no trips that have left, none
+ * while the shop is unverified, and never the dealer's email or phone. Cached with the
+ * catalogue, so a seller's change clears it. Null means no public seller has this address.
+ */
+export async function getShopVehicles(sellerSlug: string, query: VehiclesQuery, siteUrl: string): Promise<ShopVehicles | null> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CATALOG_CACHE_TAG);
+
+  const supabase = getSupabasePublicClient();
+  const { data: seller, error: sellerError } = await supabase
+    .from("public_sellers")
+    .select("name, slug, city, verified")
+    .eq("slug", sellerSlug)
+    .maybeSingle();
+  if (sellerError) throw new Error(`Seller lookup failed: ${sellerError.code}`);
+  if (!seller) return null;
+
+  const from = (query.page - 1) * query.pageSize;
+  const { data, count, error } = await supabase
+    .from("public_vehicle_listings")
+    .select(VEHICLE_COLUMNS, { count: "exact" })
+    .eq("seller_slug", sellerSlug)
+    .order("departure_date")
+    .order("id")
+    .range(from, from + query.pageSize - 1);
+  // Asking for a page past the end is not an error; it is just empty.
+  if (error && error.code !== "PGRST103") throw new Error(`Vehicle lookup failed: ${error.code}`);
+
+  return {
+    seller: { name: seller.name, slug: seller.slug, city: seller.city, verified: seller.verified },
+    vehicles: ((data ?? []) as PublicVehicleRow[]).map((row) => toApiVehicle(row, siteUrl, query.locale)),
     total: count ?? 0,
   };
 }

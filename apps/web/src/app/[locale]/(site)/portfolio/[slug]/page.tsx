@@ -1,4 +1,4 @@
-import { ExternalLink, Mail, MapPin, Phone } from "lucide-react";
+import { Download, ExternalLink, Mail, MapPin, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -83,6 +83,16 @@ export default async function PortfolioPage({ params }: Props) {
               </li>
             ) : null}
           </ul>
+          {portfolio.resume ? (
+            <a
+              href={`/api/v1/portfolios/${encodeURIComponent(portfolio.slug)}/resume`}
+              rel="nofollow"
+              className="inline-flex items-center gap-1.5 justify-self-start rounded-lg bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground hover:bg-brand-red hover:text-brand-red-foreground"
+            >
+              <Download className="size-4" aria-hidden />
+              {t("downloadResume")}
+            </a>
+          ) : null}
           {portfolio.links.length > 0 ? (
             <ul className="flex flex-wrap gap-2 pt-1">
               {portfolio.links.map((link) => (
