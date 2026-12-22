@@ -8,6 +8,11 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 LOGS="${TMPDIR:-/tmp}/biqbaq-tests"
 mkdir -p "$LOGS"
 cd "$ROOT/apps/web"
+# The sample cargo cars' dates move forward first, so they are still listed when the site is built.
+docker exec -i supabase_db_biqbaq psql -U postgres -qAt < "$ROOT/scripts/refresh-sample-cars.sql" >/dev/null
+# Next.js keeps database answers from earlier builds in .next/cache/fetch-cache, which would show
+# the old dates; only that folder is cleared.
+[ -d .next/cache/fetch-cache ] && rm -r .next/cache/fetch-cache
 # The build rewrites next-env.d.ts; it is put back afterwards.
 cp next-env.d.ts "$LOGS/next-env.bak"
 npx next build >"$LOGS/build.log" 2>&1; echo "build exit: $?"; grep -E '^(Error|⨯)|Type error' "$LOGS/build.log" | head

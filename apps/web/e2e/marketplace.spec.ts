@@ -228,7 +228,8 @@ test.describe("public marketplace", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("2019 Honda Pilot");
     await expect(main).toContainText("Calgary");
     await expect(main).toContainText("Lagos, Nigeria");
-    await expect(main).toContainText("December 12, 2026");
+    // The sample cars' dates move forward with time (scripts/refresh-sample-cars.sql): any full date.
+    await expect(main).toContainText(/Estimated departure[A-Z][a-z]+ \d{1,2}, \d{4}/);
     await expect(main).toContainText("325 kg of space available");
     await expect(main).toContainText("Accepting cargo");
     await expect(main).toContainText(/[\d,]+ views?/);
@@ -3717,7 +3718,7 @@ test.describe("public marketplace", () => {
               await expect(visitor.getByRole("heading", { level: 1 })).toHaveText(name);
               const details = visitor.getByRole("main");
               await expect(details).toContainText("Estimated departure");
-              await expect(details.getByText("Ask the dealer")).toHaveCount(2);
+              await expect(details.getByText("Ask the dealer", { exact: true })).toHaveCount(2);
               await expect(details).not.toContainText("Cargo restrictions");
               await visitor.goto(`/cargo-cars?from=${encodeURIComponent(origin)}`);
               const card = visitor.getByRole("list", { name: "Cars going to Nigeria" });
