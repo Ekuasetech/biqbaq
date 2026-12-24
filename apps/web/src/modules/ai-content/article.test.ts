@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ArticleError, articleDoc, buildPost, imagePrompt, parseArticle, userPrompt } from "./article";
+import { ArticleError, articleDoc, buildPost, imagePrompt, parseArticle, SYSTEM_PROMPT, userPrompt } from "./article";
 
 const sentence = "Moving to Canada brings many practical questions about shipping, money and settling in well";
 const paragraph = (n: number) => Array.from({ length: n }, () => sentence).join(". ") + ".";
@@ -94,5 +94,18 @@ describe("prompts", () => {
 
   it("asks for a cover without words in it", () => {
     expect(imagePrompt("Winter tires", "Cars")).toContain("No text");
+  });
+});
+
+describe("audience", () => {
+  it("writes for African entrepreneurs in Canada, unless a topic's angle says otherwise", () => {
+    expect(SYSTEM_PROMPT).toContain("Your readers are African entrepreneurs in Canada");
+    expect(SYSTEM_PROMPT).toContain("If the topic's angle names a different audience, follow the angle.");
+  });
+
+  it("draws covers of African entrepreneurs at work in Canada, with no words", () => {
+    const prompt = imagePrompt("Pricing your catering business", "Business");
+    expect(prompt).toContain("African entrepreneurs and small business owners in Canada");
+    expect(prompt).toContain("No text");
   });
 });
