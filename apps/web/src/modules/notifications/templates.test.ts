@@ -39,6 +39,7 @@ const TEMPLATES = [
   "reward_uses_settled",
   "marketer_bonus_given",
   "blog_video_ready",
+  "blog_ai_attention",
   "shop_suspended",
   "shop_restored",
   "publishing_suspended",

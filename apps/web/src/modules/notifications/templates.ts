@@ -482,6 +482,22 @@ const TEMPLATES: Record<string, Record<EmailLocale, Build>> = {
       path: "/account/rewards",
     }),
   },
+  // The AI blog writer needs Super Admin (Q-92): an article kept as a draft, or a run that
+  // stopped. "x" is the article's title, or its topic when nothing was written.
+  blog_ai_attention: {
+    en: (x) => ({
+      subject: "The AI writer needs you",
+      body: `The AI blog writer could not finish "${x}" by itself. It may be waiting as a draft for you to check, or it stopped. The AI writer page says what happened and lets you try again.`,
+      action: "Open the AI writer",
+      path: "/admin/blog/ai-writer",
+    }),
+    fr: (x) => ({
+      subject: "Le rédacteur IA a besoin de vous",
+      body: `Le rédacteur IA du blogue n'a pas pu terminer « ${x} » seul. L'article attend peut-être votre vérification en brouillon, ou la rédaction s'est arrêtée. La page du rédacteur IA explique ce qui s'est passé et permet de réessayer.`,
+      action: "Ouvrir le rédacteur IA",
+      path: "/admin/blog/ai-writer",
+    }),
+  },
   // A blog post's Short, emailed to its writer with the video attached (Q-86). "x" is the
   // post's title. Both buttons open the writer's video page, which posts it from their phone.
   blog_video_ready: {
@@ -778,6 +794,7 @@ const PLACEHOLDER: Record<string, "role" | "shop" | "product"> = {
   reward_uses_settled: "shop",
   marketer_bonus_given: "shop",
   blog_video_ready: "product",
+  blog_ai_attention: "product",
 };
 
 export const NOTIFICATION_TEMPLATES = Object.keys(TEMPLATES);

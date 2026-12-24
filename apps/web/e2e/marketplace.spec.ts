@@ -2081,7 +2081,7 @@ test.describe("public marketplace", () => {
             await editor.getByLabel("Tags").fill("Cargo, Lagos, cargo");
             await editor.getByRole("button", { name: "Save draft" }).click();
             const post = page.getByRole("region", { name: "Edit post" });
-            await expect(post.getByText("Saved. If your portfolio is published, the change is live.")).toBeVisible();
+            await expect(post.getByText("Saved.")).toBeVisible();
 
             // Publishing waits for a cover, which goes through the real Cloudinary checks.
             await post.getByRole("button", { name: "Publish now" }).click();
@@ -2106,7 +2106,7 @@ test.describe("public marketplace", () => {
             await post.getByLabel("Choose the photo").setInputFiles({ name: "inside.png", mimeType: "image/png", buffer: png(800, 600) });
             await expect(post.getByRole("textbox", { name: "Article" }).locator("img")).toHaveAttribute("alt", "A loaded truck", { timeout: 30000 });
             await post.getByRole("button", { name: "Save changes" }).click();
-            await expect(post.getByText("Saved. If your portfolio is published, the change is live.")).toBeVisible();
+            await expect(post.getByText("Saved.")).toBeVisible();
             expect(Number(sql(`select count(*) from public.media_assets m join public.blog_posts b on b.id = m.entity_id where m.entity_type = 'blog_post' and b.slug = '${slug}'`))).toBe(1);
             expect(sql(`select cover_url from public.blog_posts where slug = '${slug}'`)).toMatch(/^https:\/\/res\.cloudinary\.com\/.+\/biqbaq-local\/blog\//);
 
@@ -2181,7 +2181,7 @@ test.describe("public marketplace", () => {
             await page.keyboard.press("Delete");
             sql(`update public.media_assets set created_at = now() - interval '1 hour' where entity_type = 'blog_post' and entity_id = (select id from public.blog_posts where slug = '${slug}')`);
             await post.getByRole("button", { name: "Save changes" }).click();
-            await expect(post.getByText("Saved. If your portfolio is published, the change is live.")).toBeVisible();
+            await expect(post.getByText("Saved.")).toBeVisible();
             expect(Number(sql(`select count(*) from public.media_assets m join public.blog_posts b on b.id = m.entity_id where m.entity_type = 'blog_post' and b.slug = '${slug}'`))).toBe(0);
             await post.getByRole("button", { name: "Remove cover photo" }).click();
             await expect(post.getByText("Cover photo removed.")).toBeVisible();
@@ -2507,6 +2507,108 @@ test.describe("public marketplace", () => {
             }
           });
 
+          // Q-92: the AI blog writer. The AI itself is covered by unit and database tests; locally
+          // no scheduler runs, so a queued run simply waits and is removed afterwards.
+          test("Super Admin lists topics for the AI blog writer, sets it up and queues an article", async ({ page, request, browser }) => {
+            test.setTimeout(150000);
+            const id = unique();
+            test.skip(sql(`select count(*) from public.blog_ai_runs where status in ('queued', 'running')`) !== "0", "an AI article is already waiting locally");
+            const owner = await confirmedAccount(page, request);
+            makeSuperAdmin(owner);
+            const before = sql(`select row_to_json(s) from public.blog_ai_settings s`);
+            const stranger = await browser.newContext();
+            try {
+              await page.goto("/admin/blog");
+              await openNavGroup(page, "Content");
+              await page.getByRole("navigation", { name: "Dashboard" }).getByRole("link", { name: "AI writer" }).click();
+              await expect(page.getByRole("heading", { level: 1, name: "AI blog writer" })).toBeVisible();
+
+              const topics = page.getByRole("region", { name: "Topics" });
+              await topics.getByRole("button", { name: "Add a topic" }).click({ timeout: 15000 });
+              const form = page.getByRole("form", { name: "New topic" });
+              await form.getByRole("button", { name: "Save topic" }).click();
+              await expect(form).toContainText("The topic needs 3 to 200 characters.");
+              await form.getByLabel("Topic", { exact: true }).fill(`Winter tires ${id}`);
+              await form.getByLabel("Keywords (optional)").fill("tires, Tires, snow");
+              await form.getByLabel("Priority (0 to 100)").fill("100");
+              await form.getByRole("button", { name: "Save topic" }).click();
+              await expect(page.getByText("Topic added.")).toBeVisible();
+              const card = topics.getByRole("article", { name: `Winter tires ${id}` });
+              await expect(card).toContainText("Waiting");
+              await expect(card).toContainText("Priority 100 · tires, snow");
+              await card.getByRole("button", { name: "Skip" }).click();
+              await expect(card).toContainText("Skipped");
+              await card.getByRole("button", { name: "Write it again" }).click();
+              await expect(card).toContainText("Waiting");
+
+              // Many at once: one per line; a bad line is named, repeats and waiting topics are skipped.
+              await topics.getByRole("button", { name: "Add many at once" }).click();
+              const bulk = page.getByRole("form", { name: "Add many topics" });
+              const paste = bulk.getByLabel("Topics, one per line");
+              await paste.fill(`Bulk A ${id}\n\nab\nBulk B ${id}`);
+              await expect(bulk).toContainText("3 topics of 100");
+              await bulk.getByRole("button", { name: "Add topics" }).click();
+              await expect(bulk).toContainText("Check line 2.");
+              await paste.fill(`Bulk A ${id}\nBulk B ${id}\nbulk a ${id}\nWinter tires ${id}\nBulk C ${id}`);
+              await bulk.getByLabel("Priority (0 to 100)").fill("5");
+              await bulk.getByRole("button", { name: "Add topics" }).click();
+              await expect(page.getByText("3 topics added; 2 skipped, as they were already waiting or repeated.")).toBeVisible();
+              await expect(bulk).toBeHidden();
+              for (const name of ["A", "B", "C"]) await expect(topics.getByRole("article", { name: `Bulk ${name} ${id}` })).toContainText("Priority 5");
+              expect(sql(`select string_agg(topic, ',' order by created_at) from public.blog_topics where topic like 'Bulk _ ${id}'`)).toBe(`Bulk A ${id},Bulk B ${id},Bulk C ${id}`);
+
+              // Settings: review mode, saved and audited.
+              const settings = page.getByRole("form", { name: "Settings" });
+              await settings.getByLabel("Keep it for me").check();
+              await settings.getByLabel("Daily limit (neurons)").fill("20000");
+              await settings.getByRole("button", { name: "Save settings" }).click();
+              await expect(settings).toContainText("Check the details");
+              await settings.getByLabel("Daily limit (neurons)").fill("4000");
+              await settings.getByRole("button", { name: "Save settings" }).click();
+              await expect(page.getByText("Settings saved.")).toBeVisible();
+              expect(sql(`select mode || ' ' || daily_neuron_limit from public.blog_ai_settings`)).toBe("review 4000");
+              expect(sql(`select count(*) from public.audit_logs where action = 'blog_ai.settings' and actor_id = (select id from auth.users where email = '${owner}')`)).toBe("1");
+
+              // The switch at the top turns the weekly writer on and off at once, audited.
+              const now = page.getByRole("region", { name: "This week" });
+              sql(`update public.blog_ai_settings set enabled = false where id`);
+              await page.reload();
+              const toggle = now.getByRole("switch", { name: "AI blog writer" });
+              await expect(toggle).toHaveAttribute("aria-checked", "false");
+              await toggle.click();
+              await expect(now).toContainText("The AI writer is on.");
+              await expect(toggle).toHaveAttribute("aria-checked", "true");
+              await expect(now).toContainText("On: a new article every");
+              expect(sql(`select enabled from public.blog_ai_settings`)).toBe("t");
+              await toggle.click();
+              await expect(toggle).toHaveAttribute("aria-checked", "false");
+              await expect(now).toContainText("The AI writer is off.");
+              expect(sql(`select enabled || ' ' || mode || ' ' || daily_neuron_limit from public.blog_ai_settings`)).toBe("false review 4000");
+              expect(sql(`select string_agg(action, ',' order by created_at) from public.audit_logs where action like 'blog_ai.turned%' and actor_id = (select id from auth.users where email = '${owner}')`))
+                .toBe("blog_ai.turned_on,blog_ai.turned_off");
+
+              // Run now: queued for the worker, one at a time.
+              await now.getByRole("button", { name: "Run now" }).click();
+              await expect(now).toContainText("The article will start within a minute.");
+              await expect(now.getByRole("button", { name: "Run now" })).toBeDisabled();
+              await expect(now).toContainText("An article is being written.");
+              await expect(page.getByRole("region", { name: "History" }).getByRole("article").first()).toContainText("Waiting");
+
+              // Nobody else sees it.
+              const other = await stranger.newPage();
+              await confirmedAccount(other, request);
+              await other.goto("/admin/blog/ai-writer");
+              await expect(other.getByText("You don't have access")).toBeVisible({ timeout: 15000 });
+            } finally {
+              await stranger.close();
+              sql(`delete from public.blog_ai_runs where requested_by = (select id from auth.users where email = '${owner}')`);
+              sql(`delete from public.blog_topics where created_by = (select id from auth.users where email = '${owner}')`);
+              sql(`update public.blog_ai_settings s set (enabled, mode, weekday, hour, time_zone, text_model, daily_neuron_limit, author_name, category_id, email_list, updated_by)
+                = (select r.enabled, r.mode, r.weekday, r.hour, r.time_zone, r.text_model, r.daily_neuron_limit, r.author_name, r.category_id, r.email_list, null::uuid
+                   from json_populate_record(null::public.blog_ai_settings, '${before.replaceAll("'", "''")}'::json) r)`);
+            }
+          });
+
           test("Super Admin changes a front-page photo, describes it, and puts the original back", async ({ page, request }) => {
             test.setTimeout(240000);
             const owner = await confirmedAccount(page, request);
@@ -2637,7 +2739,7 @@ test.describe("public marketplace", () => {
             await editor.getByLabel("Priority").fill("1000");
             await editor.getByRole("button", { name: "Create ad" }).click();
             const ad = page.getByRole("region", { name: "Edit ad" });
-            await expect(ad.getByText("Saved. If your portfolio is published, the change is live.")).toBeVisible();
+            await expect(ad.getByText("Saved.")).toBeVisible();
             await expect(ad.getByRole("group", { name: "Preview" })).toContainText(title);
 
             // It cannot go on without a photo, which goes through the real Cloudinary checks.
@@ -4101,7 +4203,7 @@ test.describe("public marketplace", () => {
           await expect(writer.page.getByRole("button", { name: "Add a category" })).toHaveCount(0);
           await expect(writer.page.getByLabel("Writer's name", { exact: true })).toHaveAttribute("readonly", "");
           await writer.page.getByRole("button", { name: "Save draft" }).click();
-          await expect(writer.page.getByText("Saved. If your portfolio is published, the change is live.")).toBeVisible({ timeout: 15000 });
+          await expect(writer.page.getByText("Saved.")).toBeVisible({ timeout: 15000 });
           await expect(writer.page.getByText("Biqbaq will review and publish it.")).toHaveCount(0);
           // The database takes the writer's publish request, and asks for what the post is missing.
           await writer.page.getByRole("button", { name: "Publish now" }).click();

@@ -40,6 +40,26 @@ export const signAdImageUpload = (adId: string, limits: MediaLimits) => signUplo
 export const signBlogCoverUpload = (postId: string, limits: MediaLimits) => signUpload((root) => blogFolder(root, postId), limits);
 export const signSiteImageUpload = (slot: string, limits: MediaLimits) => signUpload((root) => siteImageFolder(root, slot), limits);
 
+/**
+ * Uploads an image made on the server, such as an AI blog cover (Q-92), into a post's blog
+ * folder. Cloudinary checks the format; the file name is new, so nothing is overwritten.
+ */
+export async function uploadServerImage(postId: string, bytes: Uint8Array, mimeType: string): Promise<{ publicId: string; secureUrl: string }> {
+  const c = config();
+  if (!c) throw new Error("Cloudinary is not configured");
+  const params = { allowed_formats: "jpg,png,webp", overwrite: "false", public_id: `${blogFolder(c.root, postId)}/${randomUUID()}`, timestamp: now() };
+  const form = new FormData();
+  for (const [key, value] of Object.entries(params)) form.append(key, String(value));
+  form.append("api_key", c.apiKey);
+  form.append("signature", signParams(params, c.apiSecret));
+  form.append("file", new Blob([new Uint8Array(bytes)], { type: mimeType }), "cover");
+  const response = await fetch(`https://api.cloudinary.com/v1_1/${c.cloudName}/image/upload`, { method: "POST", body: form, cache: "no-store" });
+  if (!response.ok) throw new Error(`Cloudinary upload failed: ${response.status}`);
+  const json = (await response.json()) as { public_id?: unknown; secure_url?: unknown };
+  if (typeof json.public_id !== "string" || typeof json.secure_url !== "string") throw new Error("Cloudinary upload gave no file");
+  return { publicId: json.public_id, secureUrl: json.secure_url };
+}
+
 export interface CloudinaryAsset extends AssetFacts {
   secure_url: string;
 }

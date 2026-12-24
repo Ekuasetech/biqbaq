@@ -16,7 +16,7 @@ Modules live in `apps/web/src/modules/`. PRD §22.4 suggests 30 and warns agains
 
 ```
  Features    product-catalog  vehicle-marketplace  messaging  seller-contact
-             public-store-api  blog  advertising  payment-management  orders  portfolio
+             public-store-api  blog  ai-content  advertising  payment-management  orders  portfolio
              reviews  favourites  referral-tracking  marketer-management
              integrations  immigration-updates  analytics  administration
                                    |
@@ -53,6 +53,7 @@ Modules live in `apps/web/src/modules/`. PRD §22.4 suggests 30 and warns agains
 | `public-store-api` | public seller endpoints and contract | 5 |
 | `search` | no tables; reads other modules' public data for suggestions | 3 |
 | `blog` | posts, revisions, moderation | 6 |
+| `ai-content` | the AI blog writer: topics, runs, usage and its settings; AI provider adapters (Q-92). Saves posts only through its own audited functions | as needed |
 | `portfolio` | portfolios; their public page and developer link (Q-87) | as needed |
 | `advertising` | advertisements | 6 |
 | `payment-management` | provider accounts, webhooks, commission rules | 7 |

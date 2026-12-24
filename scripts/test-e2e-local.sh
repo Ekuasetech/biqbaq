@@ -19,8 +19,8 @@ npx next build >"$LOGS/build.log" 2>&1; echo "build exit: $?"; grep -E '^(Error|
 cp "$LOGS/next-env.bak" next-env.d.ts
 npx eslint src e2e 2>&1 | tail -6
 val(){ grep -E "^$1=" "$2" | tail -1 | cut -d= -f2-; }
-X=$(val CLOUDINARY_API_SECRET .env.local); RS=$(val SUPABASE_SERVICE_ROLE_KEY .env.local)
-for n in X RS; do eval v=\$$n; [ -n "$v" ] && printf '%s in browser code: %s; ' "$n" "$(grep -rlF -- "$v" .next/static 2>/dev/null | wc -l | tr -d ' ')"; done; echo
+X=$(val CLOUDINARY_API_SECRET .env.local); RS=$(val SUPABASE_SERVICE_ROLE_KEY .env.local); CF=$(val CLOUDFLARE_AI_TOKEN .env.local)
+for n in X RS CF; do eval v=\$$n; [ -n "$v" ] && printf '%s in browser code: %s; ' "$n" "$(grep -rlF -- "$v" .next/static 2>/dev/null | wc -l | tr -d ' ')"; done; echo
 npx next start -p 3100 >/dev/null 2>&1 & P=$!; sleep 5
 npx playwright test "$@" >"$LOGS/e2e.log" 2>&1; echo "e2e: $(grep -E '^\s+[0-9]+ (passed|failed|flaky)' "$LOGS/e2e.log" | tr -s ' ' | tr '\n' ';')"
 grep -E '^\s+[0-9]+\) ' "$LOGS/e2e.log" | sed -E 's/.*› //' | cut -c1-110 | sort -u

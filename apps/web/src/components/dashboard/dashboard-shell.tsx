@@ -32,6 +32,7 @@ import {
   Share2,
   ShieldCheck,
   ShoppingBag,
+  Sparkles,
   Star,
   Store,
   type LucideIcon,
@@ -214,6 +215,8 @@ function useNavigation(data: DashboardData | null, pathname: string) {
   if (a?.blog) content.push({ href: "/admin/blog", label: t("blog"), icon: BookOpen });
   // Writers share their posts' videos from here (Q-86).
   if (a?.blog) content.push({ href: "/admin/blog/videos", label: t("blogVideos"), icon: Clapperboard });
+  // The AI blog writer's topics, schedule and history (Q-92): Super Admin only.
+  if (a?.super_admin) content.push({ href: "/admin/blog/ai-writer", label: t("blogAiWriter"), icon: Sparkles });
   if (a?.ads) content.push({ href: "/admin/ads", label: t("ads"), icon: Megaphone });
   if (a?.on_behalf) content.push({ href: "/admin/shops", label: t("shops"), icon: Store });
   // The front page's own photos (owner's request, 2026-11-08): Super Admin only.

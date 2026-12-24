@@ -70,6 +70,7 @@ export const NOTIFICATION_PATHS: Record<string, string> = {
   reward_uses_settled: "/account/shop/points",
   marketer_bonus_given: "/account/rewards",
   blog_video_ready: "/admin/blog/videos",
+  blog_ai_attention: "/admin/blog/ai-writer",
 };
 
 export const notificationPath = (type: string) => NOTIFICATION_PATHS[type] ?? "/account";

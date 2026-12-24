@@ -97,6 +97,25 @@ Local copy: `docker build -f workers/video/Dockerfile -t biqbaq-video-worker .` 
 the local `SUPABASE_URL`/key from `apps/web/.env.development.local` and `VIDEO_TEST_OUTPUT=/out`
 (mounted folder): Shorts are saved there instead of uploaded.
 
+### AI blog writer (Q-92), optional
+
+Leave the On/Off switch at the top of Administration → Content → AI writer off until this is done.
+
+1. **Cloudflare**: sign in (or sign up, free) at dash.cloudflare.com. **Do not add a payment
+   method or upgrade to Workers Paid**: on the free plan, requests past the 10,000 free neurons a
+   day simply fail, so nothing can be charged.
+2. Copy the **Account ID** (Workers AI → Use REST API, or the account's overview page).
+3. Create an **API token** from Workers AI → Use REST API → **Create a Workers AI API Token**
+   (Cloudflare's "Workers AI" template: Workers AI permissions only, for this account). Copy it
+   once; never paste it into a chat or commit it.
+4. In Render (the web service), add `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_AI_TOKEN`. Redeploy.
+   Cloudinary must already be set (it is), as covers are stored there.
+5. On the AI writer page: choose a default category, add a few topics, then **Run now** and check
+   the article (it is published at once if its checks pass, and emailed). Then turn the switch at the top
+   of the page on.
+
+The jobs worker (section 3) runs it, so no new service is needed.
+
 ## 3. The email and notification sender
 
 Emails, blog emails and phone notifications wait in a queue until the worker sends them. Call
